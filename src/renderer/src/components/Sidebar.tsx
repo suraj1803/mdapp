@@ -86,7 +86,7 @@ export function Sidebar({
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-[#212128] bg-[#202027] text-[#ECECEF]">
             <FileCode2 className="h-3.5 w-3.5" />
           </span>
-          <span className="text-[13px] font-semibold tracking-tight text-[#ECECEF]">
+          <span className="text-[12.5px] font-semibold tracking-tight text-[#ECECEF]">
             QuillMark
           </span>
         </div>
@@ -110,17 +110,17 @@ export function Sidebar({
             type="button"
             onClick={() => onSelectNav({ type: 'all' })}
             className={cn(
-              'flex cursor-pointer items-center justify-between rounded-none px-4 py-1.5 text-[13px] font-medium tracking-[-0.008em] transition-colors',
+              'flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
               activeNav.type === 'all'
                 ? 'bg-[#202027] text-[#ECECEF]'
                 : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
             )}
           >
-            <span className="flex items-center gap-2.5">
-              <FileText className="h-[15px] w-[15px] text-[#60A5FA]" />
+            <span className="flex items-center gap-2">
+              <FileText className="h-3.5 w-3.5 text-[#60A5FA]" />
               <span>All Notes</span>
             </span>
-            <span className="text-[11px] tabular-nums text-[#94949E]">
+            <span className="text-[10.5px] tabular-nums text-[#94949E]">
               {totalNotesCount}
             </span>
           </button>
@@ -129,17 +129,17 @@ export function Sidebar({
             type="button"
             onClick={() => onSelectNav({ type: 'pinned' })}
             className={cn(
-              'flex cursor-pointer items-center justify-between rounded-none px-4 py-1.5 text-[13px] font-medium tracking-[-0.008em] transition-colors',
+              'flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
               activeNav.type === 'pinned'
                 ? 'bg-[#202027] text-[#ECECEF]'
                 : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
             )}
           >
-            <span className="flex items-center gap-2.5">
-              <Pin className="h-[15px] w-[15px]" />
+            <span className="flex items-center gap-2">
+              <Pin className="h-3.5 w-3.5" />
               <span>Pinned</span>
             </span>
-            <span className="text-[11px] tabular-nums text-[#6E6E78]">
+            <span className="text-[10.5px] tabular-nums text-[#6E6E78]">
               {pinnedNotesCount}
             </span>
           </button>
@@ -148,7 +148,7 @@ export function Sidebar({
         {/* Notebooks */}
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4 py-1">
-            <span className="text-[10.5px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase">
+            <span className="text-[10px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase">
               Notebooks
             </span>
             <div className="flex items-center gap-1.5 text-[#6E6E78]">
@@ -242,7 +242,7 @@ export function Sidebar({
               <div
                 key={nb.id}
                 className={cn(
-                  'group flex items-center justify-between rounded-none px-4 py-1.5 text-[13px] font-medium tracking-[-0.008em] transition-colors',
+                  'group flex items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                   isSelected
                     ? 'bg-[#202027] text-[#ECECEF]'
                     : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
@@ -251,9 +251,9 @@ export function Sidebar({
                 <button
                   type="button"
                   onClick={() => onSelectNav({ type: 'notebook', id: nb.id })}
-                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
+                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
                 >
-                  <Folder className="h-[15px] w-[15px] shrink-0" />
+                  <Folder className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{nb.name}</span>
                 </button>
 
@@ -277,7 +277,7 @@ export function Sidebar({
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
-                  <span className="text-[11px] tabular-nums text-[#6E6E78] group-hover:hidden">
+                  <span className="text-[10.5px] tabular-nums text-[#6E6E78] group-hover:hidden">
                     {nb.noteCount}
                   </span>
                 </div>
@@ -291,13 +291,13 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => setStatusOpen((o) => !o)}
-            className="flex w-full cursor-pointer items-center justify-between px-4 py-1 text-[10.5px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase hover:text-[#94949E]"
+            className="flex w-full cursor-pointer items-center justify-between px-4 py-1 text-[10px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase hover:text-[#94949E]"
           >
             <span>Status</span>
             {statusOpen ? (
-              <ChevronUp className="h-3.5 w-3.5" />
+              <ChevronUp className="h-3 w-3" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="h-3 w-3" />
             )}
           </button>
 
@@ -313,17 +313,17 @@ export function Sidebar({
                     onSelectNav({ type: 'status', status: item.value })
                   }
                   className={cn(
-                    'flex cursor-pointer items-center justify-between rounded-none px-4 py-1.5 text-[13px] font-medium tracking-[-0.008em] transition-colors',
+                    'flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                     isSelected
                       ? 'bg-[#202027] text-[#ECECEF]'
                       : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
                   )}
                 >
-                  <span className="flex items-center gap-2.5">
+                  <span className="flex items-center gap-2">
                     <StatusIcon status={item.value} className="h-3.5 w-3.5" />
                     <span>{item.label}</span>
                   </span>
-                  <span className="text-[11px] tabular-nums text-[#6E6E78]">
+                  <span className="text-[10.5px] tabular-nums text-[#6E6E78]">
                     {statusCounts[item.value] ?? 0}
                   </span>
                 </button>
@@ -334,7 +334,7 @@ export function Sidebar({
         {/* Tags (subtle rounded-[2px] squares) */}
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4 py-1">
-            <span className="text-[10.5px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase">
+            <span className="text-[10px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase">
               Tags
             </span>
             <div className="flex items-center gap-1.5 text-[#6E6E78]">
@@ -372,13 +372,13 @@ export function Sidebar({
                     type="button"
                     onClick={() => onSelectNav({ type: 'tag', id: tag.id })}
                     className={cn(
-                      'flex cursor-pointer items-center justify-between rounded-none px-4 py-1.5 text-[13px] font-medium tracking-[-0.008em] transition-colors',
+                      'flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                       isSelected
                         ? 'bg-[#202027] text-[#ECECEF]'
                         : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
                     )}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex min-w-0 items-center gap-2">
                       <span
                         className={cn(
                           'h-2 w-2 shrink-0 rounded-[2px]',
@@ -387,7 +387,7 @@ export function Sidebar({
                       />
                       <span className="truncate">{tag.name}</span>
                     </span>
-                    <span className="ml-2 text-[11px] tabular-nums text-[#6E6E78]">
+                    <span className="ml-2 text-[10.5px] tabular-nums text-[#6E6E78]">
                       {tag.noteCount}
                     </span>
                   </button>
