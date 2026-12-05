@@ -1,8 +1,8 @@
 import {
   Bookmark,
-  Filter,
   ListChecks,
   PanelLeft,
+  Search,
   SquarePen,
   X
 } from 'lucide-react'
@@ -46,21 +46,21 @@ export function NoteList({
   return (
     <section
       aria-label="Note list"
-      className="flex h-full w-72 shrink-0 flex-col border-r border-[#232329] bg-[#141418]"
+      className="flex h-full w-72 shrink-0 flex-col border-r border-[#212128] bg-[#131317]"
     >
       {/* Top Header */}
-      <div className="flex h-11 shrink-0 items-center justify-between border-b border-[#232329] px-3">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#212128] px-3">
         <button
           type="button"
           onClick={onToggleSidebar}
           aria-label="Toggle sidebar"
           title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[#9A9AA4] transition-colors hover:bg-[#1C1C22] hover:text-[#ECECEF]"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF]"
         >
           <PanelLeft className="h-4 w-4" />
         </button>
 
-        <span className="truncate px-2 text-[13px] font-semibold text-[#ECECEF]">
+        <span className="truncate px-2 text-[13px] font-semibold tracking-tight text-[#ECECEF]">
           {sectionTitle}
         </span>
 
@@ -69,28 +69,28 @@ export function NoteList({
           onClick={onCreateNote}
           aria-label="New note"
           title="New Note"
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[#9A9AA4] transition-colors hover:bg-[#1C1C22] hover:text-[#ECECEF]"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF]"
         >
           <SquarePen className="h-4 w-4" />
         </button>
       </div>
 
       {/* Filter Input */}
-      <div className="border-b border-[#232329] p-2.5">
+      <div className="border-b border-[#212128] p-2.5">
         <div className="relative flex w-full items-center">
-          <Filter className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#7C7C86]" />
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#6E6E78]" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Filter"
-            className="w-full rounded-md border border-[#232329] bg-[#19191E] py-1.5 pr-7 pl-8 text-[12.5px] text-[#ECECEF] placeholder:text-[#7C7C86] focus:border-[#60A5FA]/60 focus:outline-none"
+            className="w-full rounded-md border border-[#212128] bg-[#17171C] py-1.5 pr-7 pl-8 text-[12px] text-[#ECECEF] placeholder:text-[#6E6E78] focus:border-[#60A5FA]/60 focus:outline-none"
           />
           {searchInput && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 cursor-pointer text-[#7C7C86] hover:text-[#ECECEF]"
+              className="absolute right-2 cursor-pointer text-[#6E6E78] hover:text-[#ECECEF]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -98,8 +98,8 @@ export function NoteList({
         </div>
       </div>
 
-      {/* Rounded Note Cards (QuillMark style) */}
-      <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-1.5">
+      {/* Flush Full-Bleed Note Rows with Hairline Dividers */}
+      <div className="flex-1 divide-y divide-[#212128] overflow-y-auto">
         {notes.map((note) => {
           const isSelected = note.id === selectedNoteId
           const progress = getChecklistProgress(note.body)
@@ -110,34 +110,31 @@ export function NoteList({
               type="button"
               onClick={() => onSelectNote(note.id)}
               className={cn(
-                'flex w-full cursor-pointer flex-col gap-1 rounded-md border px-3 py-2.5 text-left transition-colors',
-                isSelected
-                  ? 'border-[#232329] bg-[#23232B]'
-                  : 'border-transparent hover:bg-[#1C1C22]'
+                'flex w-full cursor-pointer flex-col gap-1.5 rounded-none px-3.5 py-2.5 text-left transition-colors',
+                isSelected ? 'bg-[#202027]' : 'hover:bg-[#1A1A20]'
               )}
             >
               <div className="flex items-start gap-1.5">
-                {note.isPinned && (
-                  <Bookmark className="mt-0.5 h-3.5 w-3.5 shrink-0 fill-[#60A5FA] text-[#60A5FA]" />
-                )}
-                {note.status !== 'none' && (
+                {note.isPinned ? (
+                  <Bookmark className="mt-[2px] h-3.5 w-3.5 shrink-0 fill-[#60A5FA] text-[#60A5FA]" />
+                ) : note.status !== 'none' ? (
                   <StatusIcon
                     status={note.status}
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    className="mt-[2px] h-3.5 w-3.5 shrink-0"
                   />
-                )}
-                <span className="line-clamp-2 flex-1 text-[13px] leading-snug font-semibold text-[#ECECEF]">
+                ) : null}
+                <span className="line-clamp-2 flex-1 text-[13px] leading-snug font-semibold tracking-tight text-[#ECECEF]">
                   {note.title || 'Untitled Note'}
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11.5px] text-[#60A5FA]">
+                <span className="text-[11px] font-medium text-[#60A5FA]/90">
                   {formatRelativeTime(note.updatedAt)}
                 </span>
 
                 {progress && (
-                  <span className="inline-flex items-center gap-1 text-[11.5px] tabular-nums text-[#9A9AA4]">
+                  <span className="inline-flex items-center gap-1 text-[11px] tabular-nums text-[#94949E]">
                     <ListChecks className="h-3 w-3" />
                     {progress.completed} of {progress.total}
                   </span>
@@ -149,7 +146,7 @@ export function NoteList({
                     <span
                       key={tag.id}
                       className={cn(
-                        'rounded border px-1.5 py-0.5 text-[11px] leading-none font-medium',
+                        'rounded border px-1.5 py-[1px] text-[11px] leading-[15px] font-medium',
                         color.pill
                       )}
                     >
@@ -159,7 +156,7 @@ export function NoteList({
                 })}
               </div>
 
-              <span className="truncate text-[12.5px] text-[#9A9AA4]">
+              <span className="truncate text-[12px] leading-[17px] text-[#94949E]">
                 {extractExcerpt(note.body, 88)}
               </span>
             </button>
@@ -168,7 +165,7 @@ export function NoteList({
 
         {notes.length === 0 && (
           <div className="px-4 py-14 text-center">
-            <p className="text-xs text-[#7C7C86]">
+            <p className="text-xs text-[#6E6E78]">
               {searchInput.trim() ? 'No matching notes' : 'No notes yet'}
             </p>
           </div>
