@@ -1,36 +1,18 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import { join } from 'path'
-import { IPC_CHANNELS, type AppInfo, type PingResult } from '../shared/types'
+import { NotesDatabase } from './db'
+import { registerIpcHandlers } from './ipc'
 
 // Avoid Wayland/Intel GPU driver crashes (GBM SCANOUT / ENOMEM) on Linux.
 // Must be called before app.whenReady().
 app.disableHardwareAcceleration()
 
-function registerIpcHandlers(): void {
-  ipcMain.handle(IPC_CHANNELS.APP_INFO, (): AppInfo => {
-    return {
-      name: app.getName(),
-      version: app.getVersion(),
-      electronVersion: process.versions.electron,
-      nodeVersion: process.versions.node,
-      chromeVersion: process.versions.chrome,
-      platform: process.platform,
-      userDataPath: app.getPath('userData')
-    }
-  })
-
-  ipcMain.handle(IPC_CHANNELS.PING, (_event, message: string): PingResult => {
-    return {
-      reply: `Main received: "${message}"`,
-      timestamp: Date.now()
-    }
-  })
-}
+let db: NotesDatabase | null = null
 
 function createMainWindow(): void {
   const mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    width: 1280,
+    height: 820,
     minWidth: 900,
     minHeight: 600,
     backgroundColor: '#09090b', // Matches bg-zinc-950 so there's no white flash on startup
@@ -54,7 +36,9 @@ function createMainWindow(): void {
 
 // Electron has finished initializing and is ready to create browser windows.
 app.whenReady().then(() => {
-  registerIpcHandlers()
+  const dbPath = join(app.getPath('userData'), 'notes.db')
+  db = new NotesDatabase(dbPath)
+  registerIpcHandlers(db)
   createMainWindow()
 
   // macOS convention: re-create a window when the dock icon is clicked and no windows are open.
@@ -63,6 +47,11 @@ app.whenReady().then(() => {
       createMainWindow()
     }
   })
+})
+
+app.on('will-quit', () => {
+  db?.close()
+  db = null
 })
 
 // Quit when all windows are closed, except on macOS where apps stay active in the dock.

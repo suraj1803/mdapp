@@ -31,13 +31,13 @@ Each item is sized like a real atomic commit—small enough to review easily, in
 ## Milestone 3: Local SQLite Database (`node:sqlite`)
 *Electron concepts: `app.getPath('userData')`, keeping DB access strictly in Main process*
 
-- [ ] **3.1 Implement SQLite layer (`src/main/db.ts`)**
+- [x] **3.1 Implement SQLite layer (`src/main/db.ts`)**
   - Open `notes.db` in `app.getPath('userData')` with WAL mode and foreign keys enabled.
   - Create tables (`notebooks`, `notes`, `tags`, `note_tags`) and seed a `"Getting Started"` notebook + welcome note on first run.
-- [ ] **3.2 Add CRUD queries & unit tests (`src/main/db.test.ts`)**
+- [x] **3.2 Add CRUD queries & unit tests (`src/main/db.test.ts`)**
   - Implement repository functions for notebooks, notes (with search, pin, filter), and tags.
   - Write unit tests against `:memory:` SQLite and verify `npm test` passes.
-- [ ] **3.3 Expose DB operations via IPC (`src/main/ipc.ts`)**
+- [x] **3.3 Expose DB operations via IPC (`src/main/ipc.ts`)**
   - Register `ipcMain.handle` routes for all notebook, note, and tag operations and expose them in `src/preload/index.ts`.
 
 ---

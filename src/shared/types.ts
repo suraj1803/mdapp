@@ -1,6 +1,21 @@
 export const IPC_CHANNELS = {
   APP_INFO: 'app:get-info',
-  PING: 'app:ping'
+  PING: 'app:ping',
+
+  NOTEBOOKS_LIST: 'notebooks:list',
+  NOTEBOOKS_CREATE: 'notebooks:create',
+  NOTEBOOKS_RENAME: 'notebooks:rename',
+  NOTEBOOKS_DELETE: 'notebooks:delete',
+
+  NOTES_LIST: 'notes:list',
+  NOTES_GET: 'notes:get',
+  NOTES_CREATE: 'notes:create',
+  NOTES_UPDATE: 'notes:update',
+  NOTES_DELETE: 'notes:delete',
+
+  TAGS_LIST: 'tags:list',
+  TAGS_ADD_TO_NOTE: 'tags:add-to-note',
+  TAGS_REMOVE_FROM_NOTE: 'tags:remove-from-note'
 } as const
 
 export interface AppInfo {
@@ -18,19 +33,18 @@ export interface PingResult {
   timestamp: number
 }
 
-// Core domain types (implemented in Milestone 3)
 export interface Notebook {
   id: string
   name: string
   createdAt: number
   updatedAt: number
-  noteCount?: number
+  noteCount: number
 }
 
 export interface Tag {
   id: string
   name: string
-  noteCount?: number
+  noteCount: number
 }
 
 export interface Note {
@@ -44,6 +58,26 @@ export interface Note {
   updatedAt: number
 }
 
+export interface NoteFilter {
+  notebookId?: string | null
+  tagId?: string | null
+  pinnedOnly?: boolean
+  search?: string
+}
+
+export interface CreateNoteInput {
+  notebookId?: string | null
+  title?: string
+  body?: string
+}
+
+export interface UpdateNoteInput {
+  notebookId?: string | null
+  title?: string
+  body?: string
+  isPinned?: boolean
+}
+
 export type ThemeMode = 'system' | 'dark' | 'light'
 
 /**
@@ -53,4 +87,19 @@ export type ThemeMode = 'system' | 'dark' | 'light'
 export interface ElectronAPI {
   getAppInfo: () => Promise<AppInfo>
   ping: (message: string) => Promise<PingResult>
+
+  listNotebooks: () => Promise<Notebook[]>
+  createNotebook: (name: string) => Promise<Notebook>
+  renameNotebook: (id: string, name: string) => Promise<Notebook>
+  deleteNotebook: (id: string) => Promise<void>
+
+  listNotes: (filter?: NoteFilter) => Promise<Note[]>
+  getNote: (id: string) => Promise<Note | null>
+  createNote: (input?: CreateNoteInput) => Promise<Note>
+  updateNote: (id: string, patch: UpdateNoteInput) => Promise<Note>
+  deleteNote: (id: string) => Promise<void>
+
+  listTags: () => Promise<Tag[]>
+  addTagToNote: (noteId: string, tagName: string) => Promise<Note>
+  removeTagFromNote: (noteId: string, tagId: string) => Promise<Note>
 }
