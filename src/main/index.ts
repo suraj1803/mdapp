@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, Menu } from 'electron'
 import { join } from 'path'
 import { NotesDatabase } from './db'
 import { registerIpcHandlers } from './ipc'
@@ -15,8 +15,9 @@ function createMainWindow(): void {
     height: 820,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: '#09090b', // Matches bg-zinc-950 so there's no white flash on startup
-    title: 'mdapp',
+    backgroundColor: '#0B0B0D', // Matches app surface so there's no white flash on startup
+    autoHideMenuBar: true,
+    title: 'QuillMark',
     webPreferences: {
       // Preload runs in an isolated context and exposes `window.api` via contextBridge.
       preload: join(__dirname, '../preload/index.js'),
@@ -24,6 +25,8 @@ function createMainWindow(): void {
       nodeIntegration: false
     }
   })
+
+  mainWindow.setMenuBarVisibility(false)
 
   // In dev mode, electron-vite sets ELECTRON_RENDERER_URL to the Vite dev server (with HMR).
   // In production, load the built HTML file from out/renderer/.
@@ -36,6 +39,7 @@ function createMainWindow(): void {
 
 // Electron has finished initializing and is ready to create browser windows.
 app.whenReady().then(() => {
+  Menu.setApplicationMenu(null)
   const dbPath = join(app.getPath('userData'), 'notes.db')
   db = new NotesDatabase(dbPath)
   registerIpcHandlers(db)
