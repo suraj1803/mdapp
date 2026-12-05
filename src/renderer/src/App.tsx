@@ -3,6 +3,7 @@ import type { Note, Notebook, NoteFilter, NoteStatus, Tag } from '../../shared/t
 import { Sidebar, type ActiveNav } from './components/Sidebar'
 import { NoteList } from './components/NoteList'
 import { EditorPane, type EditorViewMode } from './components/EditorPane'
+import { CommandPalette } from './components/CommandPalette'
 import { STATUS_ITEMS } from './utils/colors'
 
 const EMPTY_STATUS_COUNTS: Record<NoteStatus, number> = {
@@ -17,6 +18,7 @@ export default function App() {
   const [notebooks, setNotebooks] = useState<Notebook[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [notes, setNotes] = useState<Note[]>([])
+  const [allNotes, setAllNotes] = useState<Note[]>([])
   const [totalNotesCount, setTotalNotesCount] = useState(0)
   const [pinnedNotesCount, setPinnedNotesCount] = useState(0)
   const [statusCounts, setStatusCounts] =
@@ -25,6 +27,7 @@ export default function App() {
   const [activeNav, setActiveNav] = useState<ActiveNav>({ type: 'all' })
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [zenMode, setZenMode] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
   const [viewMode, setViewMode] = useState<EditorViewMode>('split')
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -35,6 +38,18 @@ export default function App() {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Global Ctrl/Cmd+K for Command Palette
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCommandOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(searchInput), 180)
@@ -53,7 +68,7 @@ export default function App() {
 
   const refreshData = useCallback(
     async (preferNoteId?: string | null) => {
-      const [nbList, tagList, filteredNotes, allNotes] = await Promise.all([
+      const [nbList, tagList, filteredNotes, everyNote] = await Promise.all([
         window.api.listNotebooks(),
         window.api.listTags(),
         window.api.listNotes(activeFilter),
@@ -67,15 +82,16 @@ export default function App() {
         completed: 0,
         dropped: 0
       }
-      for (const n of allNotes) {
+      for (const n of everyNote) {
         counts[n.status] = (counts[n.status] ?? 0) + 1
       }
 
       setNotebooks(nbList)
       setTags(tagList)
       setNotes(filteredNotes)
-      setTotalNotesCount(allNotes.length)
-      setPinnedNotesCount(allNotes.filter((n) => n.isPinned).length)
+      setAllNotes(everyNote)
+      setTotalNotesCount(everyNote.length)
+      setPinnedNotesCount(everyNote.filter((n) => n.isPinned).length)
       setStatusCounts(counts)
 
       setSelectedNoteId((currentId) => {
@@ -122,6 +138,9 @@ export default function App() {
       saveTimerRef.current = setTimeout(async () => {
         const updated = await window.api.updateNote(noteId, { title, body })
         setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)))
+        setAllNotes((prev) =>
+          prev.map((n) => (n.id === updated.id ? updated : n))
+        )
         setSaveState('saved')
       }, 400)
     },
@@ -233,6 +252,7 @@ export default function App() {
           statusCounts={statusCounts}
           activeNav={activeNav}
           onSelectNav={setActiveNav}
+          onOpenCommandPalette={() => setCommandOpen(true)}
           onCreateNotebook={handleCreateNotebook}
           onRenameNotebook={handleRenameNotebook}
           onDeleteNotebook={handleDeleteNotebook}
@@ -278,6 +298,20 @@ export default function App() {
         onRemoveTag={handleRemoveTag}
         onDeleteNote={handleDeleteNote}
         onCreateNote={handleCreateNote}
+      />
+
+      <CommandPalette
+        open={commandOpen}
+        notes={allNotes}
+        onClose={() => setCommandOpen(false)}
+        onSelectNote={(id) => {
+          setActiveNav({ type: 'all' })
+          setSearchInput('')
+          setSelectedNoteId(id)
+        }}
+        onCreateNote={handleCreateNote}
+        onChangeViewMode={setViewMode}
+        onToggleZenMode={() => setZenMode((z) => !z)}
       />
     </div>
   )

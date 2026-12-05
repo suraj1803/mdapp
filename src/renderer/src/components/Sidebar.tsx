@@ -4,11 +4,11 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  Command,
   FileText,
   FolderPlus,
   Pencil,
   Pin,
+  Search,
   Trash2,
   X
 } from 'lucide-react'
@@ -34,6 +34,7 @@ interface SidebarProps {
   statusCounts: Record<NoteStatus, number>
   activeNav: ActiveNav
   onSelectNav: (nav: ActiveNav) => void
+  onOpenCommandPalette: () => void
   onCreateNotebook: (name: string) => Promise<void>
   onRenameNotebook: (id: string, name: string) => Promise<void>
   onDeleteNotebook: (id: string) => Promise<void>
@@ -47,6 +48,7 @@ export function Sidebar({
   statusCounts,
   activeNav,
   onSelectNav,
+  onOpenCommandPalette,
   onCreateNotebook,
   onRenameNotebook,
   onDeleteNotebook
@@ -77,34 +79,44 @@ export function Sidebar({
   }
 
   return (
-    <aside className="flex h-full w-[228px] shrink-0 flex-col border-r border-zinc-800/80 bg-[#0c0c0e] select-none">
-      {/* Workspace Brand Header */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-zinc-800/60 px-3.5">
+    <aside className="flex h-full w-[232px] shrink-0 flex-col border-r border-white/[0.085] bg-[#09090b] select-none">
+      {/* Brand Header */}
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.085] px-3.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md border border-zinc-700/80 bg-zinc-900 text-zinc-100 shadow-xs">
-            <Command className="h-3.5 w-3.5" />
-          </div>
-          <span className="text-[13px] font-semibold tracking-tight text-zinc-100">
+          <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/[0.12] bg-[#141417] font-mono text-[11px] font-semibold text-zinc-100">
+            M
+          </span>
+          <span className="text-[13.5px] font-semibold tracking-tight text-zinc-100">
             mdapp
           </span>
         </div>
-        <span className="rounded border border-zinc-800 bg-zinc-900/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
-          local
-        </span>
+
+        <button
+          type="button"
+          onClick={onOpenCommandPalette}
+          title="Command Palette (Ctrl+K)"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.09] bg-[#111114] px-2 py-1 text-[11px] text-zinc-400 transition-colors hover:border-white/[0.18] hover:text-zinc-100"
+        >
+          <Search className="h-3 w-3" />
+          <kbd className="font-mono text-[10px] text-zinc-500">Ctrl K</kbd>
+        </button>
       </div>
 
+      {/* Signature chanhdai.com diagonal-hatched architectural band */}
+      <div className="hatched-strip h-2.5 shrink-0 border-b border-white/[0.085]" />
+
       {/* Scrollable Navigation */}
-      <div className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3">
-        {/* Primary Views */}
-        <div className="space-y-0.5">
+      <div className="flex-1 overflow-y-auto">
+        {/* Library */}
+        <div className="space-y-0.5 border-b border-white/[0.085] p-2">
           <button
             type="button"
             onClick={() => onSelectNav({ type: 'all' })}
             className={cn(
               'flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
               activeNav.type === 'all'
-                ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                ? 'bg-zinc-900 font-medium text-zinc-50 ring-1 ring-white/[0.09]'
+                : 'text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-100'
             )}
           >
             <span className="flex items-center gap-2">
@@ -122,8 +134,8 @@ export function Sidebar({
             className={cn(
               'flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
               activeNav.type === 'pinned'
-                ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                ? 'bg-zinc-900 font-medium text-zinc-50 ring-1 ring-white/[0.09]'
+                : 'text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-100'
             )}
           >
             <span className="flex items-center gap-2">
@@ -137,9 +149,9 @@ export function Sidebar({
         </div>
 
         {/* Notebooks */}
-        <div>
-          <div className="mb-1 flex items-center justify-between px-2">
-            <span className="text-[11px] font-medium tracking-wide text-zinc-500 uppercase">
+        <div className="border-b border-white/[0.085] p-2">
+          <div className="mb-1 flex items-center justify-between px-2 py-0.5">
+            <span className="font-mono text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
               Notebooks
             </span>
             <Button
@@ -216,8 +228,8 @@ export function Sidebar({
                   className={cn(
                     'group flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
                     isSelected
-                      ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                      : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                      ? 'bg-zinc-900 font-medium text-zinc-50 ring-1 ring-white/[0.09]'
+                      : 'text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-100'
                   )}
                 >
                   <button
@@ -264,11 +276,11 @@ export function Sidebar({
         </div>
 
         {/* Status */}
-        <div>
+        <div className="border-b border-white/[0.085] p-2">
           <button
             type="button"
             onClick={() => setStatusOpen((o) => !o)}
-            className="mb-1 flex w-full cursor-pointer items-center gap-1 px-2 text-[11px] font-medium tracking-wide text-zinc-500 uppercase hover:text-zinc-300"
+            className="mb-1 flex w-full cursor-pointer items-center gap-1 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-zinc-500 uppercase hover:text-zinc-300"
           >
             {statusOpen ? (
               <ChevronDown className="h-3 w-3" />
@@ -293,8 +305,8 @@ export function Sidebar({
                     className={cn(
                       'flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
                       isSelected
-                        ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                        : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                        ? 'bg-zinc-900 font-medium text-zinc-50 ring-1 ring-white/[0.09]'
+                        : 'text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-100'
                     )}
                   >
                     <span className="flex items-center gap-2">
@@ -312,11 +324,11 @@ export function Sidebar({
         </div>
 
         {/* Tags */}
-        <div>
+        <div className="p-2">
           <button
             type="button"
             onClick={() => setTagsOpen((o) => !o)}
-            className="mb-1 flex w-full cursor-pointer items-center gap-1 px-2 text-[11px] font-medium tracking-wide text-zinc-500 uppercase hover:text-zinc-300"
+            className="mb-1 flex w-full cursor-pointer items-center gap-1 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-zinc-500 uppercase hover:text-zinc-300"
           >
             {tagsOpen ? (
               <ChevronDown className="h-3 w-3" />
@@ -339,12 +351,12 @@ export function Sidebar({
                     className={cn(
                       'flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
                       isSelected
-                        ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                        : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                        ? 'bg-zinc-900 font-medium text-zinc-50 ring-1 ring-white/[0.09]'
+                        : 'text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-100'
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className={cn('h-2 w-2 shrink-0 rounded-full', color.dot)} />
+                      <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', color.dot)} />
                       <span className="truncate">{tag.name}</span>
                     </span>
                     <span className="ml-2 font-mono text-[11px] tabular-nums text-zinc-500">
@@ -360,6 +372,12 @@ export function Sidebar({
             </div>
           )}
         </div>
+      </div>
+
+      {/* Subtle architectural footer */}
+      <div className="flex h-8 shrink-0 items-center justify-between border-t border-white/[0.085] px-3.5 font-mono text-[10px] text-zinc-600">
+        <span>SQLite · WAL</span>
+        <span>v0.1</span>
       </div>
     </aside>
   )

@@ -38,24 +38,24 @@ const editorTheme = EditorView.theme(
       height: '100%',
       backgroundColor: '#09090b',
       color: '#e4e4e7',
-      fontSize: '14px'
+      fontSize: '13.5px'
     },
     '.cm-scroller': {
       fontFamily:
-        "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace",
+        "'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
       lineHeight: '1.75',
-      paddingTop: '16px',
+      paddingTop: '18px',
       paddingBottom: '56px'
     },
     '.cm-content': {
       caretColor: '#fafafa',
-      paddingLeft: '12px',
+      paddingLeft: '14px',
       paddingRight: '20px'
     },
     '.cm-gutters': {
       backgroundColor: '#09090b',
       color: '#52525b',
-      borderRight: '1px solid #18181b',
+      borderRight: '1px solid rgba(255, 255, 255, 0.065)',
       minWidth: '44px',
       userSelect: 'none'
     },
@@ -64,7 +64,7 @@ const editorTheme = EditorView.theme(
       color: '#a1a1aa'
     },
     '.cm-activeLine': {
-      backgroundColor: 'rgba(255, 255, 255, 0.035)'
+      backgroundColor: 'rgba(255, 255, 255, 0.03)'
     },
     '.cm-selectionBackground, ::selection': {
       backgroundColor: 'rgba(161, 161, 170, 0.25) !important'
@@ -77,15 +77,15 @@ const editorTheme = EditorView.theme(
 )
 
 const markdownHighlightStyle = HighlightStyle.define([
-  { tag: lezerTags.heading1, color: '#fafafa', fontWeight: '700', fontSize: '1.3em' },
-  { tag: lezerTags.heading2, color: '#f4f4f5', fontWeight: '700', fontSize: '1.15em' },
-  { tag: lezerTags.heading3, color: '#e4e4e7', fontWeight: '600', fontSize: '1.05em' },
+  { tag: lezerTags.heading1, color: '#fafafa', fontWeight: '700', fontSize: '1.25em' },
+  { tag: lezerTags.heading2, color: '#f4f4f5', fontWeight: '600', fontSize: '1.12em' },
+  { tag: lezerTags.heading3, color: '#e4e4e7', fontWeight: '600', fontSize: '1.04em' },
   { tag: lezerTags.heading, color: '#f4f4f5', fontWeight: '600' },
   { tag: lezerTags.strong, color: '#fafafa', fontWeight: '700' },
   { tag: lezerTags.emphasis, color: '#d4d4d8', fontStyle: 'italic' },
   { tag: lezerTags.link, color: '#38bdf8', textDecoration: 'underline' },
   { tag: lezerTags.url, color: '#38bdf8' },
-  { tag: lezerTags.monospace, color: '#a78bfa' },
+  { tag: lezerTags.monospace, color: '#c4b5fd' },
   { tag: lezerTags.quote, color: '#a1a1aa', fontStyle: 'italic' },
   { tag: lezerTags.list, color: '#71717a' },
   { tag: lezerTags.meta, color: '#71717a' },
@@ -207,7 +207,7 @@ export function EditorPane({
   return (
     <main className="flex min-w-0 flex-1 flex-col bg-[#09090b]">
       {/* Top Toolbar */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-zinc-800/60 px-4">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.085] px-4">
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -223,21 +223,21 @@ export function EditorPane({
           </Button>
 
           {note && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800/80 bg-zinc-900/60 px-2 py-0.5 text-[11px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.085] bg-[#111114] px-2 py-0.5 font-mono text-[10.5px] text-zinc-400">
               {saveState === 'saving' ? (
-                'Saving...'
+                'saving...'
               ) : (
                 <>
                   <Check className="h-3 w-3 text-emerald-400" />
-                  Saved
+                  saved
                 </>
               )}
             </span>
           )}
         </div>
 
-        {/* shadcn Tabs-Style Segmented Switcher */}
-        <div className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900/80 p-0.5">
+        {/* Center Segmented Mode Tabs */}
+        <div className="inline-flex items-center rounded-lg border border-white/[0.09] bg-[#111114] p-0.5">
           {(
             [
               { id: 'editor', label: 'Edit', icon: Pencil },
@@ -255,7 +255,7 @@ export function EditorPane({
                 className={cn(
                   'inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all',
                   active
-                    ? 'bg-zinc-800 text-zinc-50 shadow-xs'
+                    ? 'bg-zinc-800/95 text-zinc-50 ring-1 ring-white/[0.08]'
                     : 'text-zinc-400 hover:text-zinc-200'
                 )}
               >
@@ -266,7 +266,7 @@ export function EditorPane({
           })}
         </div>
 
-        {/* Right Note Actions */}
+        {/* Right Actions */}
         <div className="flex items-center gap-1">
           {note && (
             <>
@@ -276,7 +276,8 @@ export function EditorPane({
                 onClick={onTogglePin}
                 title={note.isPinned ? 'Unpin note' : 'Pin note'}
                 className={cn(
-                  note.isPinned && 'bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300'
+                  note.isPinned &&
+                    'bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300'
                 )}
               >
                 <Pin className="h-3.5 w-3.5" />
@@ -294,19 +295,22 @@ export function EditorPane({
         </div>
       </div>
 
+      {/* Signature diagonal-hatched architectural band aligned seamlessly across all 3 columns */}
+      <div className="hatched-strip h-2.5 shrink-0 border-b border-white/[0.085]" />
+
       {note ? (
         <>
           {/* Document Header */}
-          <div className="border-b border-zinc-800/60 px-8 pt-6 pb-4">
+          <div className="border-b border-white/[0.085] px-8 pt-6 pb-4">
             <input
               type="text"
               value={draftTitle}
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Untitled Note"
-              className="w-full bg-transparent text-2xl font-semibold tracking-tight text-zinc-50 placeholder:text-zinc-600 focus:outline-none"
+              className="w-full bg-transparent text-[26px] leading-tight font-semibold tracking-[-0.025em] text-zinc-50 placeholder:text-zinc-600 focus:outline-none"
             />
 
-            {/* Metadata Controls: Custom Popover Selects + Tag Badges */}
+            {/* Metadata Strip */}
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
               <PopoverSelect
                 value={note.notebookId ?? ''}
@@ -320,13 +324,16 @@ export function EditorPane({
                 onChange={(val) => onChangeStatus(val)}
               />
 
-              <div className="mx-1 h-4 w-px bg-zinc-800" />
+              <div className="mx-1 h-4 w-px bg-white/[0.09]" />
 
               <div className="flex flex-wrap items-center gap-1.5">
                 {note.tags.map((tag) => {
                   const color = getTagColor(tag.name)
                   return (
-                    <Badge key={tag.id} className={cn('gap-1 px-2 py-1 text-[11px]', color.pill)}>
+                    <Badge
+                      key={tag.id}
+                      className={cn('gap-1 px-2 py-1 text-[11px]', color.pill)}
+                    >
                       <span>#{tag.name}</span>
                       <button
                         type="button"
@@ -341,7 +348,7 @@ export function EditorPane({
                 })}
 
                 <form onSubmit={handleTagSubmit} className="inline-flex items-center">
-                  <div className="inline-flex h-6 items-center gap-1 rounded-md border border-dashed border-zinc-800 px-2 text-zinc-500 transition-colors focus-within:border-zinc-600 focus-within:text-zinc-200">
+                  <div className="inline-flex h-6 items-center gap-1 rounded-md border border-dashed border-white/[0.12] px-2 text-zinc-500 transition-colors focus-within:border-white/[0.28] focus-within:text-zinc-200">
                     <Plus className="h-3 w-3" />
                     <input
                       type="text"
@@ -362,7 +369,7 @@ export function EditorPane({
               <div
                 className={cn(
                   'min-h-0 min-w-0 flex-1 overflow-hidden',
-                  viewMode === 'split' && 'border-r border-zinc-800/70'
+                  viewMode === 'split' && 'border-r border-white/[0.085]'
                 )}
               >
                 <CodeMirror
@@ -390,10 +397,10 @@ export function EditorPane({
           </div>
         </>
       ) : (
-        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-          <p className="text-sm font-medium text-zinc-300">No note selected</p>
+        <div className="dot-pattern flex flex-1 flex-col items-center justify-center p-8 text-center">
+          <p className="text-sm font-medium text-zinc-200">No note selected</p>
           <p className="mt-1 text-xs text-zinc-500">
-            Pick a note from the list or create a new one.
+            Select a note, press <kbd className="kbd">Ctrl K</kbd> to jump, or create a new one.
           </p>
           <Button onClick={onCreateNote} className="mt-4">
             New Note
