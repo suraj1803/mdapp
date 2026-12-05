@@ -46,18 +46,6 @@ kbd {
     monospace;
 }
 
-/* Signature chanhdai.com diagonal hatched architectural divider */
-.hatched-strip {
-  background-image: repeating-linear-gradient(
-    315deg,
-    var(--edge) 0,
-    var(--edge) 1px,
-    transparent 0,
-    transparent 50%
-  );
-  background-size: 10px 10px;
-}
-
 /* Subtle architectural dot grid for empty states */
 .dot-pattern {
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);

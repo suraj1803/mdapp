@@ -296,9 +296,6 @@ export function EditorPane({
         </div>
       </div>
 
-      {/* Signature diagonal-hatched architectural band aligned seamlessly across all 3 columns */}
-      <div className="hatched-strip h-2.5 shrink-0 border-b border-white/[0.085]" />
-
       {note ? (
         <>
           {/* Document Header */}
@@ -324,8 +321,6 @@ export function EditorPane({
                 options={statusOptions}
                 onChange={(val) => onChangeStatus(val)}
               />
-
-              <div className="mx-1 h-4 w-px bg-white/[0.09]" />
 
               <div className="flex flex-wrap items-center gap-1.5">
                 {note.tags.map((tag) => {

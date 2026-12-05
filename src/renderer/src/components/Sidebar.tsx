@@ -102,13 +102,10 @@ export function Sidebar({
         </button>
       </div>
 
-      {/* Signature chanhdai.com diagonal-hatched architectural band */}
-      <div className="hatched-strip h-2.5 shrink-0 border-b border-white/[0.085]" />
-
       {/* Scrollable Navigation */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 space-y-5 overflow-y-auto px-2 py-3">
         {/* Library */}
-        <div className="space-y-0.5 border-b border-white/[0.085] p-2">
+        <div className="space-y-0.5">
           <button
             type="button"
             onClick={() => onSelectNav({ type: 'all' })}
@@ -149,7 +146,7 @@ export function Sidebar({
         </div>
 
         {/* Notebooks */}
-        <div className="border-b border-white/[0.085] p-2">
+        <div>
           <div className="mb-1 flex items-center justify-between px-2 py-0.5">
             <span className="font-mono text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
               Notebooks
@@ -276,7 +273,7 @@ export function Sidebar({
         </div>
 
         {/* Status */}
-        <div className="border-b border-white/[0.085] p-2">
+        <div>
           <button
             type="button"
             onClick={() => setStatusOpen((o) => !o)}
@@ -324,7 +321,7 @@ export function Sidebar({
         </div>
 
         {/* Tags */}
-        <div className="p-2">
+        <div>
           <button
             type="button"
             onClick={() => setTagsOpen((o) => !o)}

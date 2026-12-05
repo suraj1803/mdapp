@@ -63,9 +63,6 @@ export function NoteList({
         </Button>
       </div>
 
-      {/* Signature diagonal-hatched architectural band aligned with Sidebar */}
-      <div className="hatched-strip h-2.5 shrink-0 border-b border-white/[0.085]" />
-
       {/* Filter Input */}
       <div className="border-b border-white/[0.085] px-3 py-2.5">
         <div className="relative">

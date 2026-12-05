@@ -192,9 +192,6 @@ export function CommandPalette({
           <kbd className="kbd">ESC</kbd>
         </div>
 
-        {/* Diagonal hatched accent strip */}
-        <div className="hatched-strip h-2 border-b border-white/[0.085]" />
-
         {/* Results */}
         <div className="max-h-80 overflow-y-auto p-1.5">
           {items.length === 0 ? (
