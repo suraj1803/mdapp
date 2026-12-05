@@ -28,6 +28,7 @@ import { getTagColor } from '../utils/colors'
 import { MarkdownPreview } from './MarkdownPreview'
 import { Button } from './ui/button'
 import { PopoverSelect, type PopoverSelectOption } from './ui/popover-select'
+import { ResizeHandle } from './ui/resize-handle'
 
 export type EditorViewMode = 'editor' | 'split' | 'preview'
 
@@ -177,6 +178,15 @@ export function EditorPane({
   const [tagMenuOpen, setTagMenuOpen] = useState(false)
   const [newTag, setNewTag] = useState('')
   const tagPopoverRef = useRef<HTMLDivElement>(null)
+  const splitContainerRef = useRef<HTMLDivElement>(null)
+  const [splitRatio, setSplitRatio] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('quillmark:split-ratio'))
+    return saved >= 25 && saved <= 75 ? saved : 50
+  })
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:split-ratio', String(splitRatio))
+  }, [splitRatio])
 
   useEffect(() => {
     if (!note) return
@@ -514,12 +524,20 @@ export function EditorPane({
           </div>
 
           {/* Split Editor & Preview */}
-          <div className="flex min-h-0 flex-1 overflow-hidden">
+          <div
+            ref={splitContainerRef}
+            className="flex min-h-0 flex-1 overflow-hidden"
+          >
             {(viewMode === 'editor' || viewMode === 'split') && (
               <div
+                style={
+                  viewMode === 'split'
+                    ? { width: `${splitRatio}%`, flex: 'none' }
+                    : undefined
+                }
                 className={cn(
-                  'min-h-0 min-w-0 flex-1 overflow-hidden bg-[#0B0B0D]',
-                  viewMode === 'split' && 'border-r border-[#212128]'
+                  'min-h-0 min-w-0 overflow-hidden bg-[#0B0B0D]',
+                  viewMode !== 'split' && 'flex-1'
                 )}
               >
                 <CodeMirror
@@ -538,6 +556,20 @@ export function EditorPane({
                   onChange={(value) => onBodyChange(value)}
                 />
               </div>
+            )}
+
+            {viewMode === 'split' && (
+              <ResizeHandle
+                onResize={(deltaX) => {
+                  const totalWidth = splitContainerRef.current?.clientWidth
+                  if (!totalWidth) return
+                  const deltaPct = (deltaX / totalWidth) * 100
+                  setSplitRatio((prev) =>
+                    Math.min(75, Math.max(25, prev + deltaPct))
+                  )
+                }}
+                onReset={() => setSplitRatio(50)}
+              />
             )}
 
             {(viewMode === 'preview' || viewMode === 'split') && (

@@ -27,6 +27,7 @@ export type ActiveNav =
   | { type: 'tag'; id: string }
 
 interface SidebarProps {
+  width: number
   notebooks: Notebook[]
   tags: Tag[]
   totalNotesCount: number
@@ -41,6 +42,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({
+  width,
   notebooks,
   tags,
   totalNotesCount,
@@ -79,7 +81,10 @@ export function Sidebar({
   }
 
   return (
-    <aside className="flex h-full w-52 shrink-0 flex-col border-r border-[#212128] bg-[#101013] select-none">
+    <aside
+      style={{ width }}
+      className="flex h-full shrink-0 flex-col bg-[#101013] select-none"
+    >
       {/* Brand + Settings */}
       <div className="flex h-12 shrink-0 items-center justify-between px-4">
         <div className="flex items-center gap-2">

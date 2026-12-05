@@ -19,6 +19,7 @@ import { StatusIcon } from './EditorPane'
 export type NoteSortOrder = 'updated' | 'created' | 'title'
 
 interface NoteListProps {
+  width: number
   notes: Note[]
   selectedNoteId: string | null
   sectionTitle: string
@@ -33,6 +34,7 @@ interface NoteListProps {
 }
 
 export function NoteList({
+  width,
   notes,
   selectedNoteId,
   sectionTitle,
@@ -46,7 +48,8 @@ export function NoteList({
   return (
     <section
       aria-label="Note list"
-      className="flex h-full w-72 shrink-0 flex-col border-r border-[#212128] bg-[#131317]"
+      style={{ width }}
+      className="flex h-full shrink-0 flex-col bg-[#131317]"
     >
       {/* Top Header */}
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#212128] px-3">

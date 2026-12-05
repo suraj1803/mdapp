@@ -4,6 +4,7 @@ import { Sidebar, type ActiveNav } from './components/Sidebar'
 import { NoteList, type NoteSortOrder } from './components/NoteList'
 import { EditorPane, type EditorViewMode } from './components/EditorPane'
 import { CommandPalette } from './components/CommandPalette'
+import { ResizeHandle } from './components/ui/resize-handle'
 import { STATUS_ITEMS } from './utils/colors'
 
 const EMPTY_STATUS_COUNTS: Record<NoteStatus, number> = {
@@ -26,7 +27,23 @@ export default function App() {
 
   const [activeNav, setActiveNav] = useState<ActiveNav>({ type: 'all' })
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('quillmark:sidebar-width'))
+    return saved >= 160 && saved <= 360 ? saved : 208
+  })
+  const [noteListWidth, setNoteListWidth] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('quillmark:notelist-width'))
+    return saved >= 220 && saved <= 480 ? saved : 288
+  })
   const [zenMode, setZenMode] = useState(false)
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:sidebar-width', String(sidebarWidth))
+  }, [sidebarWidth])
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:notelist-width', String(noteListWidth))
+  }, [noteListWidth])
   const [commandOpen, setCommandOpen] = useState(false)
   const [viewMode, setViewMode] = useState<EditorViewMode>('split')
   const [sortOrder, setSortOrder] = useState<NoteSortOrder>('updated')
@@ -292,35 +309,53 @@ export default function App() {
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#0b0b0d] text-[#e4e6eb]">
       {!zenMode && sidebarOpen && (
-        <Sidebar
-          notebooks={notebooks}
-          tags={tags}
-          totalNotesCount={totalNotesCount}
-          pinnedNotesCount={pinnedNotesCount}
-          statusCounts={statusCounts}
-          activeNav={activeNav}
-          onSelectNav={setActiveNav}
-          onOpenCommandPalette={() => setCommandOpen(true)}
-          onCreateNotebook={handleCreateNotebook}
-          onRenameNotebook={handleRenameNotebook}
-          onDeleteNotebook={handleDeleteNotebook}
-        />
+        <>
+          <Sidebar
+            width={sidebarWidth}
+            notebooks={notebooks}
+            tags={tags}
+            totalNotesCount={totalNotesCount}
+            pinnedNotesCount={pinnedNotesCount}
+            statusCounts={statusCounts}
+            activeNav={activeNav}
+            onSelectNav={setActiveNav}
+            onOpenCommandPalette={() => setCommandOpen(true)}
+            onCreateNotebook={handleCreateNotebook}
+            onRenameNotebook={handleRenameNotebook}
+            onDeleteNotebook={handleDeleteNotebook}
+          />
+          <ResizeHandle
+            onResize={(delta) =>
+              setSidebarWidth((w) => Math.min(360, Math.max(160, w + delta)))
+            }
+            onReset={() => setSidebarWidth(208)}
+          />
+        </>
       )}
 
       {!zenMode && (
-        <NoteList
-          notes={sortedNotes}
-          selectedNoteId={selectedNoteId}
-          sectionTitle={sectionTitle}
-          searchInput={searchInput}
-          sortOrder={sortOrder}
-          sidebarOpen={sidebarOpen}
-          onToggleSidebar={() => setSidebarOpen((open) => !open)}
-          onSearchChange={setSearchInput}
-          onCycleSort={handleCycleSort}
-          onSelectNote={selectNoteWithHistory}
-          onCreateNote={handleCreateNote}
-        />
+        <>
+          <NoteList
+            width={noteListWidth}
+            notes={sortedNotes}
+            selectedNoteId={selectedNoteId}
+            sectionTitle={sectionTitle}
+            searchInput={searchInput}
+            sortOrder={sortOrder}
+            sidebarOpen={sidebarOpen}
+            onToggleSidebar={() => setSidebarOpen((open) => !open)}
+            onSearchChange={setSearchInput}
+            onCycleSort={handleCycleSort}
+            onSelectNote={selectNoteWithHistory}
+            onCreateNote={handleCreateNote}
+          />
+          <ResizeHandle
+            onResize={(delta) =>
+              setNoteListWidth((w) => Math.min(480, Math.max(220, w + delta)))
+            }
+            onReset={() => setNoteListWidth(288)}
+          />
+        </>
       )}
 
       <EditorPane
