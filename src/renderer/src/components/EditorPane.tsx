@@ -15,8 +15,6 @@ import {
   Pencil,
   Pin,
   Play,
-  Plus,
-  Tag as TagIcon,
   Trash2,
   X
 } from 'lucide-react'
@@ -450,78 +448,55 @@ export function EditorPane({
                 )
               })}
 
-              <div ref={tagPopoverRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setTagMenuOpen((open) => !open)}
-                  className={cn(
-                    'inline-flex h-6 cursor-pointer items-center rounded px-1.5 text-[12px] transition-colors',
-                    tagMenuOpen
-                      ? 'bg-white/[0.08] text-zinc-200'
-                      : 'text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300'
-                  )}
-                >
-                  Add Tags
-                </button>
+              {/* Inline "Add Tags" input — zero layout shift */}
+              <div ref={tagPopoverRef} className="relative inline-flex items-center">
+                <form onSubmit={handleTagSubmit} className="inline-flex items-center">
+                  <input
+                    type="text"
+                    value={newTag}
+                    onFocus={() => setTagMenuOpen(true)}
+                    onChange={(e) => {
+                      setNewTag(e.target.value)
+                      setTagMenuOpen(true)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        setNewTag('')
+                        setTagMenuOpen(false)
+                        e.currentTarget.blur()
+                      }
+                    }}
+                    placeholder="Add Tags"
+                    className="h-6 w-24 rounded bg-transparent px-1.5 text-[12px] text-zinc-200 placeholder:text-zinc-500 transition-colors hover:bg-white/[0.04] focus:bg-white/[0.06] focus:outline-none"
+                  />
+                </form>
 
-                {tagMenuOpen && (
-                  <div className="absolute top-full left-0 z-50 mt-1 w-52 overflow-hidden rounded-lg border border-white/[0.12] bg-[#16171a]/95 p-1.5 shadow-2xl backdrop-blur-md">
-                    <form onSubmit={handleTagSubmit} className="relative">
-                      <TagIcon className="pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-zinc-500" />
-                      <input
-                        type="text"
-                        autoFocus
-                        value={newTag}
-                        onChange={(e) => setNewTag(e.target.value)}
-                        placeholder="Add tag…"
-                        className="h-7 w-full rounded-md border border-white/[0.1] bg-[#0e0f12] pr-2 pl-7 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-sky-400/50 focus:outline-none"
-                      />
-                    </form>
-
-                    {tagSuggestions.length > 0 && (
-                      <div className="mt-1 space-y-0.5">
-                        {tagSuggestions.map((tag) => {
-                          const color = getTagColor(tag.name)
-                          return (
-                            <button
-                              key={tag.id}
-                              type="button"
-                              onClick={() => handleAddTagValue(tag.name)}
-                              className="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-left text-xs text-zinc-300 transition-colors hover:bg-white/[0.07] hover:text-white"
-                            >
-                              <span className="flex items-center gap-2">
-                                <span
-                                  className={cn(
-                                    'h-1.5 w-1.5 rounded-full',
-                                    color.dot
-                                  )}
-                                />
-                                <span>{tag.name}</span>
-                              </span>
-                              <span className="font-mono text-[10px] text-zinc-500">
-                                {tag.noteCount}
-                              </span>
-                            </button>
-                          )
-                        })}
-                      </div>
-                    )}
-
-                    {newTag.trim() && (
-                      <button
-                        type="button"
-                        onClick={() => handleAddTagValue(newTag)}
-                        className="mt-1 flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs text-zinc-200 hover:bg-white/[0.07]"
-                      >
-                        <Plus className="h-3 w-3 text-sky-400" />
-                        <span>
-                          Create{' '}
-                          <span className="font-medium text-white">
-                            “{newTag.trim().replace(/^#+/, '')}”
+                {tagMenuOpen && tagSuggestions.length > 0 && (
+                  <div className="absolute top-full left-0 z-50 mt-1 w-44 overflow-hidden rounded-lg border border-white/[0.12] bg-[#16171a]/95 p-1 shadow-2xl backdrop-blur-md">
+                    {tagSuggestions.map((tag) => {
+                      const color = getTagColor(tag.name)
+                      return (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault()
+                            handleAddTagValue(tag.name)
+                          }}
+                          className="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-left text-xs text-zinc-300 transition-colors hover:bg-white/[0.07] hover:text-white"
+                        >
+                          <span className="flex items-center gap-2">
+                            <span
+                              className={cn('h-1.5 w-1.5 rounded-full', color.dot)}
+                            />
+                            <span className="truncate">{tag.name}</span>
                           </span>
-                        </span>
-                      </button>
-                    )}
+                          <span className="font-mono text-[10px] text-zinc-500">
+                            {tag.noteCount}
+                          </span>
+                        </button>
+                      )
+                    })}
                   </div>
                 )}
               </div>
