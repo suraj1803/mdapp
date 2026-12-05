@@ -5,7 +5,9 @@ import { EditorView } from '@codemirror/view'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags as lezerTags } from '@lezer/highlight'
 import {
-  BookMarked,
+  ArrowLeft,
+  ArrowRight,
+  Book,
   Check,
   Columns2,
   Eye,
@@ -20,7 +22,6 @@ import {
 } from 'lucide-react'
 import type { Note, Notebook, NoteStatus, Tag } from '../../../shared/types'
 import { cn } from '../lib/utils'
-import { getTagColor } from '../utils/colors'
 import { MarkdownPreview } from './MarkdownPreview'
 import { Button } from './ui/button'
 import { PopoverSelect, type PopoverSelectOption } from './ui/popover-select'
@@ -31,7 +32,7 @@ const editorTheme = EditorView.theme(
   {
     '&': {
       height: '100%',
-      backgroundColor: '#09090b',
+      backgroundColor: '#0b0b0d',
       color: '#e4e4e7',
       fontSize: '14.5px'
     },
@@ -106,7 +107,7 @@ export function StatusIcon({
       return (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center justify-center rounded-full bg-zinc-300 text-zinc-950',
+            'inline-flex shrink-0 items-center justify-center rounded-full bg-[#b4b8c2] text-[#111215]',
             className
           )}
         >
@@ -117,7 +118,7 @@ export function StatusIcon({
       return (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center justify-center rounded-full bg-amber-400 text-zinc-950',
+            'inline-flex shrink-0 items-center justify-center rounded-full bg-[#f0a500] text-[#111215]',
             className
           )}
         >
@@ -128,7 +129,7 @@ export function StatusIcon({
       return (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center justify-center rounded-full bg-emerald-400 text-zinc-950',
+            'inline-flex shrink-0 items-center justify-center rounded-full bg-[#27c96f] text-[#111215]',
             className
           )}
         >
@@ -139,7 +140,7 @@ export function StatusIcon({
       return (
         <span
           className={cn(
-            'inline-flex shrink-0 items-center justify-center rounded-full bg-rose-400 text-zinc-950',
+            'inline-flex shrink-0 items-center justify-center rounded-full bg-[#f05265] text-[#111215]',
             className
           )}
         >
@@ -160,6 +161,10 @@ interface EditorPaneProps {
   saveState: 'idle' | 'saving' | 'saved'
   viewMode: EditorViewMode
   zenMode: boolean
+  canGoBack: boolean
+  canGoForward: boolean
+  onGoBack: () => void
+  onGoForward: () => void
   onChangeViewMode: (mode: EditorViewMode) => void
   onToggleZenMode: () => void
   onTitleChange: (title: string) => void
@@ -182,6 +187,10 @@ export function EditorPane({
   saveState,
   viewMode,
   zenMode,
+  canGoBack,
+  canGoForward,
+  onGoBack,
+  onGoForward,
   onChangeViewMode,
   onToggleZenMode,
   onTitleChange,
@@ -218,7 +227,6 @@ export function EditorPane({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [note, onChangeStatus])
 
-  // Close tag popover on outside click or Escape
   useEffect(() => {
     if (!tagMenuOpen) return
     function handleMouseDown(e: MouseEvent) {
@@ -250,12 +258,12 @@ export function EditorPane({
       {
         value: '',
         label: 'No Notebook',
-        icon: <BookMarked className="h-3.5 w-3.5 text-zinc-500" />
+        icon: <Book className="h-3.5 w-3.5 text-[#7c808b]" />
       },
       ...notebooks.map((nb) => ({
         value: nb.id,
         label: nb.name,
-        icon: <BookMarked className="h-3.5 w-3.5 text-zinc-400" />
+        icon: <Book className="h-3.5 w-3.5 text-[#aeb2bc]" />
       }))
     ],
     [notebooks]
@@ -263,7 +271,7 @@ export function EditorPane({
 
   const statusOptions = useMemo<PopoverSelectOption<NoteStatus>[]>(
     () => [
-      { value: 'none', label: 'None', shortcut: 'Alt+1' },
+      { value: 'none', label: 'Status', shortcut: 'Alt+1' },
       {
         value: 'active',
         label: 'Active',
@@ -316,30 +324,50 @@ export function EditorPane({
   }
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col bg-[#09090b]">
+    <main className="flex min-w-0 flex-1 flex-col bg-[#0b0b0d]">
       {/* Compact Top Toolbar */}
-      <div className="flex h-11 shrink-0 items-center justify-between px-3.5">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
+      <div className="flex h-10 shrink-0 items-center justify-between px-3">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
             onClick={onToggleZenMode}
             title={zenMode ? 'Exit focus mode' : 'Expand editor'}
+            className="cursor-pointer rounded p-1.5 text-[#8f939e] transition-colors hover:bg-white/[0.06] hover:text-white"
           >
             {zenMode ? (
               <Minimize2 className="h-3.5 w-3.5" />
             ) : (
               <Maximize2 className="h-3.5 w-3.5" />
             )}
-          </Button>
+          </button>
+
+          <button
+            type="button"
+            disabled={!canGoBack}
+            onClick={onGoBack}
+            title="Previous note"
+            className="cursor-pointer rounded p-1.5 text-[#8f939e] transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-default disabled:opacity-30"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            disabled={!canGoForward}
+            onClick={onGoForward}
+            title="Next note"
+            className="cursor-pointer rounded p-1.5 text-[#8f939e] transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-default disabled:opacity-30"
+          >
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
 
           {note && saveState === 'saving' && (
-            <span className="text-[11px] text-zinc-500">Saving…</span>
+            <span className="ml-1 text-[11px] text-[#6a6e79]">Saving…</span>
           )}
         </div>
 
         {/* Center Compact Icon-Only Segmented Switcher (Edit | Split | Preview) */}
-        <div className="inline-flex items-center overflow-hidden rounded-md border border-white/[0.1] bg-[#111114]">
+        <div className="inline-flex items-center overflow-hidden rounded-md border border-[#2c2e36] bg-[#141518]">
           {(
             [
               { id: 'editor', title: 'Editor only', icon: Pencil },
@@ -357,10 +385,10 @@ export function EditorPane({
                 onClick={() => onChangeViewMode(tab.id)}
                 className={cn(
                   'cursor-pointer px-3 py-1.5 transition-colors',
-                  i === 1 && 'border-x border-white/[0.09]',
+                  i === 1 && 'border-x border-[#2c2e36]',
                   active
-                    ? 'bg-white/[0.14] text-zinc-50'
-                    : 'text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-200'
+                    ? 'bg-[#32343c] text-white'
+                    : 'text-[#8b8e98] hover:bg-white/[0.05] hover:text-white'
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -401,13 +429,13 @@ export function EditorPane({
       {note ? (
         <>
           {/* Compact Title + Borderless Inline Metadata Row */}
-          <div className="px-5 pt-1 pb-2.5">
+          <div className="px-6 pt-1 pb-2.5">
             <input
               type="text"
               value={draftTitle}
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Untitled Note"
-              className="w-full bg-transparent text-[18px] leading-snug font-medium tracking-tight text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
+              className="w-full bg-transparent text-[19px] leading-snug font-medium tracking-tight text-[#eceef2] placeholder:text-[#5d6069] focus:outline-none"
             />
 
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -421,34 +449,29 @@ export function EditorPane({
                 value={note.status}
                 options={statusOptions}
                 placeholder="Status"
+                className={note.status === 'none' ? 'opacity-65' : undefined}
                 onChange={(val) => onChangeStatus(val)}
               />
 
-              {/* Compact Tag Pills + Subtle Inline "Add Tags" */}
-              {note.tags.map((tag) => {
-                const color = getTagColor(tag.name)
-                return (
-                  <span
-                    key={tag.id}
-                    className={cn(
-                      'inline-flex h-5 items-center gap-1 rounded-full border px-2 text-[11px] font-medium',
-                      color.pill
-                    )}
+              {/* Subtle Monochrome Tag Pills */}
+              {note.tags.map((tag) => (
+                <span
+                  key={tag.id}
+                  className="inline-flex h-5 items-center gap-1 rounded-full border border-[#32343d] bg-[#22242a] px-2 text-[11px] font-medium text-[#c0c4ce]"
+                >
+                  <span>{tag.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveTag(tag.id)}
+                    title={`Remove ${tag.name}`}
+                    className="-mr-0.5 cursor-pointer opacity-55 hover:opacity-100"
                   >
-                    <span>{tag.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveTag(tag.id)}
-                      title={`Remove ${tag.name}`}
-                      className="-mr-0.5 cursor-pointer opacity-55 hover:opacity-100"
-                    >
-                      <X className="h-2.5 w-2.5" />
-                    </button>
-                  </span>
-                )
-              })}
+                    <X className="h-2.5 w-2.5" />
+                  </button>
+                </span>
+              ))}
 
-              {/* Inline "Add Tags" input — zero layout shift */}
+              {/* Zero-Shift Inline "Add Tags" Input */}
               <div ref={tagPopoverRef} className="relative inline-flex items-center">
                 <form onSubmit={handleTagSubmit} className="inline-flex items-center">
                   <input
@@ -467,36 +490,28 @@ export function EditorPane({
                       }
                     }}
                     placeholder="Add Tags"
-                    className="h-6 w-24 rounded bg-transparent px-1.5 text-[12px] text-zinc-200 placeholder:text-zinc-500 transition-colors hover:bg-white/[0.04] focus:bg-white/[0.06] focus:outline-none"
+                    className="h-6 w-24 rounded bg-transparent px-1.5 text-[12px] text-[#d4d7df] placeholder:text-[#5f636e] transition-colors hover:bg-white/[0.04] focus:bg-white/[0.06] focus:outline-none"
                   />
                 </form>
 
                 {tagMenuOpen && tagSuggestions.length > 0 && (
                   <div className="absolute top-full left-0 z-50 mt-1 w-44 overflow-hidden rounded-lg border border-white/[0.12] bg-[#16171a]/95 p-1 shadow-2xl backdrop-blur-md">
-                    {tagSuggestions.map((tag) => {
-                      const color = getTagColor(tag.name)
-                      return (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          onMouseDown={(e) => {
-                            e.preventDefault()
-                            handleAddTagValue(tag.name)
-                          }}
-                          className="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-left text-xs text-zinc-300 transition-colors hover:bg-white/[0.07] hover:text-white"
-                        >
-                          <span className="flex items-center gap-2">
-                            <span
-                              className={cn('h-1.5 w-1.5 rounded-full', color.dot)}
-                            />
-                            <span className="truncate">{tag.name}</span>
-                          </span>
-                          <span className="font-mono text-[10px] text-zinc-500">
-                            {tag.noteCount}
-                          </span>
-                        </button>
-                      )
-                    })}
+                    {tagSuggestions.map((tag) => (
+                      <button
+                        key={tag.id}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault()
+                          handleAddTagValue(tag.name)
+                        }}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-left text-xs text-[#c7cbd4] transition-colors hover:bg-white/[0.07] hover:text-white"
+                      >
+                        <span className="truncate">{tag.name}</span>
+                        <span className="font-mono text-[10px] text-[#6d7078]">
+                          {tag.noteCount}
+                        </span>
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
@@ -509,7 +524,7 @@ export function EditorPane({
               <div
                 className={cn(
                   'min-h-0 min-w-0 flex-1 overflow-hidden',
-                  viewMode === 'split' && 'border-r border-white/[0.07]'
+                  viewMode === 'split' && 'border-r border-[#222429]'
                 )}
               >
                 <CodeMirror
@@ -531,18 +546,20 @@ export function EditorPane({
             )}
 
             {(viewMode === 'preview' || viewMode === 'split') && (
-              <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-[#09090b]">
-                <MarkdownPreview content={draftBody} />
+              <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-[#0b0b0d]">
+                <MarkdownPreview
+                  content={draftBody}
+                  createdAt={note.createdAt}
+                  updatedAt={note.updatedAt}
+                  showMeta={viewMode === 'preview'}
+                />
               </div>
             )}
           </div>
         </>
       ) : (
-        <div className="dot-pattern flex flex-1 flex-col items-center justify-center p-8 text-center">
-          <p className="text-sm font-medium text-zinc-200">No note selected</p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Select a note, press <kbd className="kbd">Ctrl K</kbd> to jump, or create a new one.
-          </p>
+        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+          <p className="text-sm font-medium text-[#9ea3ae]">No note selected</p>
           <Button onClick={onCreateNote} className="mt-4">
             New Note
           </Button>

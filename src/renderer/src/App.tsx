@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Note, Notebook, NoteFilter, NoteStatus, Tag } from '../../shared/types'
 import { Sidebar, type ActiveNav } from './components/Sidebar'
-import { NoteList } from './components/NoteList'
+import { NoteList, type NoteSortOrder } from './components/NoteList'
 import { EditorPane, type EditorViewMode } from './components/EditorPane'
 import { CommandPalette } from './components/CommandPalette'
 import { STATUS_ITEMS } from './utils/colors'
@@ -28,11 +28,15 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [zenMode, setZenMode] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
-  const [viewMode, setViewMode] = useState<EditorViewMode>('split')
+  const [viewMode, setViewMode] = useState<EditorViewMode>('preview')
+  const [sortOrder, setSortOrder] = useState<NoteSortOrder>('updated')
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
 
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
+  const [history, setHistory] = useState<string[]>([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
+
   const [draftTitle, setDraftTitle] = useState('')
   const [draftBody, setDraftBody] = useState('')
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
@@ -65,6 +69,18 @@ export default function App() {
     if (debouncedSearch.trim()) filter.search = debouncedSearch.trim()
     return filter
   }, [activeNav, debouncedSearch])
+
+  const selectNoteWithHistory = useCallback((id: string | null) => {
+    setSelectedNoteId(id)
+    if (!id) return
+    setHistory((prev) => {
+      const sliced = prev.slice(0, historyIndex + 1)
+      if (sliced[sliced.length - 1] === id) return sliced
+      const next = [...sliced, id]
+      setHistoryIndex(next.length - 1)
+      return next
+    })
+  }, [historyIndex])
 
   const refreshData = useCallback(
     async (preferNoteId?: string | null) => {
@@ -109,9 +125,20 @@ export default function App() {
     refreshData()
   }, [refreshData])
 
+  const sortedNotes = useMemo(() => {
+    const copy = [...notes]
+    copy.sort((a, b) => {
+      if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1
+      if (sortOrder === 'created') return b.createdAt - a.createdAt
+      if (sortOrder === 'title') return a.title.localeCompare(b.title)
+      return b.updatedAt - a.updatedAt
+    })
+    return copy
+  }, [notes, sortOrder])
+
   const selectedNote = useMemo(
-    () => notes.find((n) => n.id === selectedNoteId) ?? null,
-    [notes, selectedNoteId]
+    () => sortedNotes.find((n) => n.id === selectedNoteId) ?? null,
+    [sortedNotes, selectedNoteId]
   )
 
   useEffect(() => {
@@ -168,6 +195,26 @@ export default function App() {
     return tag ? `#${tag.name}` : 'Tag'
   }, [activeNav, notebooks, tags])
 
+  function handleCycleSort() {
+    setSortOrder((prev) =>
+      prev === 'updated' ? 'created' : prev === 'created' ? 'title' : 'updated'
+    )
+  }
+
+  function handleGoBack() {
+    if (historyIndex <= 0) return
+    const nextIdx = historyIndex - 1
+    setHistoryIndex(nextIdx)
+    setSelectedNoteId(history[nextIdx])
+  }
+
+  function handleGoForward() {
+    if (historyIndex >= history.length - 1) return
+    const nextIdx = historyIndex + 1
+    setHistoryIndex(nextIdx)
+    setSelectedNoteId(history[nextIdx])
+  }
+
   async function handleCreateNotebook(name: string) {
     const nb = await window.api.createNotebook(name)
     setActiveNav({ type: 'notebook', id: nb.id })
@@ -202,6 +249,7 @@ export default function App() {
     if (activeNav.type === 'pinned' || activeNav.type === 'tag') {
       setActiveNav({ type: 'all' })
     }
+    setViewMode('split')
     await refreshData(created.id)
   }
 
@@ -242,7 +290,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#09090b] text-zinc-100">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#0b0b0d] text-[#e4e6eb]">
       {!zenMode && sidebarOpen && (
         <Sidebar
           notebooks={notebooks}
@@ -261,14 +309,16 @@ export default function App() {
 
       {!zenMode && (
         <NoteList
-          notes={notes}
+          notes={sortedNotes}
           selectedNoteId={selectedNoteId}
           sectionTitle={sectionTitle}
           searchInput={searchInput}
+          sortOrder={sortOrder}
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen((open) => !open)}
           onSearchChange={setSearchInput}
-          onSelectNote={setSelectedNoteId}
+          onCycleSort={handleCycleSort}
+          onSelectNote={selectNoteWithHistory}
           onCreateNote={handleCreateNote}
         />
       )}
@@ -282,6 +332,10 @@ export default function App() {
         saveState={saveState}
         viewMode={viewMode}
         zenMode={zenMode}
+        canGoBack={historyIndex > 0}
+        canGoForward={historyIndex >= 0 && historyIndex < history.length - 1}
+        onGoBack={handleGoBack}
+        onGoForward={handleGoForward}
         onChangeViewMode={setViewMode}
         onToggleZenMode={() => setZenMode((z) => !z)}
         onTitleChange={(next) => {
@@ -308,7 +362,7 @@ export default function App() {
         onSelectNote={(id) => {
           setActiveNav({ type: 'all' })
           setSearchInput('')
-          setSelectedNoteId(id)
+          selectNoteWithHistory(id)
         }}
         onCreateNote={handleCreateNote}
         onChangeViewMode={setViewMode}
