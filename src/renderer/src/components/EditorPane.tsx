@@ -76,22 +76,24 @@ const editorTheme = EditorView.theme(
   { dark: true }
 )
 
+// Tokyo Night Dark syntax palette harmonized with the #09090b canvas
 const markdownHighlightStyle = HighlightStyle.define([
-  { tag: lezerTags.heading1, color: '#fafafa', fontWeight: '700', fontSize: '1.25em' },
-  { tag: lezerTags.heading2, color: '#f4f4f5', fontWeight: '600', fontSize: '1.12em' },
-  { tag: lezerTags.heading3, color: '#e4e4e7', fontWeight: '600', fontSize: '1.04em' },
-  { tag: lezerTags.heading, color: '#f4f4f5', fontWeight: '600' },
+  { tag: lezerTags.heading1, color: '#7aa2f7', fontWeight: '700', fontSize: '1.25em' },
+  { tag: lezerTags.heading2, color: '#bb9af7', fontWeight: '600', fontSize: '1.12em' },
+  { tag: lezerTags.heading3, color: '#7dcfff', fontWeight: '600', fontSize: '1.04em' },
+  { tag: lezerTags.heading, color: '#7aa2f7', fontWeight: '600' },
   { tag: lezerTags.strong, color: '#fafafa', fontWeight: '700' },
-  { tag: lezerTags.emphasis, color: '#d4d4d8', fontStyle: 'italic' },
-  { tag: lezerTags.link, color: '#38bdf8', textDecoration: 'underline' },
-  { tag: lezerTags.url, color: '#38bdf8' },
-  { tag: lezerTags.monospace, color: '#c4b5fd' },
-  { tag: lezerTags.quote, color: '#a1a1aa', fontStyle: 'italic' },
-  { tag: lezerTags.list, color: '#71717a' },
-  { tag: lezerTags.meta, color: '#71717a' },
-  { tag: lezerTags.keyword, color: '#c084fc' },
-  { tag: lezerTags.string, color: '#6ee7b7' },
-  { tag: lezerTags.comment, color: '#71717a', fontStyle: 'italic' }
+  { tag: lezerTags.emphasis, color: '#e0af68', fontStyle: 'italic' },
+  { tag: lezerTags.link, color: '#7dcfff', textDecoration: 'underline' },
+  { tag: lezerTags.url, color: '#7dcfff' },
+  { tag: lezerTags.monospace, color: '#9ece6a' },
+  { tag: lezerTags.quote, color: '#9aa5ce', fontStyle: 'italic' },
+  { tag: lezerTags.list, color: '#f7768e' },
+  { tag: lezerTags.meta, color: '#565f89' },
+  { tag: lezerTags.keyword, color: '#bb9af7' },
+  { tag: lezerTags.string, color: '#9ece6a' },
+  { tag: lezerTags.number, color: '#ff9e64' },
+  { tag: lezerTags.comment, color: '#565f89', fontStyle: 'italic' }
 ])
 
 const editorExtensions = [
