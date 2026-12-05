@@ -276,6 +276,7 @@ export default function App() {
       <EditorPane
         note={selectedNote}
         notebooks={notebooks}
+        allTags={tags}
         draftTitle={draftTitle}
         draftBody={draftBody}
         saveState={saveState}

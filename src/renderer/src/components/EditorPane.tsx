@@ -1,12 +1,11 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { markdown } from '@codemirror/lang-markdown'
 import { EditorView } from '@codemirror/view'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags as lezerTags } from '@lezer/highlight'
 import {
-  BookOpen,
-  Check,
+  BookMarked,
   CheckCircle2,
   Circle,
   Columns2,
@@ -18,15 +17,15 @@ import {
   Pin,
   PlayCircle,
   Plus,
+  Tag as TagIcon,
   Trash2,
   X,
   XCircle
 } from 'lucide-react'
-import type { Note, Notebook, NoteStatus } from '../../../shared/types'
+import type { Note, Notebook, NoteStatus, Tag } from '../../../shared/types'
 import { cn } from '../lib/utils'
 import { getTagColor, STATUS_ITEMS } from '../utils/colors'
 import { MarkdownPreview } from './MarkdownPreview'
-import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { PopoverSelect, type PopoverSelectOption } from './ui/popover-select'
 
@@ -49,14 +48,14 @@ const editorTheme = EditorView.theme(
     },
     '.cm-content': {
       caretColor: '#fafafa',
-      paddingLeft: '14px',
-      paddingRight: '20px'
+      paddingLeft: '16px',
+      paddingRight: '24px'
     },
     '.cm-gutters': {
       backgroundColor: '#09090b',
-      color: '#52525b',
-      borderRight: '1px solid rgba(255, 255, 255, 0.065)',
-      minWidth: '44px',
+      color: '#3f3f46',
+      borderRight: '1px solid rgba(255, 255, 255, 0.055)',
+      minWidth: '46px',
       userSelect: 'none'
     },
     '.cm-activeLineGutter': {
@@ -64,10 +63,10 @@ const editorTheme = EditorView.theme(
       color: '#a1a1aa'
     },
     '.cm-activeLine': {
-      backgroundColor: 'rgba(255, 255, 255, 0.03)'
+      backgroundColor: 'rgba(255, 255, 255, 0.028)'
     },
     '.cm-selectionBackground, ::selection': {
-      backgroundColor: 'rgba(161, 161, 170, 0.25) !important'
+      backgroundColor: 'rgba(122, 162, 247, 0.25) !important'
     },
     '.cm-cursor': {
       borderLeftColor: '#fafafa'
@@ -126,6 +125,7 @@ export function StatusIcon({
 interface EditorPaneProps {
   note: Note | null
   notebooks: Notebook[]
+  allTags: Tag[]
   draftTitle: string
   draftBody: string
   saveState: 'idle' | 'saving' | 'saved'
@@ -147,6 +147,7 @@ interface EditorPaneProps {
 export function EditorPane({
   note,
   notebooks,
+  allTags,
   draftTitle,
   draftBody,
   saveState,
@@ -164,19 +165,49 @@ export function EditorPane({
   onDeleteNote,
   onCreateNote
 }: EditorPaneProps) {
+  const [tagMenuOpen, setTagMenuOpen] = useState(false)
   const [newTag, setNewTag] = useState('')
+  const tagPopoverRef = useRef<HTMLDivElement>(null)
+
+  // Close tag popover on outside click or Escape
+  useEffect(() => {
+    if (!tagMenuOpen) return
+    function handleMouseDown(e: MouseEvent) {
+      if (
+        tagPopoverRef.current &&
+        !tagPopoverRef.current.contains(e.target as Node)
+      ) {
+        setTagMenuOpen(false)
+      }
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setTagMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleMouseDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [tagMenuOpen])
+
+  // Close tag menu when switching notes
+  useEffect(() => {
+    setTagMenuOpen(false)
+    setNewTag('')
+  }, [note?.id])
 
   const notebookOptions = useMemo<PopoverSelectOption<string>[]>(
     () => [
       {
         value: '',
         label: 'No Notebook',
-        icon: <BookOpen className="h-3.5 w-3.5 text-zinc-500" />
+        icon: <BookMarked className="h-3.5 w-3.5 text-zinc-500" />
       },
       ...notebooks.map((nb) => ({
         value: nb.id,
         label: nb.name,
-        icon: <BookOpen className="h-3.5 w-3.5 text-zinc-400" />
+        icon: <BookMarked className="h-3.5 w-3.5 text-zinc-400" />
       }))
     ],
     [notebooks]
@@ -198,18 +229,41 @@ export function EditorPane({
     []
   )
 
+  const tagSuggestions = useMemo(() => {
+    if (!note) return []
+    const attached = new Set(note.tags.map((t) => t.name.toLowerCase()))
+    const q = newTag.trim().toLowerCase().replace(/^#+/, '')
+    return allTags
+      .filter((t) => !attached.has(t.name.toLowerCase()))
+      .filter((t) => !q || t.name.toLowerCase().includes(q))
+      .slice(0, 6)
+  }, [allTags, note, newTag])
+
+  const stats = useMemo(() => {
+    const trimmed = draftBody.trim()
+    const words = trimmed ? trimmed.split(/\s+/).length : 0
+    const lines = draftBody ? draftBody.split('\n').length : 1
+    return { words, lines }
+  }, [draftBody])
+
+  async function handleAddTagValue(name: string) {
+    const cleaned = name.trim().replace(/^#+/, '')
+    if (!cleaned) return
+    await onAddTag(cleaned)
+    setNewTag('')
+    setTagMenuOpen(false)
+  }
+
   async function handleTagSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!newTag.trim()) return
-    await onAddTag(newTag)
-    setNewTag('')
+    await handleAddTagValue(newTag)
   }
 
   return (
     <main className="flex min-w-0 flex-1 flex-col bg-[#09090b]">
       {/* Top Toolbar */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.085] px-4">
-        <div className="flex items-center gap-2">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/[0.07] px-4">
+        <div className="flex items-center gap-2.5">
           <Button
             variant="ghost"
             size="icon"
@@ -224,21 +278,20 @@ export function EditorPane({
           </Button>
 
           {note && (
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.085] bg-[#111114] px-2 py-0.5 font-mono text-[10.5px] text-zinc-400">
-              {saveState === 'saving' ? (
-                'saving...'
-              ) : (
-                <>
-                  <Check className="h-3 w-3 text-emerald-400" />
-                  saved
-                </>
-              )}
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full transition-colors',
+                  saveState === 'saving' ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400/80'
+                )}
+              />
+              <span>{saveState === 'saving' ? 'Saving…' : 'Saved'}</span>
             </span>
           )}
         </div>
 
         {/* Center Segmented Mode Tabs */}
-        <div className="inline-flex items-center rounded-lg border border-white/[0.09] bg-[#111114] p-0.5">
+        <div className="inline-flex items-center rounded-lg border border-white/[0.08] bg-[#0e0e11] p-0.5">
           {(
             [
               { id: 'editor', label: 'Edit', icon: Pencil },
@@ -256,8 +309,8 @@ export function EditorPane({
                 className={cn(
                   'inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all',
                   active
-                    ? 'bg-zinc-800/95 text-zinc-50 ring-1 ring-white/[0.08]'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    ? 'bg-white/[0.09] text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                    : 'text-zinc-500 hover:text-zinc-200'
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -278,7 +331,7 @@ export function EditorPane({
                 title={note.isPinned ? 'Unpin note' : 'Pin note'}
                 className={cn(
                   note.isPinned &&
-                    'bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300'
+                    'bg-amber-500/12 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300'
                 )}
               >
                 <Pin className="h-3.5 w-3.5" />
@@ -298,18 +351,18 @@ export function EditorPane({
 
       {note ? (
         <>
-          {/* Document Header */}
-          <div className="border-b border-white/[0.085] px-8 pt-6 pb-4">
+          {/* Editorial Document Header */}
+          <div className="border-b border-white/[0.07] px-8 pt-7 pb-5">
             <input
               type="text"
               value={draftTitle}
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Untitled Note"
-              className="w-full bg-transparent text-[26px] leading-tight font-semibold tracking-[-0.025em] text-zinc-50 placeholder:text-zinc-600 focus:outline-none"
+              className="w-full bg-transparent text-[28px] leading-tight font-semibold tracking-[-0.03em] text-zinc-50 placeholder:text-zinc-700 focus:outline-none"
             />
 
-            {/* Metadata Strip */}
-            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+            {/* Properties & Tactile Tag Bar */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <PopoverSelect
                 value={note.notebookId ?? ''}
                 options={notebookOptions}
@@ -322,39 +375,114 @@ export function EditorPane({
                 onChange={(val) => onChangeStatus(val)}
               />
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              {/* Tag Pills + Interactive Add Tag Popover */}
+              <div className="flex flex-wrap items-center gap-1.5 pl-1">
                 {note.tags.map((tag) => {
                   const color = getTagColor(tag.name)
                   return (
-                    <Badge
+                    <span
                       key={tag.id}
-                      className={cn('gap-1 px-2 py-1 text-[11px]', color.pill)}
+                      className={cn(
+                        'group/tag inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-medium transition-all',
+                        color.pill
+                      )}
                     >
-                      <span>#{tag.name}</span>
+                      <span
+                        className={cn('h-1.5 w-1.5 shrink-0 rounded-full', color.dot)}
+                      />
+                      <span>{tag.name}</span>
                       <button
                         type="button"
                         onClick={() => onRemoveTag(tag.id)}
-                        className="cursor-pointer opacity-70 hover:opacity-100"
-                        title={`Remove #${tag.name}`}
+                        title={`Remove ${tag.name}`}
+                        className="-mr-1 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full opacity-45 transition-all hover:bg-white/15 hover:opacity-100"
                       >
                         <X className="h-2.5 w-2.5" />
                       </button>
-                    </Badge>
+                    </span>
                   )
                 })}
 
-                <form onSubmit={handleTagSubmit} className="inline-flex items-center">
-                  <div className="inline-flex h-6 items-center gap-1 rounded-md border border-dashed border-white/[0.12] px-2 text-zinc-500 transition-colors focus-within:border-white/[0.28] focus-within:text-zinc-200">
+                {/* + Tag Trigger & Autocomplete Popover */}
+                <div ref={tagPopoverRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setTagMenuOpen((open) => !open)}
+                    className={cn(
+                      'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-medium transition-all',
+                      tagMenuOpen
+                        ? 'border-white/[0.18] bg-white/[0.08] text-zinc-100'
+                        : 'border-white/[0.08] bg-white/[0.02] text-zinc-400 hover:border-white/[0.15] hover:bg-white/[0.05] hover:text-zinc-200'
+                    )}
+                  >
                     <Plus className="h-3 w-3" />
-                    <input
-                      type="text"
-                      value={newTag}
-                      onChange={(e) => setNewTag(e.target.value)}
-                      placeholder="Add tag"
-                      className="w-16 bg-transparent text-[11px] text-zinc-100 placeholder:text-zinc-500 focus:w-24 focus:outline-none"
-                    />
-                  </div>
-                </form>
+                    <span>Tag</span>
+                  </button>
+
+                  {tagMenuOpen && (
+                    <div className="absolute top-full left-0 z-50 mt-2 w-56 overflow-hidden rounded-xl border border-white/[0.1] bg-[#0e0e11]/95 p-1.5 shadow-2xl backdrop-blur-md">
+                      <form onSubmit={handleTagSubmit} className="relative">
+                        <TagIcon className="pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-zinc-500" />
+                        <input
+                          type="text"
+                          autoFocus
+                          value={newTag}
+                          onChange={(e) => setNewTag(e.target.value)}
+                          placeholder="Create or pick tag…"
+                          className="h-8 w-full rounded-lg border border-white/[0.08] bg-[#09090b] pr-2.5 pl-7 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/[0.2] focus:outline-none"
+                        />
+                      </form>
+
+                      {tagSuggestions.length > 0 && (
+                        <div className="mt-1.5 space-y-0.5">
+                          <div className="px-2 py-1 text-[10px] font-medium text-zinc-500">
+                            Existing tags
+                          </div>
+                          {tagSuggestions.map((tag) => {
+                            const color = getTagColor(tag.name)
+                            return (
+                              <button
+                                key={tag.id}
+                                type="button"
+                                onClick={() => handleAddTagValue(tag.name)}
+                                className="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-xs text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-zinc-50"
+                              >
+                                <span className="flex items-center gap-2">
+                                  <span
+                                    className={cn(
+                                      'h-1.5 w-1.5 rounded-full',
+                                      color.dot
+                                    )}
+                                  />
+                                  <span>{tag.name}</span>
+                                </span>
+                                <span className="font-mono text-[10px] text-zinc-600">
+                                  {tag.noteCount}
+                                </span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
+
+                      {newTag.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => handleAddTagValue(newTag)}
+                          className="mt-1 flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs text-zinc-200 transition-colors hover:bg-white/[0.07]"
+                        >
+                          <Plus className="h-3 w-3 text-emerald-400" />
+                          <span>
+                            Create{' '}
+                            <span className="font-medium text-white">
+                              “{newTag.trim().replace(/^#+/, '')}”
+                            </span>
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -365,7 +493,7 @@ export function EditorPane({
               <div
                 className={cn(
                   'min-h-0 min-w-0 flex-1 overflow-hidden',
-                  viewMode === 'split' && 'border-r border-white/[0.085]'
+                  viewMode === 'split' && 'border-r border-white/[0.07]'
                 )}
               >
                 <CodeMirror
@@ -391,6 +519,15 @@ export function EditorPane({
                 <MarkdownPreview content={draftBody} />
               </div>
             )}
+          </div>
+
+          {/* Subtle Developer Status Footer */}
+          <div className="flex h-7 shrink-0 items-center justify-between border-t border-white/[0.06] bg-[#0a0a0c] px-4 font-mono text-[10.5px] text-zinc-600 select-none">
+            <div className="flex items-center gap-3">
+              <span>{stats.words} words</span>
+              <span>{stats.lines} lines</span>
+            </div>
+            <span>Markdown · UTF-8</span>
           </div>
         </>
       ) : (
