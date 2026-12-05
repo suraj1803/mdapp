@@ -5,30 +5,31 @@ export interface TagColor {
   pill: string
 }
 
+// QuillMark Stitch accent palette
 const TAG_PALETTE: TagColor[] = [
   {
-    dot: 'bg-sky-400',
-    pill: 'border-sky-500/20 bg-sky-500/10 text-sky-300'
+    dot: 'bg-[#60A5FA]',
+    pill: 'bg-[#60A5FA]/15 text-[#60A5FA] border-[#60A5FA]/30'
   },
   {
-    dot: 'bg-emerald-400',
-    pill: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300'
+    dot: 'bg-[#34D399]',
+    pill: 'bg-[#34D399]/15 text-[#34D399] border-[#34D399]/30'
   },
   {
-    dot: 'bg-rose-400',
-    pill: 'border-rose-500/20 bg-rose-500/10 text-rose-300'
+    dot: 'bg-[#F87171]',
+    pill: 'bg-[#F87171]/15 text-[#F87171] border-[#F87171]/30'
   },
   {
-    dot: 'bg-violet-400',
-    pill: 'border-violet-500/20 bg-violet-500/10 text-violet-300'
+    dot: 'bg-[#A78BFA]',
+    pill: 'bg-[#A78BFA]/15 text-[#A78BFA] border-[#A78BFA]/30'
   },
   {
-    dot: 'bg-amber-400',
-    pill: 'border-amber-500/20 bg-amber-500/10 text-amber-300'
+    dot: 'bg-[#FBBF24]',
+    pill: 'bg-[#FBBF24]/15 text-[#FBBF24] border-[#FBBF24]/30'
   },
   {
-    dot: 'bg-cyan-400',
-    pill: 'border-cyan-500/20 bg-cyan-500/10 text-cyan-300'
+    dot: 'bg-[#F472B6]',
+    pill: 'bg-[#F472B6]/15 text-[#F472B6] border-[#F472B6]/30'
   }
 ]
 
@@ -41,8 +42,8 @@ export function getTagColor(name: string): TagColor {
 }
 
 export const STATUS_ITEMS: { value: NoteStatus; label: string }[] = [
-  { value: 'active', label: 'Active' },
-  { value: 'on_hold', label: 'On Hold' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'dropped', label: 'Dropped' }
+  { value: 'active', label: 'In Progress' },
+  { value: 'on_hold', label: 'Paused' },
+  { value: 'completed', label: 'Done' },
+  { value: 'dropped', label: 'Archived' }
 ]

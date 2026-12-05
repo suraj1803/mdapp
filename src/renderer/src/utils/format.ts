@@ -31,3 +31,15 @@ export function extractExcerpt(markdown: string, maxLength = 110): string {
   if (!plain) return 'No additional text'
   return plain.length > maxLength ? `${plain.slice(0, maxLength).trimEnd()}…` : plain
 }
+
+export function getChecklistProgress(
+  markdown: string
+): { completed: number; total: number } | null {
+  const matches = markdown.match(/^\s*[-*+]\s+\[([ xX])\]/gm)
+  if (!matches || matches.length === 0) return null
+  let completed = 0
+  for (const m of matches) {
+    if (/\[[xX]\]/.test(m)) completed++
+  }
+  return { completed, total: matches.length }
+}

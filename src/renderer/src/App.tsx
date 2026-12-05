@@ -28,7 +28,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [zenMode, setZenMode] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
-  const [viewMode, setViewMode] = useState<EditorViewMode>('preview')
+  const [viewMode, setViewMode] = useState<EditorViewMode>('split')
   const [sortOrder, setSortOrder] = useState<NoteSortOrder>('updated')
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
