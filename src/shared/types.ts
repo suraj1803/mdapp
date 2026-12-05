@@ -47,11 +47,14 @@ export interface Tag {
   noteCount: number
 }
 
+export type NoteStatus = 'none' | 'active' | 'on_hold' | 'completed' | 'dropped'
+
 export interface Note {
   id: string
   notebookId: string | null
   title: string
   body: string
+  status: NoteStatus
   isPinned: boolean
   tags: Tag[]
   createdAt: number
@@ -61,6 +64,7 @@ export interface Note {
 export interface NoteFilter {
   notebookId?: string | null
   tagId?: string | null
+  status?: NoteStatus | null
   pinnedOnly?: boolean
   search?: string
 }
@@ -69,12 +73,14 @@ export interface CreateNoteInput {
   notebookId?: string | null
   title?: string
   body?: string
+  status?: NoteStatus
 }
 
 export interface UpdateNoteInput {
   notebookId?: string | null
   title?: string
   body?: string
+  status?: NoteStatus
   isPinned?: boolean
 }
 

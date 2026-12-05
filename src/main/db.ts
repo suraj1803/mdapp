@@ -5,6 +5,7 @@ import type {
   Note,
   Notebook,
   NoteFilter,
+  NoteStatus,
   Tag,
   UpdateNoteInput
 } from '../shared/types'
@@ -22,6 +23,7 @@ interface NoteRow {
   notebook_id: string | null
   title: string
   body: string
+  status: NoteStatus
   is_pinned: number
   created_at: number
   updated_at: number
@@ -100,6 +102,7 @@ export class NotesDatabase {
         notebook_id TEXT,
         title TEXT NOT NULL DEFAULT 'Untitled Note',
         body TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'none',
         is_pinned INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
@@ -122,6 +125,14 @@ export class NotesDatabase {
       CREATE INDEX IF NOT EXISTS idx_notes_notebook_id ON notes(notebook_id);
       CREATE INDEX IF NOT EXISTS idx_notes_updated_at ON notes(updated_at DESC);
     `)
+
+    // Safe migration for existing databases created before the `status` column existed
+    const cols = this.db.prepare('PRAGMA table_info(notes)').all() as unknown as {
+      name: string
+    }[]
+    if (!cols.some((c) => c.name === 'status')) {
+      this.db.exec(`ALTER TABLE notes ADD COLUMN status TEXT NOT NULL DEFAULT 'none';`)
+    }
   }
 
   private seedIfEmpty(): void {
@@ -140,7 +151,8 @@ export class NotesDatabase {
     const welcome = this.createNote({
       notebookId: notebook.id,
       title: 'Welcome to mdapp',
-      body: WELCOME_NOTE_BODY
+      body: WELCOME_NOTE_BODY,
+      status: 'active'
     })
     this.updateNote(welcome.id, { isPinned: true })
     this.addTagToNote(welcome.id, 'welcome')
@@ -255,6 +267,7 @@ export class NotesDatabase {
       notebookId: row.notebook_id,
       title: row.title,
       body: row.body,
+      status: row.status ?? 'none',
       isPinned: row.is_pinned === 1,
       tags: tagMap.get(row.id) ?? [],
       createdAt: row.created_at,
@@ -269,6 +282,11 @@ export class NotesDatabase {
     if (filter.notebookId) {
       conditions.push('n.notebook_id = ?')
       params.push(filter.notebookId)
+    }
+
+    if (filter.status) {
+      conditions.push('n.status = ?')
+      params.push(filter.status)
     }
 
     if (filter.pinnedOnly) {
@@ -293,7 +311,7 @@ export class NotesDatabase {
     const rows = this.db
       .prepare(
         `
-        SELECT n.id, n.notebook_id, n.title, n.body, n.is_pinned, n.created_at, n.updated_at
+        SELECT n.id, n.notebook_id, n.title, n.body, n.status, n.is_pinned, n.created_at, n.updated_at
         FROM notes n
         ${whereClause}
         ORDER BY n.is_pinned DESC, n.updated_at DESC
@@ -307,7 +325,7 @@ export class NotesDatabase {
   getNote(id: string): Note | null {
     const row = this.db
       .prepare(
-        'SELECT id, notebook_id, title, body, is_pinned, created_at, updated_at FROM notes WHERE id = ?'
+        'SELECT id, notebook_id, title, body, status, is_pinned, created_at, updated_at FROM notes WHERE id = ?'
       )
       .get(id) as unknown as NoteRow | undefined
 
@@ -321,21 +339,23 @@ export class NotesDatabase {
     const title = input.title?.trim() || 'Untitled Note'
     const body = input.body ?? ''
     const notebookId = input.notebookId ?? null
+    const status: NoteStatus = input.status ?? 'none'
 
     this.db
       .prepare(
         `
-        INSERT INTO notes (id, notebook_id, title, body, is_pinned, created_at, updated_at)
-        VALUES (?, ?, ?, ?, 0, ?, ?)
+        INSERT INTO notes (id, notebook_id, title, body, status, is_pinned, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 0, ?, ?)
         `
       )
-      .run(id, notebookId, title, body, now, now)
+      .run(id, notebookId, title, body, status, now, now)
 
     return {
       id,
       notebookId,
       title,
       body,
+      status,
       isPinned: false,
       tags: [],
       createdAt: now,
@@ -353,6 +373,8 @@ export class NotesDatabase {
       patch.notebookId !== undefined ? patch.notebookId : existing.notebookId
     const nextTitle = patch.title !== undefined ? patch.title : existing.title
     const nextBody = patch.body !== undefined ? patch.body : existing.body
+    const nextStatus: NoteStatus =
+      patch.status !== undefined ? patch.status : existing.status
     const nextPinned =
       patch.isPinned !== undefined ? (patch.isPinned ? 1 : 0) : existing.isPinned ? 1 : 0
     const now = Date.now()
@@ -361,11 +383,11 @@ export class NotesDatabase {
       .prepare(
         `
         UPDATE notes
-        SET notebook_id = ?, title = ?, body = ?, is_pinned = ?, updated_at = ?
+        SET notebook_id = ?, title = ?, body = ?, status = ?, is_pinned = ?, updated_at = ?
         WHERE id = ?
         `
       )
-      .run(nextNotebookId, nextTitle, nextBody, nextPinned, now, id)
+      .run(nextNotebookId, nextTitle, nextBody, nextStatus, nextPinned, now, id)
 
     const updated = this.getNote(id)
     if (!updated) {

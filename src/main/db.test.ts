@@ -80,6 +80,11 @@ describe('NotesDatabase (node:sqlite)', () => {
     assert.equal(searchRes.length, 1)
     assert.equal(searchRes[0].id, n1.id)
 
+    db.updateNote(n1.id, { status: 'active' })
+    const activeOnly = db.listNotes({ status: 'active' })
+    assert.equal(activeOnly.length, 1)
+    assert.equal(activeOnly[0].id, n1.id)
+
     db.deleteNote(n1.id)
     assert.equal(db.getNote(n1.id), null)
     assert.equal(db.listNotes().length, 1)

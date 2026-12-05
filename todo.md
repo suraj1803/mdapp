@@ -60,11 +60,11 @@ Each item is sized like a real atomic commit—small enough to review easily, in
 ## Milestone 5: Markdown Editor & Live Preview
 *Focus: Developer-grade Markdown editing experience*
 
-- [ ] **5.1 Build `MarkdownPreview.tsx`**
+- [x] **5.1 Build `MarkdownPreview.tsx`**
   - Render Markdown with `react-markdown`, `remark-gfm` (tables, task lists, strikethrough), and `rehype-highlight` (code syntax highlighting).
-- [ ] **5.2 Build `EditorPane.tsx`**
-  - Integrate CodeMirror 6 (`@uiw/react-codemirror` + `@codemirror/lang-markdown`) with dark/light theme support.
-  - Add note header: editable title, notebook selector, interactive tag chips, pin toggle, view mode switcher (`Editor` | `Split` | `Preview`), and delete button.
+- [x] **5.2 Build `EditorPane.tsx`**
+  - Integrate CodeMirror 6 (`@uiw/react-codemirror` + `@codemirror/lang-markdown`) with custom dark theme and syntax highlighting.
+  - Add note header: editable title, notebook selector, status selector, colored tag chips, pin toggle, view mode switcher (`Editor` | `Split` | `Preview`), zen mode, and delete button.
   - Wire debounced auto-save (~400ms) with a subtle `Saving...` / `Saved` indicator.
 
 ---

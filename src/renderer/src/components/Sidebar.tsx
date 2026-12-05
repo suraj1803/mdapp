@@ -1,21 +1,25 @@
 import { useState, type FormEvent } from 'react'
 import {
-  BookOpen,
+  Briefcase,
   Check,
-  FolderPlus,
-  Hash,
-  Layers,
+  ChevronDown,
+  ChevronUp,
+  FileText,
   Pencil,
   Pin,
+  PlusCircle,
   Trash2,
   X
 } from 'lucide-react'
-import type { Notebook, Tag } from '../../../shared/types'
+import type { Notebook, NoteStatus, Tag } from '../../../shared/types'
+import { getTagColor, STATUS_ITEMS } from '../utils/colors'
+import { StatusIcon } from './EditorPane'
 
 export type ActiveNav =
   | { type: 'all' }
   | { type: 'pinned' }
   | { type: 'notebook'; id: string }
+  | { type: 'status'; status: NoteStatus }
   | { type: 'tag'; id: string }
 
 interface SidebarProps {
@@ -23,6 +27,7 @@ interface SidebarProps {
   tags: Tag[]
   totalNotesCount: number
   pinnedNotesCount: number
+  statusCounts: Record<NoteStatus, number>
   activeNav: ActiveNav
   onSelectNav: (nav: ActiveNav) => void
   onCreateNotebook: (name: string) => Promise<void>
@@ -35,6 +40,7 @@ export function Sidebar({
   tags,
   totalNotesCount,
   pinnedNotesCount,
+  statusCounts,
   activeNav,
   onSelectNav,
   onCreateNotebook,
@@ -45,6 +51,8 @@ export function Sidebar({
   const [newName, setNewName] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingName, setEditingName] = useState('')
+  const [statusOpen, setStatusOpen] = useState(true)
+  const [tagsOpen, setTagsOpen] = useState(true)
 
   async function handleCreateSubmit(e: FormEvent) {
     e.preventDefault()
@@ -65,53 +73,69 @@ export function Sidebar({
   }
 
   return (
-    <aside className="flex h-full w-56 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--surface-1)] select-none">
-      <div className="flex-1 overflow-y-auto px-2.5 py-3">
-        {/* Library Section */}
-        <div className="space-y-0.5">
-          <button
-            type="button"
-            onClick={() => onSelectNav({ type: 'all' })}
-            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition ${
-              activeNav.type === 'all'
-                ? 'bg-[var(--surface-3)] font-medium text-white'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-white'
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-amber-400" />
-              All Notes
-            </span>
-            <span className="rounded-full bg-[var(--surface-0)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
-              {totalNotesCount}
-            </span>
-          </button>
+    <aside className="flex h-full w-56 shrink-0 flex-col border-r border-white/[0.06] bg-[#111215] select-none">
+      {/* Compact Column Top Header */}
+      <div className="flex h-11 shrink-0 items-center justify-between px-4">
+        <span className="text-[13px] font-semibold tracking-tight text-[#d4d8e0]">
+          mdapp
+        </span>
+        <span className="text-[10px] font-medium uppercase tracking-wider text-[#555c6b]">
+          SQLite
+        </span>
+      </div>
 
-          <button
-            type="button"
-            onClick={() => onSelectNav({ type: 'pinned' })}
-            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition ${
-              activeNav.type === 'pinned'
-                ? 'bg-[var(--surface-3)] font-medium text-white'
-                : 'text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-white'
+      {/* Scrollable Navigation */}
+      <div className="flex-1 overflow-y-auto pb-4">
+        {/* All Notes (Full-bleed active highlight) */}
+        <button
+          type="button"
+          onClick={() => onSelectNav({ type: 'all' })}
+          className={`flex w-full items-center justify-between px-4 py-2 text-[13.5px] transition ${
+            activeNav.type === 'all'
+              ? 'bg-[#3b4b64] font-medium text-white'
+              : 'text-[#c2c7d1] hover:bg-white/[0.04] hover:text-white'
+          }`}
+        >
+          <span className="flex items-center gap-2.5">
+            <FileText className="h-4 w-4 opacity-85" />
+            All Notes
+          </span>
+          <span
+            className={`text-xs tabular-nums ${
+              activeNav.type === 'all' ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
             }`}
           >
-            <span className="flex items-center gap-2">
-              <Pin className="h-4 w-4 text-amber-400" />
-              Pinned
-            </span>
-            <span className="rounded-full bg-[var(--surface-0)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
-              {pinnedNotesCount}
-            </span>
-          </button>
-        </div>
+            {totalNotesCount}
+          </span>
+        </button>
+
+        {/* Pinned */}
+        <button
+          type="button"
+          onClick={() => onSelectNav({ type: 'pinned' })}
+          className={`flex w-full items-center justify-between px-4 py-2 text-[13.5px] transition ${
+            activeNav.type === 'pinned'
+              ? 'bg-[#3b4b64] font-medium text-white'
+              : 'text-[#9ea5b5] hover:bg-white/[0.04] hover:text-white'
+          }`}
+        >
+          <span className="flex items-center gap-2.5">
+            <Pin className="h-3.5 w-3.5 opacity-80" />
+            Pinned
+          </span>
+          <span
+            className={`text-xs tabular-nums ${
+              activeNav.type === 'pinned' ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
+            }`}
+          >
+            {pinnedNotesCount}
+          </span>
+        </button>
 
         {/* Notebooks Section */}
-        <div className="mt-6">
-          <div className="mb-1.5 flex items-center justify-between px-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Notebooks
-            </span>
+        <div className="mt-5">
+          <div className="mb-1 flex items-center justify-between px-4">
+            <span className="text-[11.5px] font-medium text-[#6f7687]">Notebooks</span>
             <button
               type="button"
               onClick={() => {
@@ -119,14 +143,14 @@ export function Sidebar({
                 setNewName('')
               }}
               title="New Notebook"
-              className="rounded p-1 text-[var(--text-muted)] transition hover:bg-[var(--surface-2)] hover:text-white"
+              className="rounded p-0.5 text-[#7c8394] transition hover:text-white"
             >
-              <FolderPlus className="h-3.5 w-3.5" />
+              <PlusCircle className="h-3.5 w-3.5" />
             </button>
           </div>
 
           {isCreating && (
-            <form onSubmit={handleCreateSubmit} className="mb-2 flex items-center gap-1 px-1">
+            <form onSubmit={handleCreateSubmit} className="mb-1.5 flex items-center gap-1 px-3">
               <input
                 type="text"
                 autoFocus
@@ -136,27 +160,22 @@ export function Sidebar({
                   if (e.key === 'Escape') setIsCreating(false)
                 }}
                 placeholder="Notebook name..."
-                className="w-full rounded-md border border-amber-500/50 bg-[var(--surface-0)] px-2 py-1 text-xs text-white placeholder:text-[var(--text-muted)] focus:outline-none"
+                className="w-full rounded bg-[#1b1e26] px-2 py-1 text-xs text-white placeholder:text-[#5c6374] focus:ring-1 focus:ring-[#4f74a8] focus:outline-none"
               />
-              <button
-                type="submit"
-                className="rounded p-1 text-emerald-400 hover:bg-[var(--surface-2)]"
-                title="Create"
-              >
+              <button type="submit" className="p-0.5 text-[#6aa1f8] hover:text-white">
                 <Check className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => setIsCreating(false)}
-                className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--surface-2)]"
-                title="Cancel"
+                className="p-0.5 text-[#6f7687] hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </form>
           )}
 
-          <div className="space-y-0.5">
+          <div>
             {notebooks.map((nb) => {
               const isSelected = activeNav.type === 'notebook' && activeNav.id === nb.id
               const isEditing = editingId === nb.id
@@ -166,7 +185,7 @@ export function Sidebar({
                   <form
                     key={nb.id}
                     onSubmit={(e) => handleRenameSubmit(e, nb.id)}
-                    className="flex items-center gap-1 px-1 py-0.5"
+                    className="flex items-center gap-1 px-3 py-1"
                   >
                     <input
                       type="text"
@@ -176,12 +195,9 @@ export function Sidebar({
                       onKeyDown={(e) => {
                         if (e.key === 'Escape') setEditingId(null)
                       }}
-                      className="w-full rounded-md border border-amber-500/50 bg-[var(--surface-0)] px-2 py-1 text-xs text-white focus:outline-none"
+                      className="w-full rounded bg-[#1b1e26] px-2 py-1 text-xs text-white focus:ring-1 focus:ring-[#4f74a8] focus:outline-none"
                     />
-                    <button
-                      type="submit"
-                      className="rounded p-1 text-emerald-400 hover:bg-[var(--surface-2)]"
-                    >
+                    <button type="submit" className="p-0.5 text-[#6aa1f8] hover:text-white">
                       <Check className="h-3.5 w-3.5" />
                     </button>
                   </form>
@@ -191,100 +207,158 @@ export function Sidebar({
               return (
                 <div
                   key={nb.id}
-                  className={`group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition ${
+                  className={`group flex items-center justify-between px-4 py-1.5 text-[13.5px] transition ${
                     isSelected
-                      ? 'bg-[var(--surface-3)] font-medium text-white'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--surface-2)] hover:text-white'
+                      ? 'bg-[#3b4b64] font-medium text-white'
+                      : 'text-[#aeb4c2] hover:bg-white/[0.04] hover:text-white'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => onSelectNav({ type: 'notebook', id: nb.id })}
-                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                   >
-                    <BookOpen
-                      className={`h-3.5 w-3.5 shrink-0 ${
-                        isSelected ? 'text-amber-400' : 'text-[var(--text-muted)]'
-                      }`}
-                    />
+                    <Briefcase className="h-3.5 w-3.5 shrink-0 opacity-75" />
                     <span className="truncate">{nb.name}</span>
                   </button>
 
-                  <div className="ml-1 flex shrink-0 items-center gap-0.5">
+                  <div className="ml-1 flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       onClick={() => {
                         setEditingId(nb.id)
                         setEditingName(nb.name)
                       }}
-                      title="Rename notebook"
-                      className="hidden rounded p-0.5 text-[var(--text-muted)] hover:text-white group-hover:inline-flex"
+                      title="Rename"
+                      className="hidden p-0.5 text-[#9ea5b5] hover:text-white group-hover:inline-flex"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteNotebook(nb.id)}
-                      title="Delete notebook"
-                      className="hidden rounded p-0.5 text-[var(--text-muted)] hover:text-red-400 group-hover:inline-flex"
+                      title="Delete"
+                      className="hidden p-0.5 text-[#9ea5b5] hover:text-red-400 group-hover:inline-flex"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
-                    <span className="px-1 text-[11px] text-[var(--text-muted)] group-hover:hidden">
+                    <span
+                      className={`text-xs tabular-nums group-hover:hidden ${
+                        isSelected ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
+                      }`}
+                    >
                       {nb.noteCount}
                     </span>
                   </div>
                 </div>
               )
             })}
-
-            {notebooks.length === 0 && !isCreating && (
-              <p className="px-2.5 py-1 text-xs text-[var(--text-muted)]">
-                No notebooks yet
-              </p>
-            )}
           </div>
         </div>
 
-        {/* Tags Cloud Section */}
-        <div className="mt-6">
-          <div className="mb-2 flex items-center gap-1.5 px-2">
-            <Hash className="h-3 w-3 text-indigo-400" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Tags
-            </span>
-          </div>
+        {/* Status Section */}
+        <div className="mt-5">
+          <button
+            type="button"
+            onClick={() => setStatusOpen((o) => !o)}
+            className="mb-1 flex w-full items-center justify-between px-4 text-[11.5px] font-medium text-[#6f7687] hover:text-[#9ea5b5]"
+          >
+            <span>Status</span>
+            {statusOpen ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
 
-          {tags.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5 px-1.5">
+          {statusOpen && (
+            <div>
+              {STATUS_ITEMS.map((item) => {
+                const isSelected =
+                  activeNav.type === 'status' && activeNav.status === item.value
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() =>
+                      onSelectNav({ type: 'status', status: item.value })
+                    }
+                    className={`flex w-full items-center justify-between px-4 py-1.5 text-[13.5px] transition ${
+                      isSelected
+                        ? 'bg-[#3b4b64] font-medium text-white'
+                        : 'text-[#aeb4c2] hover:bg-white/[0.04] hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <StatusIcon status={item.value} className="h-3.5 w-3.5" />
+                      {item.label}
+                    </span>
+                    <span
+                      className={`text-xs tabular-nums ${
+                        isSelected ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
+                      }`}
+                    >
+                      {statusCounts[item.value] ?? 0}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Tags Section (Vertical list with colored dots) */}
+        <div className="mt-5">
+          <button
+            type="button"
+            onClick={() => setTagsOpen((o) => !o)}
+            className="mb-1 flex w-full items-center justify-between px-4 text-[11.5px] font-medium text-[#6f7687] hover:text-[#9ea5b5]"
+          >
+            <span>Tags</span>
+            {tagsOpen ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          {tagsOpen && (
+            <div>
               {tags.map((tag) => {
                 const isSelected = activeNav.type === 'tag' && activeNav.id === tag.id
+                const color = getTagColor(tag.name)
                 return (
                   <button
                     key={tag.id}
                     type="button"
                     onClick={() => onSelectNav({ type: 'tag', id: tag.id })}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition ${
+                    className={`flex w-full items-center justify-between px-4 py-1.5 text-[13.5px] transition ${
                       isSelected
-                        ? 'border-indigo-400/60 bg-indigo-500/20 font-medium text-indigo-200'
-                        : 'border-[var(--border-subtle)] bg-[var(--surface-0)] text-[var(--text-secondary)] hover:border-indigo-400/40 hover:text-white'
+                        ? 'bg-[#3b4b64] font-medium text-white'
+                        : 'text-[#aeb4c2] hover:bg-white/[0.04] hover:text-white'
                     }`}
                   >
-                    <span>#{tag.name}</span>
-                    <span className="text-[10px] opacity-65">{tag.noteCount}</span>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${color.dot}`} />
+                      <span className="truncate">{tag.name}</span>
+                    </span>
+                    <span
+                      className={`ml-2 text-xs tabular-nums ${
+                        isSelected ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
+                      }`}
+                    >
+                      {tag.noteCount}
+                    </span>
                   </button>
                 )
               })}
+
+              {tags.length === 0 && (
+                <p className="px-4 py-1 text-xs text-[#555c6b]">No tags yet</p>
+              )}
             </div>
-          ) : (
-            <p className="px-2.5 text-xs text-[var(--text-muted)]">No tags yet</p>
           )}
         </div>
-      </div>
-
-      {/* Subtle footer */}
-      <div className="border-t border-[var(--border-subtle)] px-3 py-2 text-[11px] text-[var(--text-muted)]">
-        Local SQLite · WAL
       </div>
     </aside>
   )
