@@ -11,6 +11,7 @@
     "test": "node --test src/main/db.test.ts"
   },
   "dependencies": {
+    "lucide-react": "^1.88.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

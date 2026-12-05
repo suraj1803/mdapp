@@ -45,14 +45,14 @@ Each item is sized like a real atomic commit—small enough to review easily, in
 ## Milestone 4: Inkdrop-Inspired 3-Pane UI Skeleton
 *Focus: Clean React desktop layout connected to live SQLite data*
 
-- [ ] **4.1 Build 3-pane layout shell (`src/renderer/src/App.tsx` + `index.css`)**
-  - Set up theme CSS variables, scrollbars, and the 3-column layout (Sidebar | Note List | Editor Pane).
+- [x] **4.1 Build 3-pane layout shell (`src/renderer/src/App.tsx` + `index.css`)**
+  - Set up theme CSS variables, scrollbars, and the 3-column layout (Sidebar | Note List | Editor Pane) with top workspace bar.
   - Load initial notebooks, notes, and tags on mount via `window.api`.
-- [ ] **4.2 Build `Sidebar.tsx`**
+- [x] **4.2 Build `Sidebar.tsx`**
   - All Notes & Pinned filters with counts.
   - Notebooks list with create, rename, and delete actions.
-  - Tags list with counts.
-- [ ] **4.3 Build `NoteList.tsx`**
+  - Tags cloud with counts.
+- [x] **4.3 Build `NoteList.tsx`**
   - Debounced search bar, `+ New Note` button, and note cards showing title, snippet, timestamp, pin icon, and tag pills.
 
 ---
