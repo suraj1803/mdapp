@@ -8,7 +8,7 @@ interface MarkdownPreviewProps {
 
 export function MarkdownPreview({ content }: MarkdownPreviewProps) {
   return (
-    <div className="markdown-preview h-full overflow-y-auto px-7 py-5 text-[14.5px] leading-7 text-[#d8dce3]">
+    <div className="markdown-preview h-full overflow-y-auto px-8 py-6 text-[14px] leading-7">
       {content.trim() ? (
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
@@ -17,7 +17,7 @@ export function MarkdownPreview({ content }: MarkdownPreviewProps) {
           {content}
         </ReactMarkdown>
       ) : (
-        <p className="text-sm text-[#555a66]">Nothing to preview yet.</p>
+        <p className="text-xs text-zinc-600">Nothing to preview yet.</p>
       )}
     </div>
   )

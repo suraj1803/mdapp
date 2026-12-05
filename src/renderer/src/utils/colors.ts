@@ -7,28 +7,28 @@ export interface TagColor {
 
 const TAG_PALETTE: TagColor[] = [
   {
-    dot: 'bg-[#4f74a8]',
-    pill: 'bg-[#2a384d] text-[#9ec2f5]'
+    dot: 'bg-sky-400',
+    pill: 'border-sky-500/20 bg-sky-500/10 text-sky-300'
   },
   {
-    dot: 'bg-[#498a5f]',
-    pill: 'bg-[#233a2c] text-[#8fd4a4]'
+    dot: 'bg-emerald-400',
+    pill: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300'
   },
   {
-    dot: 'bg-[#a84f5c]',
-    pill: 'bg-[#43252a] text-[#f09ca7]'
+    dot: 'bg-rose-400',
+    pill: 'border-rose-500/20 bg-rose-500/10 text-rose-300'
   },
   {
-    dot: 'bg-[#7b5ea8]',
-    pill: 'bg-[#342947] text-[#c5a8f5]'
+    dot: 'bg-violet-400',
+    pill: 'border-violet-500/20 bg-violet-500/10 text-violet-300'
   },
   {
-    dot: 'bg-[#a88249]',
-    pill: 'bg-[#423421] text-[#f2cb8a]'
+    dot: 'bg-amber-400',
+    pill: 'border-amber-500/20 bg-amber-500/10 text-amber-300'
   },
   {
-    dot: 'bg-[#4992a8]',
-    pill: 'bg-[#203a43] text-[#8ad8f0]'
+    dot: 'bg-cyan-400',
+    pill: 'border-cyan-500/20 bg-cyan-500/10 text-cyan-300'
   }
 ]
 

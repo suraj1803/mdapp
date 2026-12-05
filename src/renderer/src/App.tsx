@@ -223,7 +223,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#0e0f12] text-[#e2e5ec]">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#09090b] text-zinc-100">
       {!zenMode && sidebarOpen && (
         <Sidebar
           notebooks={notebooks}

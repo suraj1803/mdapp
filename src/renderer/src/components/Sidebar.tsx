@@ -1,19 +1,23 @@
 import { useState, type FormEvent } from 'react'
 import {
-  Briefcase,
+  BookOpen,
   Check,
   ChevronDown,
-  ChevronUp,
+  ChevronRight,
+  Command,
   FileText,
+  FolderPlus,
   Pencil,
   Pin,
-  PlusCircle,
   Trash2,
   X
 } from 'lucide-react'
 import type { Notebook, NoteStatus, Tag } from '../../../shared/types'
+import { cn } from '../lib/utils'
 import { getTagColor, STATUS_ITEMS } from '../utils/colors'
 import { StatusIcon } from './EditorPane'
+import { Button } from './ui/button'
+import { Input } from './ui/input'
 
 export type ActiveNav =
   | { type: 'all' }
@@ -73,86 +77,88 @@ export function Sidebar({
   }
 
   return (
-    <aside className="flex h-full w-56 shrink-0 flex-col border-r border-white/[0.06] bg-[#111215] select-none">
-      {/* Compact Column Top Header */}
-      <div className="flex h-11 shrink-0 items-center justify-between px-4">
-        <span className="text-[13px] font-semibold tracking-tight text-[#d4d8e0]">
-          mdapp
-        </span>
-        <span className="text-[10px] font-medium uppercase tracking-wider text-[#555c6b]">
-          SQLite
+    <aside className="flex h-full w-[228px] shrink-0 flex-col border-r border-zinc-800/80 bg-[#0c0c0e] select-none">
+      {/* Workspace Brand Header */}
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-zinc-800/60 px-3.5">
+        <div className="flex items-center gap-2">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md border border-zinc-700/80 bg-zinc-900 text-zinc-100 shadow-xs">
+            <Command className="h-3.5 w-3.5" />
+          </div>
+          <span className="text-[13px] font-semibold tracking-tight text-zinc-100">
+            mdapp
+          </span>
+        </div>
+        <span className="rounded border border-zinc-800 bg-zinc-900/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
+          local
         </span>
       </div>
 
       {/* Scrollable Navigation */}
-      <div className="flex-1 overflow-y-auto pb-4">
-        {/* All Notes (Full-bleed active highlight) */}
-        <button
-          type="button"
-          onClick={() => onSelectNav({ type: 'all' })}
-          className={`flex w-full items-center justify-between px-4 py-2 text-[13.5px] transition ${
-            activeNav.type === 'all'
-              ? 'bg-[#3b4b64] font-medium text-white'
-              : 'text-[#c2c7d1] hover:bg-white/[0.04] hover:text-white'
-          }`}
-        >
-          <span className="flex items-center gap-2.5">
-            <FileText className="h-4 w-4 opacity-85" />
-            All Notes
-          </span>
-          <span
-            className={`text-xs tabular-nums ${
-              activeNav.type === 'all' ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
-            }`}
+      <div className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3">
+        {/* Primary Views */}
+        <div className="space-y-0.5">
+          <button
+            type="button"
+            onClick={() => onSelectNav({ type: 'all' })}
+            className={cn(
+              'flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
+              activeNav.type === 'all'
+                ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+            )}
           >
-            {totalNotesCount}
-          </span>
-        </button>
+            <span className="flex items-center gap-2">
+              <FileText className="h-3.5 w-3.5" />
+              All Notes
+            </span>
+            <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+              {totalNotesCount}
+            </span>
+          </button>
 
-        {/* Pinned */}
-        <button
-          type="button"
-          onClick={() => onSelectNav({ type: 'pinned' })}
-          className={`flex w-full items-center justify-between px-4 py-2 text-[13.5px] transition ${
-            activeNav.type === 'pinned'
-              ? 'bg-[#3b4b64] font-medium text-white'
-              : 'text-[#9ea5b5] hover:bg-white/[0.04] hover:text-white'
-          }`}
-        >
-          <span className="flex items-center gap-2.5">
-            <Pin className="h-3.5 w-3.5 opacity-80" />
-            Pinned
-          </span>
-          <span
-            className={`text-xs tabular-nums ${
-              activeNav.type === 'pinned' ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
-            }`}
+          <button
+            type="button"
+            onClick={() => onSelectNav({ type: 'pinned' })}
+            className={cn(
+              'flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
+              activeNav.type === 'pinned'
+                ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+            )}
           >
-            {pinnedNotesCount}
-          </span>
-        </button>
+            <span className="flex items-center gap-2">
+              <Pin className="h-3.5 w-3.5" />
+              Pinned
+            </span>
+            <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+              {pinnedNotesCount}
+            </span>
+          </button>
+        </div>
 
-        {/* Notebooks Section */}
-        <div className="mt-5">
-          <div className="mb-1 flex items-center justify-between px-4">
-            <span className="text-[11.5px] font-medium text-[#6f7687]">Notebooks</span>
-            <button
-              type="button"
+        {/* Notebooks */}
+        <div>
+          <div className="mb-1 flex items-center justify-between px-2">
+            <span className="text-[11px] font-medium tracking-wide text-zinc-500 uppercase">
+              Notebooks
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => {
                 setIsCreating((prev) => !prev)
                 setNewName('')
               }}
               title="New Notebook"
-              className="rounded p-0.5 text-[#7c8394] transition hover:text-white"
+              className="h-5 w-5 text-zinc-500 hover:text-zinc-100"
             >
-              <PlusCircle className="h-3.5 w-3.5" />
-            </button>
+              <FolderPlus className="h-3.5 w-3.5" />
+            </Button>
           </div>
 
           {isCreating && (
-            <form onSubmit={handleCreateSubmit} className="mb-1.5 flex items-center gap-1 px-3">
-              <input
-                type="text"
+            <form onSubmit={handleCreateSubmit} className="mb-1.5 flex items-center gap-1 px-1">
+              <Input
                 autoFocus
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
@@ -160,22 +166,23 @@ export function Sidebar({
                   if (e.key === 'Escape') setIsCreating(false)
                 }}
                 placeholder="Notebook name..."
-                className="w-full rounded bg-[#1b1e26] px-2 py-1 text-xs text-white placeholder:text-[#5c6374] focus:ring-1 focus:ring-[#4f74a8] focus:outline-none"
+                className="h-7 text-xs"
               />
-              <button type="submit" className="p-0.5 text-[#6aa1f8] hover:text-white">
+              <Button type="submit" variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-emerald-400">
                 <Check className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setIsCreating(false)}
-                className="p-0.5 text-[#6f7687] hover:text-white"
+                className="h-7 w-7 shrink-0"
               >
                 <X className="h-3.5 w-3.5" />
-              </button>
+              </Button>
             </form>
           )}
 
-          <div>
+          <div className="space-y-0.5">
             {notebooks.map((nb) => {
               const isSelected = activeNav.type === 'notebook' && activeNav.id === nb.id
               const isEditing = editingId === nb.id
@@ -185,21 +192,20 @@ export function Sidebar({
                   <form
                     key={nb.id}
                     onSubmit={(e) => handleRenameSubmit(e, nb.id)}
-                    className="flex items-center gap-1 px-3 py-1"
+                    className="flex items-center gap-1 px-1 py-0.5"
                   >
-                    <input
-                      type="text"
+                    <Input
                       autoFocus
                       value={editingName}
                       onChange={(e) => setEditingName(e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === 'Escape') setEditingId(null)
                       }}
-                      className="w-full rounded bg-[#1b1e26] px-2 py-1 text-xs text-white focus:ring-1 focus:ring-[#4f74a8] focus:outline-none"
+                      className="h-7 text-xs"
                     />
-                    <button type="submit" className="p-0.5 text-[#6aa1f8] hover:text-white">
+                    <Button type="submit" variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-emerald-400">
                       <Check className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                   </form>
                 )
               }
@@ -207,22 +213,23 @@ export function Sidebar({
               return (
                 <div
                   key={nb.id}
-                  className={`group flex items-center justify-between px-4 py-1.5 text-[13.5px] transition ${
+                  className={cn(
+                    'group flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
                     isSelected
-                      ? 'bg-[#3b4b64] font-medium text-white'
-                      : 'text-[#aeb4c2] hover:bg-white/[0.04] hover:text-white'
-                  }`}
+                      ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                      : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                  )}
                 >
                   <button
                     type="button"
                     onClick={() => onSelectNav({ type: 'notebook', id: nb.id })}
-                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
                   >
-                    <Briefcase className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-75" />
                     <span className="truncate">{nb.name}</span>
                   </button>
 
-                  <div className="ml-1 flex shrink-0 items-center gap-1">
+                  <div className="ml-1 flex shrink-0 items-center gap-0.5">
                     <button
                       type="button"
                       onClick={() => {
@@ -230,7 +237,7 @@ export function Sidebar({
                         setEditingName(nb.name)
                       }}
                       title="Rename"
-                      className="hidden p-0.5 text-[#9ea5b5] hover:text-white group-hover:inline-flex"
+                      className="hidden cursor-pointer rounded p-0.5 text-zinc-400 hover:text-zinc-100 group-hover:inline-flex"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>
@@ -238,41 +245,41 @@ export function Sidebar({
                       type="button"
                       onClick={() => onDeleteNotebook(nb.id)}
                       title="Delete"
-                      className="hidden p-0.5 text-[#9ea5b5] hover:text-red-400 group-hover:inline-flex"
+                      className="hidden cursor-pointer rounded p-0.5 text-zinc-400 hover:text-red-400 group-hover:inline-flex"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
-                    <span
-                      className={`text-xs tabular-nums group-hover:hidden ${
-                        isSelected ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
-                      }`}
-                    >
+                    <span className="font-mono text-[11px] tabular-nums text-zinc-500 group-hover:hidden">
                       {nb.noteCount}
                     </span>
                   </div>
                 </div>
               )
             })}
+
+            {notebooks.length === 0 && !isCreating && (
+              <p className="px-2.5 py-1 text-xs text-zinc-600">No notebooks</p>
+            )}
           </div>
         </div>
 
-        {/* Status Section */}
-        <div className="mt-5">
+        {/* Status */}
+        <div>
           <button
             type="button"
             onClick={() => setStatusOpen((o) => !o)}
-            className="mb-1 flex w-full items-center justify-between px-4 text-[11.5px] font-medium text-[#6f7687] hover:text-[#9ea5b5]"
+            className="mb-1 flex w-full cursor-pointer items-center gap-1 px-2 text-[11px] font-medium tracking-wide text-zinc-500 uppercase hover:text-zinc-300"
           >
-            <span>Status</span>
             {statusOpen ? (
-              <ChevronUp className="h-3.5 w-3.5" />
+              <ChevronDown className="h-3 w-3" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronRight className="h-3 w-3" />
             )}
+            <span>Status</span>
           </button>
 
           {statusOpen && (
-            <div>
+            <div className="space-y-0.5">
               {STATUS_ITEMS.map((item) => {
                 const isSelected =
                   activeNav.type === 'status' && activeNav.status === item.value
@@ -283,21 +290,18 @@ export function Sidebar({
                     onClick={() =>
                       onSelectNav({ type: 'status', status: item.value })
                     }
-                    className={`flex w-full items-center justify-between px-4 py-1.5 text-[13.5px] transition ${
+                    className={cn(
+                      'flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
                       isSelected
-                        ? 'bg-[#3b4b64] font-medium text-white'
-                        : 'text-[#aeb4c2] hover:bg-white/[0.04] hover:text-white'
-                    }`}
+                        ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                        : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                    )}
                   >
-                    <span className="flex items-center gap-2.5">
+                    <span className="flex items-center gap-2">
                       <StatusIcon status={item.value} className="h-3.5 w-3.5" />
                       {item.label}
                     </span>
-                    <span
-                      className={`text-xs tabular-nums ${
-                        isSelected ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
-                      }`}
-                    >
+                    <span className="font-mono text-[11px] tabular-nums text-zinc-500">
                       {statusCounts[item.value] ?? 0}
                     </span>
                   </button>
@@ -307,23 +311,23 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Tags Section (Vertical list with colored dots) */}
-        <div className="mt-5">
+        {/* Tags */}
+        <div>
           <button
             type="button"
             onClick={() => setTagsOpen((o) => !o)}
-            className="mb-1 flex w-full items-center justify-between px-4 text-[11.5px] font-medium text-[#6f7687] hover:text-[#9ea5b5]"
+            className="mb-1 flex w-full cursor-pointer items-center gap-1 px-2 text-[11px] font-medium tracking-wide text-zinc-500 uppercase hover:text-zinc-300"
           >
-            <span>Tags</span>
             {tagsOpen ? (
-              <ChevronUp className="h-3.5 w-3.5" />
+              <ChevronDown className="h-3 w-3" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronRight className="h-3 w-3" />
             )}
+            <span>Tags</span>
           </button>
 
           {tagsOpen && (
-            <div>
+            <div className="space-y-0.5">
               {tags.map((tag) => {
                 const isSelected = activeNav.type === 'tag' && activeNav.id === tag.id
                 const color = getTagColor(tag.name)
@@ -332,21 +336,18 @@ export function Sidebar({
                     key={tag.id}
                     type="button"
                     onClick={() => onSelectNav({ type: 'tag', id: tag.id })}
-                    className={`flex w-full items-center justify-between px-4 py-1.5 text-[13.5px] transition ${
+                    className={cn(
+                      'flex w-full cursor-pointer items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
                       isSelected
-                        ? 'bg-[#3b4b64] font-medium text-white'
-                        : 'text-[#aeb4c2] hover:bg-white/[0.04] hover:text-white'
-                    }`}
+                        ? 'bg-zinc-800/90 font-medium text-zinc-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                        : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+                    )}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${color.dot}`} />
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className={cn('h-2 w-2 shrink-0 rounded-full', color.dot)} />
                       <span className="truncate">{tag.name}</span>
                     </span>
-                    <span
-                      className={`ml-2 text-xs tabular-nums ${
-                        isSelected ? 'text-[#c7d6ec]' : 'text-[#636a7a]'
-                      }`}
-                    >
+                    <span className="ml-2 font-mono text-[11px] tabular-nums text-zinc-500">
                       {tag.noteCount}
                     </span>
                   </button>
@@ -354,7 +355,7 @@ export function Sidebar({
               })}
 
               {tags.length === 0 && (
-                <p className="px-4 py-1 text-xs text-[#555c6b]">No tags yet</p>
+                <p className="px-2.5 py-1 text-xs text-zinc-600">No tags yet</p>
               )}
             </div>
           )}

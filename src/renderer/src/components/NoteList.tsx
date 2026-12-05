@@ -1,8 +1,12 @@
-import { Filter, PanelLeft, Pin, SquarePen, X } from 'lucide-react'
+import { PanelLeft, Pin, Search, SquarePen, X } from 'lucide-react'
 import type { Note } from '../../../shared/types'
+import { cn } from '../lib/utils'
 import { extractExcerpt, formatRelativeTime } from '../utils/format'
 import { getTagColor } from '../utils/colors'
 import { StatusIcon } from './EditorPane'
+import { Badge } from './ui/badge'
+import { Button } from './ui/button'
+import { Input } from './ui/input'
 
 interface NoteListProps {
   notes: Note[]
@@ -28,48 +32,52 @@ export function NoteList({
   onCreateNote
 }: NoteListProps) {
   return (
-    <section className="flex h-full w-[300px] shrink-0 flex-col border-r border-white/[0.06] bg-[#131418]">
-      {/* Column Header: Sidebar Toggle | Centered Title | New Note */}
-      <div className="flex h-11 shrink-0 items-center justify-between px-3">
-        <button
-          type="button"
-          onClick={onToggleSidebar}
-          title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-          className="rounded p-1.5 text-[#8b92a3] transition hover:bg-white/[0.06] hover:text-white"
-        >
-          <PanelLeft className="h-4 w-4" />
-        </button>
+    <section className="flex h-full w-[308px] shrink-0 flex-col border-r border-zinc-800/80 bg-[#09090b]">
+      {/* Column Header */}
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-zinc-800/60 px-3">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleSidebar}
+            title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+          >
+            <PanelLeft className="h-4 w-4" />
+          </Button>
+          <h2 className="truncate text-[13.5px] font-semibold tracking-tight text-zinc-100">
+            {sectionTitle}
+          </h2>
+          <span className="rounded-md bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
+            {notes.length}
+          </span>
+        </div>
 
-        <h2 className="truncate px-2 text-[14px] font-medium text-[#e2e5ec]">
-          {sectionTitle}
-        </h2>
-
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="icon"
           onClick={onCreateNote}
           title="New Note"
-          className="rounded p-1.5 text-[#8b92a3] transition hover:bg-white/[0.06] hover:text-white"
+          className="h-7 w-7 border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-50"
         >
-          <SquarePen className="h-4 w-4" />
-        </button>
+          <SquarePen className="h-3.5 w-3.5" />
+        </Button>
       </div>
 
-      {/* Filter Bar */}
-      <div className="border-b border-white/[0.06] px-3 pb-2.5">
+      {/* Search Input */}
+      <div className="border-b border-zinc-800/60 px-3 py-2.5">
         <div className="relative">
-          <Filter className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5c6374]" />
-          <input
-            type="text"
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+          <Input
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Filter"
-            className="w-full rounded-md bg-[#1e212a] py-1.5 pr-7 pl-8 text-[13px] text-[#e2e5ec] placeholder:text-[#5c6374] focus:ring-1 focus:ring-[#4f74a8] focus:outline-none"
+            placeholder="Filter notes..."
+            className="pr-7 pl-8"
           />
           {searchInput && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute top-1/2 right-2 -translate-y-1/2 text-[#6f7687] hover:text-white"
+              className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-zinc-500 hover:text-zinc-200"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -77,7 +85,7 @@ export function NoteList({
         </div>
       </div>
 
-      {/* Full-Bleed Hairline-Separated Note Rows */}
+      {/* Note Rows */}
       <div className="flex-1 overflow-y-auto">
         {notes.map((note) => {
           const isSelected = note.id === selectedNoteId
@@ -86,67 +94,72 @@ export function NoteList({
               key={note.id}
               type="button"
               onClick={() => onSelectNote(note.id)}
-              className={`block w-full border-b border-white/[0.06] px-3.5 py-3 text-left transition ${
+              className={cn(
+                'relative block w-full cursor-pointer border-b border-zinc-800/60 px-3.5 py-3 text-left transition-colors',
                 isSelected
-                  ? 'bg-[#3b4b64]'
-                  : 'bg-transparent hover:bg-white/[0.03]'
-              }`}
+                  ? 'bg-zinc-900/95'
+                  : 'bg-transparent hover:bg-zinc-900/50'
+              )}
             >
-              {/* Title Line */}
-              <div className="flex items-start gap-1.5">
+              {/* Crisp 2px left selection indicator */}
+              {isSelected && (
+                <span className="absolute top-0 bottom-0 left-0 w-0.5 bg-zinc-100" />
+              )}
+
+              {/* Title + Status + Pin */}
+              <div className="flex items-start gap-2">
                 {note.status !== 'none' && (
                   <StatusIcon
                     status={note.status}
                     className="mt-0.5 h-3.5 w-3.5 shrink-0"
                   />
                 )}
-                <h3 className="line-clamp-2 flex-1 text-[13.5px] leading-snug font-semibold text-[#f1f3f7]">
+                <h3
+                  className={cn(
+                    'line-clamp-2 flex-1 text-[13px] leading-snug font-medium',
+                    isSelected ? 'text-zinc-50' : 'text-zinc-200'
+                  )}
+                >
                   {note.title || 'Untitled Note'}
                 </h3>
                 {note.isPinned && (
-                  <Pin className="mt-0.5 h-3 w-3 shrink-0 text-[#9ec2f5]" />
+                  <Pin className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
                 )}
               </div>
 
-              {/* Metadata Row: Blue timestamp + colored tag pills */}
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <span
-                  className={`text-[11.5px] ${
-                    isSelected ? 'text-[#9ec2f5]' : 'text-[#5b8fd9]'
-                  }`}
-                >
+              {/* Excerpt */}
+              <p className="mt-1 line-clamp-1 text-xs text-zinc-500">
+                {extractExcerpt(note.body, 88)}
+              </p>
+
+              {/* Footer: Relative time + Tag badges */}
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-medium text-zinc-400">
                   {formatRelativeTime(note.updatedAt)}
                 </span>
 
                 {note.tags.slice(0, 3).map((tag) => {
                   const color = getTagColor(tag.name)
                   return (
-                    <span
-                      key={tag.id}
-                      className={`rounded-full px-1.5 py-0.5 text-[10.5px] leading-none font-medium ${color.pill}`}
-                    >
+                    <Badge key={tag.id} className={cn('px-1.5 py-0.5 text-[10px]', color.pill)}>
                       {tag.name}
-                    </span>
+                    </Badge>
                   )
                 })}
               </div>
-
-              {/* 1-Line Excerpt */}
-              <p
-                className={`mt-1 truncate text-[12.5px] ${
-                  isSelected ? 'text-[#cbd5e4]' : 'text-[#7e8596]'
-                }`}
-              >
-                {extractExcerpt(note.body, 90)}
-              </p>
             </button>
           )
         })}
 
         {notes.length === 0 && (
-          <div className="px-4 py-12 text-center">
-            <p className="text-xs text-[#6f7687]">
-              {searchInput.trim() ? 'No matching notes' : 'No notes in this view'}
+          <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
+            <p className="text-xs font-medium text-zinc-400">
+              {searchInput.trim() ? 'No matching notes' : 'No notes yet'}
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-600">
+              {searchInput.trim()
+                ? 'Try clearing or changing your filter.'
+                : 'Click the compose icon above to start writing.'}
             </p>
           </div>
         )}
