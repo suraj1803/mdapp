@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
 export interface PopoverSelectOption<T extends string> {
   value: T
   label: string
   icon?: ReactNode
+  shortcut?: string
 }
 
 interface PopoverSelectProps<T extends string> {
@@ -60,19 +61,21 @@ export function PopoverSelect<T extends string>({
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-7 items-center gap-1.5 rounded-md border border-zinc-800/90 bg-zinc-900/60 px-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800/80 focus-visible:ring-1 focus-visible:ring-zinc-500 focus-visible:outline-none cursor-pointer',
-          open && 'border-zinc-700 bg-zinc-800/90'
+          'inline-flex h-6 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[12.5px] font-medium text-zinc-200 transition-colors hover:bg-white/[0.06] focus-visible:outline-none',
+          open
+            ? 'border border-sky-400/50 bg-white/[0.05] text-white'
+            : 'border border-transparent'
         )}
       >
         {selected?.icon ?? triggerIcon}
         <span className="max-w-32 truncate">
           {selected ? selected.label : placeholder}
         </span>
-        <ChevronDown className="h-3 w-3 text-zinc-500" />
+        <ChevronDown className="h-3 w-3 text-zinc-400" />
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 z-50 mt-1.5 min-w-44 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950/95 p-1 shadow-xl backdrop-blur-md">
+        <div className="absolute top-full left-0 z-50 mt-1 min-w-44 overflow-hidden rounded-lg border border-white/[0.12] bg-[#16171a]/95 p-1 shadow-2xl backdrop-blur-md">
           {options.map((opt) => {
             const isSelected = opt.value === value
             return (
@@ -84,17 +87,21 @@ export function PopoverSelect<T extends string>({
                   setOpen(false)
                 }}
                 className={cn(
-                  'flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors cursor-pointer',
+                  'flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
                   isSelected
-                    ? 'bg-zinc-800/90 font-medium text-zinc-50'
-                    : 'text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100'
+                    ? 'bg-white/[0.1] font-semibold text-white'
+                    : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  {opt.icon}
+                  {opt.icon ?? <span className="h-3.5 w-3.5 shrink-0" />}
                   <span className="truncate">{opt.label}</span>
                 </span>
-                {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-zinc-200" />}
+                {opt.shortcut && (
+                  <span className="shrink-0 font-mono text-[10.5px] text-zinc-500">
+                    ({opt.shortcut})
+                  </span>
+                )}
               </button>
             )
           })}
