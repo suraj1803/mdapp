@@ -96,7 +96,6 @@ const markdownHighlightStyle = HighlightStyle.define([
 
 const editorExtensions = [
   markdown(),
-  editorTheme,
   syntaxHighlighting(markdownHighlightStyle),
   EditorView.lineWrapping
 ]
@@ -376,6 +375,7 @@ export function EditorPane({
                   value={draftBody}
                   height="100%"
                   className="h-full"
+                  theme={editorTheme}
                   extensions={editorExtensions}
                   basicSetup={{
                     lineNumbers: true,
