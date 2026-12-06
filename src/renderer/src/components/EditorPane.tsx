@@ -459,14 +459,14 @@ export function EditorPane({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1">
                 {note.tags.map((tag) => {
                   const color = getTagColor(tag.name)
                   return (
                     <span
                       key={tag.id}
                       className={cn(
-                        'group/tag inline-flex h-[22px] items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors hover:border-[#4A4D5A] hover:text-[#ECECEF]',
+                        'group/tag inline-flex h-[19px] items-center gap-1 rounded-full border px-2 text-[10.5px] leading-none font-medium transition-colors hover:border-[#4A4D5A] hover:text-[#ECECEF]',
                         color.pill
                       )}
                     >
