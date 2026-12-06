@@ -257,6 +257,8 @@ export function EditorPane({
   const [newTag, setNewTag] = useState('')
   const tagPopoverRef = useRef<HTMLDivElement>(null)
   const splitContainerRef = useRef<HTMLDivElement>(null)
+  const editorWrapRef = useRef<HTMLDivElement>(null)
+  const previewScrollRef = useRef<HTMLDivElement>(null)
   const [isSplitting, setIsSplitting] = useState(false)
   const [splitRatio, setSplitRatio] = useState<number>(() => {
     const saved = Number(localStorage.getItem('quillmark:split-ratio'))
@@ -266,6 +268,67 @@ export function EditorPane({
   useEffect(() => {
     localStorage.setItem('quillmark:split-ratio', String(splitRatio))
   }, [splitRatio])
+
+  // Bidirectional sync-scroll between CodeMirror and Preview in Split mode
+  useEffect(() => {
+    if (viewMode !== 'split' || !note) return
+
+    let cleanup: (() => void) | undefined
+    const rafId = requestAnimationFrame(() => {
+      const editorScroller = editorWrapRef.current?.querySelector(
+        '.cm-scroller'
+      ) as HTMLElement | null
+      const previewScroller = previewScrollRef.current
+      if (!editorScroller || !previewScroller) return
+
+      let activeSource: 'editor' | 'preview' | null = null
+      let releaseTimer: ReturnType<typeof setTimeout> | null = null
+
+      const scheduleRelease = () => {
+        if (releaseTimer) clearTimeout(releaseTimer)
+        releaseTimer = setTimeout(() => {
+          activeSource = null
+        }, 50)
+      }
+
+      const syncScroll = (
+        from: HTMLElement,
+        to: HTMLElement,
+        source: 'editor' | 'preview'
+      ) => {
+        if (activeSource && activeSource !== source) return
+        const maxFrom = from.scrollHeight - from.clientHeight
+        const maxTo = to.scrollHeight - to.clientHeight
+        if (maxFrom <= 0 || maxTo <= 0) return
+
+        activeSource = source
+        const ratio = from.scrollTop / maxFrom
+        to.scrollTop = ratio * maxTo
+        scheduleRelease()
+      }
+
+      const onEditorScroll = () =>
+        syncScroll(editorScroller, previewScroller, 'editor')
+      const onPreviewScroll = () =>
+        syncScroll(previewScroller, editorScroller, 'preview')
+
+      editorScroller.addEventListener('scroll', onEditorScroll, { passive: true })
+      previewScroller.addEventListener('scroll', onPreviewScroll, {
+        passive: true
+      })
+
+      cleanup = () => {
+        if (releaseTimer) clearTimeout(releaseTimer)
+        editorScroller.removeEventListener('scroll', onEditorScroll)
+        previewScroller.removeEventListener('scroll', onPreviewScroll)
+      }
+    })
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      cleanup?.()
+    }
+  }, [viewMode, note?.id])
 
   useEffect(() => {
     if (!note) return
@@ -639,6 +702,7 @@ export function EditorPane({
           >
             {(viewMode === 'editor' || viewMode === 'split') && (
               <div
+                ref={editorWrapRef}
                 style={
                   viewMode === 'split'
                     ? { width: `${splitRatio}%`, flex: 'none' }
@@ -690,6 +754,7 @@ export function EditorPane({
                 <MarkdownPreview
                   content={draftBody}
                   onContentChange={onBodyChange}
+                  scrollRef={previewScrollRef}
                 />
               </div>
             )}

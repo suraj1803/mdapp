@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
@@ -7,6 +7,7 @@ import { Check, Copy } from 'lucide-react'
 interface MarkdownPreviewProps {
   content: string
   onContentChange?: (nextContent: string) => void
+  scrollRef?: RefObject<HTMLDivElement | null>
 }
 
 function toggleTaskByIndex(markdown: string, targetIndex: number): string {
@@ -79,9 +80,11 @@ function CodeBlock({ children }: { children?: ReactNode }) {
 
 export function MarkdownPreview({
   content,
-  onContentChange
+  onContentChange,
+  scrollRef
 }: MarkdownPreviewProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
+  const internalRef = useRef<HTMLDivElement>(null)
+  const containerRef = scrollRef ?? internalRef
 
   return (
     <div

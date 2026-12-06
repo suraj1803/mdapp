@@ -27,7 +27,7 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
 - [x] **7.3 Interactive checkboxes & Copy Code button in Preview**
   - Click any `- [ ]` / `- [x]` checkbox in Preview to toggle it in the Markdown source and auto-save.
   - Add a subtle hover **Copy** button (with `Copied ✓` feedback) on fenced code blocks in Preview.
-- [ ] **7.4 Sync-scroll in Split mode**
+- [x] **7.4 Sync-scroll in Split mode**
   - Keep Editor and Preview scroll positions aligned while writing in Split view.
 
 ---
