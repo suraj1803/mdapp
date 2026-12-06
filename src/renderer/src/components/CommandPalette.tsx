@@ -60,7 +60,7 @@ export function CommandPalette({
         id: 'action:new-note',
         group: 'Actions',
         label: 'New Note',
-        meta: 'Create',
+        meta: 'Ctrl+N',
         icon: FilePlus2,
         onSelect: () => {
           onCreateNote()
@@ -71,7 +71,7 @@ export function CommandPalette({
         id: 'action:view-split',
         group: 'Actions',
         label: 'Switch to Split View',
-        meta: 'View',
+        meta: 'Ctrl+P',
         icon: Columns2,
         onSelect: () => {
           onChangeViewMode('split')
@@ -82,7 +82,7 @@ export function CommandPalette({
         id: 'action:view-editor',
         group: 'Actions',
         label: 'Switch to Editor Only',
-        meta: 'View',
+        meta: 'Ctrl+E',
         icon: Pencil,
         onSelect: () => {
           onChangeViewMode('editor')
@@ -93,7 +93,7 @@ export function CommandPalette({
         id: 'action:view-preview',
         group: 'Actions',
         label: 'Switch to Preview Only',
-        meta: 'View',
+        meta: 'Ctrl+E',
         icon: Eye,
         onSelect: () => {
           onChangeViewMode('preview')
@@ -104,7 +104,7 @@ export function CommandPalette({
         id: 'action:zen',
         group: 'Actions',
         label: 'Toggle Focus Mode',
-        meta: 'View',
+        meta: 'Ctrl+Shift+D',
         icon: Maximize2,
         onSelect: () => {
           onToggleZenMode()

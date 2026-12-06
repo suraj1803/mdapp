@@ -75,7 +75,10 @@ export function NoteList({
     >
       {/* Top Header (aligned h-11 across all 3 columns) */}
       <div className="flex h-11 shrink-0 items-center justify-between border-b border-[var(--border-hairline)] px-2.5">
-        <Tooltip label={sidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}>
+        <Tooltip
+          label={sidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}
+          shortcut="Ctrl+\"
+        >
           <button
             type="button"
             onClick={onToggleSidebar}
@@ -103,7 +106,7 @@ export function NoteList({
             </button>
           </Tooltip>
         ) : (
-          <Tooltip label="New Note">
+          <Tooltip label="New Note" shortcut="Ctrl+N">
             <button
               type="button"
               onClick={onCreateNote}

@@ -467,7 +467,10 @@ export function EditorPane({
       {/* Top Toolbar (aligned h-11 header across all 3 columns, container-responsive) */}
       <header className="flex h-11 shrink-0 items-center justify-between gap-1.5 border-b border-[var(--border-hairline)] px-2.5 @[460px]:px-3.5 select-none">
         <div className="flex shrink-0 items-center gap-0.5 @[460px]:gap-1">
-          <Tooltip label={zenMode ? 'Exit Focus Mode' : 'Expand Editor'}>
+          <Tooltip
+            label={zenMode ? 'Exit Focus Mode' : 'Expand Editor'}
+            shortcut="Ctrl+Shift+D"
+          >
             <button
               type="button"
               onClick={onToggleZenMode}
@@ -517,15 +520,30 @@ export function EditorPane({
         >
           {(
             [
-              { id: 'editor', title: 'Show Editor', icon: Pencil },
-              { id: 'split', title: 'Split View', icon: Columns2 },
-              { id: 'preview', title: 'Show Preview', icon: Eye }
+              {
+                id: 'editor',
+                title: 'Show Editor',
+                shortcut: 'Ctrl+E',
+                icon: Pencil
+              },
+              {
+                id: 'split',
+                title: 'Split View',
+                shortcut: 'Ctrl+P',
+                icon: Columns2
+              },
+              {
+                id: 'preview',
+                title: 'Show Preview',
+                shortcut: 'Ctrl+E',
+                icon: Eye
+              }
             ] as const
           ).map((tab) => {
             const Icon = tab.icon
             const active = viewMode === tab.id
             return (
-              <Tooltip key={tab.id} label={tab.title}>
+              <Tooltip key={tab.id} label={tab.title} shortcut={tab.shortcut}>
                 <button
                   role="tab"
                   type="button"

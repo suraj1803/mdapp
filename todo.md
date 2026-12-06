@@ -48,7 +48,7 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
 ### Milestone 9: Core Desktop Shortcuts, Window State & Images
 *Focus: True native desktop feel*
 
-- [ ] **9.1 Core app keyboard shortcuts + Tooltip keycaps**
+- [x] **9.1 Core app keyboard shortcuts + Tooltip keycaps**
   - Wire `Ctrl+N` (New Note), `Ctrl+\` (Toggle Sidebar), `Ctrl+E` (Editor/Preview), `Ctrl+P` (Split View), `Ctrl+Shift+D` (Focus Mode).
   - Pass `shortcut` props into `Tooltip` so keycaps display cleanly on hover.
 - [ ] **9.2 Remember window size & position**

@@ -30,14 +30,15 @@ export function Tooltip({ label, shortcut, children }: TooltipProps) {
     const rect = el.getBoundingClientRect()
     const centerX = rect.left + rect.width / 2
     const margin = 12
-    const estimatedHalfWidth = 64
+    const estimatedHalfWidth = shortcut ? 72 : 64
     const clampedX = Math.min(
       window.innerWidth - margin - estimatedHalfWidth,
       Math.max(margin + estimatedHalfWidth, centerX)
     )
     // Auto-flip above when trigger sits near the bottom edge of the window
+    const estimatedHeight = shortcut ? 72 : 54
     const placement: 'bottom' | 'top' =
-      rect.bottom + 54 > window.innerHeight ? 'top' : 'bottom'
+      rect.bottom + estimatedHeight > window.innerHeight ? 'top' : 'bottom'
 
     setPos({
       x: clampedX,

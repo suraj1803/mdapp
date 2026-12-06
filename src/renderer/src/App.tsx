@@ -80,6 +80,7 @@ export default function App() {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const createNoteRef = useRef<() => Promise<void>>(async () => {})
 
   // Sync Electron nativeTheme (initial fetch + Main -> Renderer push subscription)
   useEffect(() => {
@@ -100,17 +101,48 @@ export default function App() {
     return unsubscribe
   }, [])
 
-  // Global Ctrl/Cmd+K for Command Palette
+  // Global app keyboard shortcuts (Ctrl/Cmd + K, N, \, E, P, Shift+D)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      const mod = e.metaKey || e.ctrlKey
+      if (!mod || e.altKey) return
+
+      const key = e.key.toLowerCase()
+
+      if (key === 'k' && !e.shiftKey) {
         e.preventDefault()
         setCommandOpen((prev) => !prev)
+        return
+      }
+
+      if (commandOpen) return
+
+      if (key === 'n' && !e.shiftKey) {
+        e.preventDefault()
+        void createNoteRef.current()
+      } else if ((e.key === '\\' || e.code === 'Backslash') && !e.shiftKey) {
+        e.preventDefault()
+        if (zenMode) {
+          setZenMode(false)
+          setSidebarOpen(true)
+        } else {
+          setSidebarOpen((open) => !open)
+        }
+      } else if (key === 'e' && !e.shiftKey) {
+        e.preventDefault()
+        setViewMode((mode) => (mode === 'editor' ? 'preview' : 'editor'))
+      } else if (key === 'p' && !e.shiftKey) {
+        e.preventDefault()
+        setViewMode((mode) => (mode === 'split' ? 'editor' : 'split'))
+      } else if (key === 'd' && e.shiftKey) {
+        e.preventDefault()
+        setZenMode((z) => !z)
       }
     }
+
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [commandOpen, zenMode])
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(searchInput), 180)
@@ -312,6 +344,7 @@ export default function App() {
     setViewMode('split')
     await refreshData(created.id)
   }
+  createNoteRef.current = handleCreateNote
 
   async function handleTrashNote() {
     if (!selectedNote) return

@@ -108,7 +108,7 @@ export function Sidebar({
           </span>
         </div>
 
-        <Tooltip label="Quick Search">
+        <Tooltip label="Quick Search" shortcut="Ctrl+K">
           <button
             type="button"
             onClick={onOpenCommandPalette}
@@ -186,7 +186,7 @@ export function Sidebar({
               Notebooks
             </span>
             <div className="flex items-center gap-1 text-[var(--on-surface-subtle)]">
-              <Tooltip label="Search">
+              <Tooltip label="Search" shortcut="Ctrl+K">
                 <button
                   type="button"
                   onClick={onOpenCommandPalette}
@@ -407,7 +407,7 @@ export function Sidebar({
               Tags
             </button>
             <div className="flex items-center gap-1 text-[var(--on-surface-subtle)]">
-              <Tooltip label="Search">
+              <Tooltip label="Search" shortcut="Ctrl+K">
                 <button
                   type="button"
                   onClick={onOpenCommandPalette}
