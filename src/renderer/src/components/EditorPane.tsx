@@ -776,70 +776,101 @@ export function EditorPane({
             </div>
           </div>
 
-          {/* Split Editor & Preview with smooth transitions */}
+          {/* Split Editor & Preview with smooth flex-grow transitions (zero double-transition lag during Zen/Sidebar resize) */}
           <div
             ref={splitContainerRef}
             className="flex min-h-0 flex-1 overflow-hidden"
           >
-            {(viewMode === 'editor' || viewMode === 'split') && (
-              <div
-                ref={editorWrapRef}
-                style={
-                  viewMode === 'split'
-                    ? { width: `${splitRatio}%`, flex: 'none' }
-                    : undefined
-                }
-                className={cn(
-                  'min-h-0 min-w-0 overflow-hidden bg-[var(--surface)]',
-                  viewMode !== 'split' && 'flex-1',
-                  isSplitting
-                    ? 'transition-none'
-                    : 'transition-[width] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
-                )}
-              >
-                <CodeMirror
-                  value={draftBody}
-                  height="100%"
-                  className="h-full"
-                  theme={isDark ? darkEditorTheme : lightEditorTheme}
-                  extensions={isDark ? darkExtensions : lightExtensions}
-                  basicSetup={{
-                    lineNumbers: true,
-                    highlightActiveLineGutter: true,
-                    highlightActiveLine: true,
-                    highlightSelectionMatches: false,
-                    foldGutter: false,
-                    autocompletion: false
-                  }}
-                  onChange={(value) => onBodyChange(value)}
-                />
-              </div>
-            )}
-
-            {viewMode === 'split' && (
-              <ResizeHandle
-                onDraggingChange={setIsSplitting}
-                onResize={(deltaX) => {
-                  const totalWidth = splitContainerRef.current?.clientWidth
-                  if (!totalWidth) return
-                  const deltaPct = (deltaX / totalWidth) * 100
-                  setSplitRatio((prev) =>
-                    Math.min(75, Math.max(25, prev + deltaPct))
-                  )
+            <div
+              ref={editorWrapRef}
+              aria-hidden={viewMode === 'preview'}
+              style={{
+                flexGrow:
+                  viewMode === 'editor'
+                    ? 100
+                    : viewMode === 'split'
+                      ? splitRatio
+                      : 0,
+                flexShrink: 1,
+                flexBasis: '0px'
+              }}
+              className={cn(
+                'h-full min-h-0 min-w-0 overflow-hidden bg-[var(--surface)]',
+                viewMode === 'preview'
+                  ? 'pointer-events-none opacity-0'
+                  : 'opacity-100',
+                isSplitting
+                  ? 'transition-none'
+                  : 'transition-[flex-grow,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+              )}
+            >
+              <CodeMirror
+                value={draftBody}
+                height="100%"
+                className="h-full"
+                theme={isDark ? darkEditorTheme : lightEditorTheme}
+                extensions={isDark ? darkExtensions : lightExtensions}
+                basicSetup={{
+                  lineNumbers: true,
+                  highlightActiveLineGutter: true,
+                  highlightActiveLine: true,
+                  highlightSelectionMatches: false,
+                  foldGutter: false,
+                  autocompletion: false
                 }}
-                onReset={() => setSplitRatio(50)}
+                onChange={(value) => onBodyChange(value)}
               />
-            )}
+            </div>
 
-            {(viewMode === 'preview' || viewMode === 'split') && (
-              <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-[var(--surface)]">
-                <MarkdownPreview
-                  content={draftBody}
-                  onContentChange={onBodyChange}
-                  scrollRef={previewScrollRef}
-                />
-              </div>
-            )}
+            <ResizeHandle
+              onDraggingChange={setIsSplitting}
+              onResize={(deltaX) => {
+                const totalWidth = splitContainerRef.current?.clientWidth
+                if (!totalWidth) return
+                const deltaPct = (deltaX / totalWidth) * 100
+                setSplitRatio((prev) =>
+                  Math.min(75, Math.max(25, prev + deltaPct))
+                )
+              }}
+              onReset={() => setSplitRatio(50)}
+              className={cn(
+                viewMode === 'split'
+                  ? 'w-px opacity-100'
+                  : 'pointer-events-none w-0 opacity-0',
+                isSplitting
+                  ? 'transition-none'
+                  : 'transition-[width,opacity] duration-[220ms] ease-out'
+              )}
+            />
+
+            <div
+              aria-hidden={viewMode === 'editor'}
+              style={{
+                flexGrow:
+                  viewMode === 'preview'
+                    ? 100
+                    : viewMode === 'split'
+                      ? 100 - splitRatio
+                      : 0,
+                flexShrink: 1,
+                flexBasis: '0px'
+              }}
+              className={cn(
+                'h-full min-h-0 min-w-0 overflow-hidden bg-[var(--surface)]',
+                viewMode === 'editor'
+                  ? 'pointer-events-none opacity-0'
+                  : 'opacity-100',
+                isSplitting
+                  ? 'transition-none'
+                  : 'transition-[flex-grow,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+              )}
+            >
+              <MarkdownPreview
+                content={draftBody}
+                onContentChange={onBodyChange}
+                scrollRef={previewScrollRef}
+              />
+            </div>
           </div>
 
           {/* Whisper-Quiet Bottom Status Bar (h-9 aligned horizontally with Sidebar footer) */}
