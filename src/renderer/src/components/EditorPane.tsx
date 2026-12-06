@@ -268,7 +268,6 @@ export function EditorPane({
   const splitContainerRef = useRef<HTMLDivElement>(null)
   const editorWrapRef = useRef<HTMLDivElement>(null)
   const previewScrollRef = useRef<HTMLDivElement>(null)
-  const [isSplitting, setIsSplitting] = useState(false)
   const [splitRatio, setSplitRatio] = useState<number>(() => {
     const saved = Number(localStorage.getItem('quillmark:split-ratio'))
     return saved >= 25 && saved <= 75 ? saved : 50
@@ -776,7 +775,7 @@ export function EditorPane({
             </div>
           </div>
 
-          {/* Split Editor & Preview with smooth flex-grow transitions (zero double-transition lag during Zen/Sidebar resize) */}
+          {/* Split Editor & Preview: instant layout reflow (zero multi-frame text re-wrap) with crisp opacity fade */}
           <div
             ref={splitContainerRef}
             className="flex min-h-0 flex-1 overflow-hidden"
@@ -795,13 +794,10 @@ export function EditorPane({
                 flexBasis: '0px'
               }}
               className={cn(
-                'h-full min-h-0 min-w-0 overflow-hidden bg-[var(--surface)]',
+                'h-full min-h-0 min-w-0 overflow-hidden bg-[var(--surface)] transition-opacity duration-150 ease-out',
                 viewMode === 'preview'
                   ? 'pointer-events-none opacity-0'
-                  : 'opacity-100',
-                isSplitting
-                  ? 'transition-none'
-                  : 'transition-[flex-grow,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                  : 'opacity-100'
               )}
             >
               <CodeMirror
@@ -823,7 +819,6 @@ export function EditorPane({
             </div>
 
             <ResizeHandle
-              onDraggingChange={setIsSplitting}
               onResize={(deltaX) => {
                 const totalWidth = splitContainerRef.current?.clientWidth
                 if (!totalWidth) return
@@ -834,12 +829,10 @@ export function EditorPane({
               }}
               onReset={() => setSplitRatio(50)}
               className={cn(
+                'transition-opacity duration-150 ease-out',
                 viewMode === 'split'
                   ? 'w-px opacity-100'
-                  : 'pointer-events-none w-0 opacity-0',
-                isSplitting
-                  ? 'transition-none'
-                  : 'transition-[width,opacity] duration-[220ms] ease-out'
+                  : 'pointer-events-none w-0 opacity-0'
               )}
             />
 
@@ -856,13 +849,10 @@ export function EditorPane({
                 flexBasis: '0px'
               }}
               className={cn(
-                'h-full min-h-0 min-w-0 overflow-hidden bg-[var(--surface)]',
+                'h-full min-h-0 min-w-0 overflow-hidden bg-[var(--surface)] transition-opacity duration-150 ease-out',
                 viewMode === 'editor'
                   ? 'pointer-events-none opacity-0'
-                  : 'opacity-100',
-                isSplitting
-                  ? 'transition-none'
-                  : 'transition-[flex-grow,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                  : 'opacity-100'
               )}
             >
               <MarkdownPreview
