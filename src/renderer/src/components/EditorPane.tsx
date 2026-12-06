@@ -315,7 +315,7 @@ export function EditorPane({
 
     const timer = setTimeout(
       () => setLockedWidths({ editor: null, preview: null }),
-      300
+      440
     )
     return () => clearTimeout(timer)
   }, [layoutTransitionKey, targetPaneWidth, viewMode, splitRatio])

@@ -470,7 +470,7 @@ export default function App() {
         className={`h-full shrink-0 overflow-hidden will-change-[margin-left,opacity] ${
           isResizing
             ? 'transition-none'
-            : 'transition-[margin-left,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'transition-[margin-left,opacity] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
         } ${showSidebar ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <Sidebar
@@ -505,8 +505,8 @@ export default function App() {
               ? 'w-px opacity-100 transition-none'
               : 'pointer-events-none w-0 opacity-0 transition-none'
             : showSidebar
-              ? 'w-px opacity-100 transition-[width,opacity] duration-[200ms] ease-out'
-              : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[200ms] ease-out'
+              ? 'w-px opacity-100 transition-[width,opacity] duration-[300ms] ease-out'
+              : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[300ms] ease-out'
         }
       />
 
@@ -519,7 +519,7 @@ export default function App() {
         className={`h-full shrink-0 overflow-hidden will-change-[margin-left,opacity] ${
           isResizing
             ? 'transition-none'
-            : 'transition-[margin-left,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'transition-[margin-left,opacity] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
         } ${showNoteList ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <NoteList
@@ -553,8 +553,8 @@ export default function App() {
               ? 'w-px opacity-100 transition-none'
               : 'pointer-events-none w-0 opacity-0 transition-none'
             : showNoteList
-              ? 'w-px opacity-100 transition-[width,opacity] duration-[200ms] ease-out'
-              : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[200ms] ease-out'
+              ? 'w-px opacity-100 transition-[width,opacity] duration-[300ms] ease-out'
+              : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[300ms] ease-out'
         }
       />
 

@@ -359,7 +359,7 @@ export function Sidebar({
 
           <div
             className={cn(
-              'grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              'grid transition-[grid-template-rows,opacity] duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
               statusOpen
                 ? 'grid-rows-[1fr] opacity-100'
                 : 'pointer-events-none grid-rows-[0fr] opacity-0'
@@ -446,7 +446,7 @@ export function Sidebar({
 
           <div
             className={cn(
-              'grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              'grid transition-[grid-template-rows,opacity] duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
               tagsOpen
                 ? 'grid-rows-[1fr] opacity-100'
                 : 'pointer-events-none grid-rows-[0fr] opacity-0'
