@@ -13,6 +13,22 @@ export function MarkdownPreview({ content }: MarkdownPreviewProps) {
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeHighlight]}
+          components={{
+            a: ({ href, children, ...props }) => (
+              <a
+                {...props}
+                href={href}
+                onClick={(e) => {
+                  if (href && /^https?:\/\//i.test(href)) {
+                    e.preventDefault()
+                    void window.api.openExternal(href)
+                  }
+                }}
+              >
+                {children}
+              </a>
+            )
+          }}
         >
           {content}
         </ReactMarkdown>

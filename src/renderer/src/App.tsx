@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Note, Notebook, NoteFilter, NoteStatus, Tag } from '../../shared/types'
+import type {
+  Note,
+  Notebook,
+  NoteFilter,
+  NoteStatus,
+  Tag,
+  ThemeMode
+} from '../../shared/types'
 import { Sidebar, type ActiveNav } from './components/Sidebar'
 import { NoteList, type NoteSortOrder } from './components/NoteList'
 import { EditorPane, type EditorViewMode } from './components/EditorPane'
@@ -47,6 +54,7 @@ export default function App() {
   }, [noteListWidth])
   const [commandOpen, setCommandOpen] = useState(false)
   const [viewMode, setViewMode] = useState<EditorViewMode>('split')
+  const [themeMode, setThemeMode] = useState<ThemeMode>('dark')
   const [sortOrder, setSortOrder] = useState<NoteSortOrder>('updated')
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -60,6 +68,23 @@ export default function App() {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Sync Electron nativeTheme (initial fetch + Main -> Renderer push subscription)
+  useEffect(() => {
+    void window.api.getTheme().then((state) => {
+      setThemeMode(state.mode)
+      document.documentElement.dataset.theme = state.shouldUseDarkColors
+        ? 'dark'
+        : 'light'
+    })
+    const unsubscribe = window.api.onThemeUpdated((state) => {
+      setThemeMode(state.mode)
+      document.documentElement.dataset.theme = state.shouldUseDarkColors
+        ? 'dark'
+        : 'light'
+    })
+    return unsubscribe
+  }, [])
 
   // Global Ctrl/Cmd+K for Command Palette
   useEffect(() => {
@@ -307,6 +332,30 @@ export default function App() {
     await refreshData(selectedNote.id)
   }
 
+  async function handleImportMarkdown() {
+    const targetNotebookId =
+      activeNav.type === 'notebook' ? activeNav.id : notebooks[0]?.id ?? null
+    const imported = await window.api.importMarkdown(targetNotebookId)
+    if (imported.length > 0) {
+      if (activeNav.type === 'pinned' || activeNav.type === 'tag') {
+        setActiveNav({ type: 'all' })
+      }
+      await refreshData(imported[0].id)
+    }
+  }
+
+  async function handleExportNote() {
+    if (!selectedNote) return
+    await window.api.exportMarkdown(selectedNote.id)
+  }
+
+  async function handleCycleTheme() {
+    const next: ThemeMode =
+      themeMode === 'dark' ? 'system' : themeMode === 'system' ? 'light' : 'dark'
+    const state = await window.api.setTheme(next)
+    setThemeMode(state.mode)
+  }
+
   const showSidebar = !zenMode && sidebarOpen
   const showNoteList = !zenMode
 
@@ -329,8 +378,11 @@ export default function App() {
           pinnedNotesCount={pinnedNotesCount}
           statusCounts={statusCounts}
           activeNav={activeNav}
+          themeMode={themeMode}
           onSelectNav={setActiveNav}
           onOpenCommandPalette={() => setCommandOpen(true)}
+          onImportMarkdown={handleImportMarkdown}
+          onCycleTheme={handleCycleTheme}
           onCreateNotebook={handleCreateNotebook}
           onRenameNotebook={handleRenameNotebook}
           onDeleteNotebook={handleDeleteNotebook}
@@ -410,6 +462,7 @@ export default function App() {
         onTogglePin={handleTogglePin}
         onAddTag={handleAddTag}
         onRemoveTag={handleRemoveTag}
+        onExportNote={handleExportNote}
         onDeleteNote={handleDeleteNote}
         onCreateNote={handleCreateNote}
       />

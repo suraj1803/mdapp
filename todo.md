@@ -69,24 +69,23 @@ Each item is sized like a real atomic commit—small enough to review easily, in
 
 ---
 
-## Milestone 6: Native Desktop Features (Dialogs, Menu, Theme, Links)
-*Electron concepts: `dialog`, `Menu` + accelerators, `webContents.send`, `nativeTheme`, `shell.openExternal`*
+## Milestone 6: Native Desktop Features (Dialogs, Theme, Links)
+*Electron concepts: `dialog`, `webContents.send`, `nativeTheme`, `shell.openExternal`, `setWindowOpenHandler`*
 
-- [ ] **6.1 Native Import & Export `.md` (`dialog`)**
+- [x] **6.1 Native Import & Export `.md` (`dialog`)**
   - Add `dialog.showOpenDialog` (import `.md` into active notebook) and `dialog.showSaveDialog` (export current note as `.md`) in `src/main/ipc.ts` and hook up UI buttons.
-- [ ] **6.2 Native Application Menu & Shortcuts (`src/main/menu.ts`)**
-  - Add File/Edit/View menus with accelerators (`Ctrl/Cmd+N`, `Ctrl/Cmd+Shift+N`, `Ctrl/Cmd+I`, `Ctrl/Cmd+E`, `Ctrl/Cmd+\`, `Ctrl/Cmd+P`) sending events to Renderer via `webContents.send`.
-  - Subscribe cleanly in `App.tsx` with unsubscribe on unmount.
-- [ ] **6.3 Native Theme & Safe External Links (`nativeTheme` & `shell`)**
-  - Sync System/Dark/Light theme between `nativeTheme` and React/CodeMirror.
+- [ ] **6.2 Keyboard Shortcuts (deferred per user preference)**
+  - Add global/app keyboard shortcuts when ready.
+- [x] **6.3 Native Theme & Safe External Links (`nativeTheme` & `shell`)**
+  - Sync System/Dark/Light theme between `nativeTheme` and Renderer via `webContents.send` / `ipcRenderer.on`.
   - Intercept external links in both `MarkdownPreview.tsx` and `webContents.setWindowOpenHandler` to open `http(s)://` URLs in the user's real browser via `shell.openExternal`.
 
 ---
 
 ## Milestone 7: Verification & Polish
-- [ ] **7.1 Run automated checks**
+- [x] **7.1 Run automated checks**
   - `npm run typecheck`
   - `npm test`
   - `npm run build`
 - [ ] **7.2 Manual desktop walkthrough**
-  - Verify persistence across restarts, keyboard shortcuts, Import/Export dialogs, theme switching, and external link handling.
+  - Verify persistence across restarts, Import/Export dialogs, theme switching, and external link handling.

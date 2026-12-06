@@ -4,6 +4,8 @@ import {
   type CreateNoteInput,
   type ElectronAPI,
   type NoteFilter,
+  type ThemeMode,
+  type ThemeState,
   type UpdateNoteInput
 } from '../shared/types'
 
@@ -34,7 +36,27 @@ const api: ElectronAPI = {
   addTagToNote: (noteId: string, tagName: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.TAGS_ADD_TO_NOTE, noteId, tagName),
   removeTagFromNote: (noteId: string, tagId: string) =>
-    ipcRenderer.invoke(IPC_CHANNELS.TAGS_REMOVE_FROM_NOTE, noteId, tagId)
+    ipcRenderer.invoke(IPC_CHANNELS.TAGS_REMOVE_FROM_NOTE, noteId, tagId),
+
+  importMarkdown: (notebookId?: string | null) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FILES_IMPORT_MARKDOWN, notebookId),
+  exportMarkdown: (noteId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FILES_EXPORT_MARKDOWN, noteId),
+
+  getTheme: () => ipcRenderer.invoke(IPC_CHANNELS.THEME_GET),
+  setTheme: (mode: ThemeMode) => ipcRenderer.invoke(IPC_CHANNELS.THEME_SET, mode),
+  onThemeUpdated: (callback: (state: ThemeState) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, state: ThemeState) => {
+      callback(state)
+    }
+    ipcRenderer.on(IPC_CHANNELS.THEME_UPDATED, listener)
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.THEME_UPDATED, listener)
+    }
+  },
+
+  openExternal: (url: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_OPEN_EXTERNAL, url)
 }
 
 contextBridge.exposeInMainWorld('api', api)

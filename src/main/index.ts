@@ -1,7 +1,8 @@
-import { app, BrowserWindow, Menu } from 'electron'
+import { app, BrowserWindow, Menu, nativeTheme, shell } from 'electron'
 import { join } from 'path'
+import { IPC_CHANNELS, type ThemeMode, type ThemeState } from '../shared/types'
 import { NotesDatabase } from './db'
-import { registerIpcHandlers } from './ipc'
+import { isSafeExternalUrl, registerIpcHandlers } from './ipc'
 
 // Avoid Wayland/Intel GPU driver crashes (GBM SCANOUT / ENOMEM) on Linux.
 // Must be called before app.whenReady().
@@ -28,6 +29,14 @@ function createMainWindow(): void {
 
   mainWindow.setMenuBarVisibility(false)
 
+  // Security best practice: intercept target="_blank" / window.open() and route safe URLs to OS browser.
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (isSafeExternalUrl(url)) {
+      void shell.openExternal(url)
+    }
+    return { action: 'deny' }
+  })
+
   // In dev mode, electron-vite sets ELECTRON_RENDERER_URL to the Vite dev server (with HMR).
   // In production, load the built HTML file from out/renderer/.
   if (process.env['ELECTRON_RENDERER_URL']) {
@@ -40,10 +49,23 @@ function createMainWindow(): void {
 // Electron has finished initializing and is ready to create browser windows.
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null)
+  nativeTheme.themeSource = 'dark'
+
   const dbPath = join(app.getPath('userData'), 'notes.db')
   db = new NotesDatabase(dbPath)
   registerIpcHandlers(db)
   createMainWindow()
+
+  // Push OS theme updates to all open renderer windows (Main -> Renderer IPC).
+  nativeTheme.on('updated', () => {
+    const state: ThemeState = {
+      mode: nativeTheme.themeSource as ThemeMode,
+      shouldUseDarkColors: nativeTheme.shouldUseDarkColors
+    }
+    for (const win of BrowserWindow.getAllWindows()) {
+      win.webContents.send(IPC_CHANNELS.THEME_UPDATED, state)
+    }
+  })
 
   // macOS convention: re-create a window when the dock icon is clicked and no windows are open.
   app.on('activate', () => {

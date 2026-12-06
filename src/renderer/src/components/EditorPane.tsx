@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Circle,
   Columns2,
+  Download,
   Eye,
   Folder,
   Maximize2,
@@ -147,6 +148,7 @@ interface EditorPaneProps {
   onTogglePin: () => void
   onAddTag: (tagName: string) => Promise<void>
   onRemoveTag: (tagId: string) => Promise<void>
+  onExportNote: () => Promise<void>
   onDeleteNote: () => void
   onCreateNote: () => void
 }
@@ -173,6 +175,7 @@ export function EditorPane({
   onTogglePin,
   onAddTag,
   onRemoveTag,
+  onExportNote,
   onDeleteNote,
   onCreateNote
 }: EditorPaneProps) {
@@ -397,6 +400,15 @@ export function EditorPane({
         <div className="flex items-center gap-1 justify-self-end">
           {note && (
             <>
+              <Tooltip label="Export Markdown">
+                <button
+                  type="button"
+                  onClick={() => void onExportNote()}
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+                >
+                  <Download className="h-[18px] w-[18px]" />
+                </button>
+              </Tooltip>
               <Tooltip label={note.isPinned ? 'Unpin Note' : 'Pin Note'}>
                 <button
                   type="button"

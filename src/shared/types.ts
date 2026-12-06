@@ -15,7 +15,16 @@ export const IPC_CHANNELS = {
 
   TAGS_LIST: 'tags:list',
   TAGS_ADD_TO_NOTE: 'tags:add-to-note',
-  TAGS_REMOVE_FROM_NOTE: 'tags:remove-from-note'
+  TAGS_REMOVE_FROM_NOTE: 'tags:remove-from-note',
+
+  FILES_IMPORT_MARKDOWN: 'files:import-markdown',
+  FILES_EXPORT_MARKDOWN: 'files:export-markdown',
+
+  THEME_GET: 'theme:get',
+  THEME_SET: 'theme:set',
+  THEME_UPDATED: 'theme:updated',
+
+  SYSTEM_OPEN_EXTERNAL: 'system:open-external'
 } as const
 
 export interface AppInfo {
@@ -86,6 +95,16 @@ export interface UpdateNoteInput {
 
 export type ThemeMode = 'system' | 'dark' | 'light'
 
+export interface ThemeState {
+  mode: ThemeMode
+  shouldUseDarkColors: boolean
+}
+
+export interface ExportResult {
+  canceled: boolean
+  filePath?: string
+}
+
 /**
  * The typed API surface exposed by the Preload script on `window.api`.
  * React (Renderer) can ONLY talk to Electron (Main) through these methods.
@@ -108,4 +127,13 @@ export interface ElectronAPI {
   listTags: () => Promise<Tag[]>
   addTagToNote: (noteId: string, tagName: string) => Promise<Note>
   removeTagFromNote: (noteId: string, tagId: string) => Promise<Note>
+
+  importMarkdown: (notebookId?: string | null) => Promise<Note[]>
+  exportMarkdown: (noteId: string) => Promise<ExportResult>
+
+  getTheme: () => Promise<ThemeState>
+  setTheme: (mode: ThemeMode) => Promise<ThemeState>
+  onThemeUpdated: (callback: (state: ThemeState) => void) => () => void
+
+  openExternal: (url: string) => Promise<void>
 }

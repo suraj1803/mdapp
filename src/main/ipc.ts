@@ -1,13 +1,44 @@
-import { app, ipcMain } from 'electron'
+import { readFile, writeFile } from 'node:fs/promises'
+import { basename, extname } from 'node:path'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, shell } from 'electron'
 import {
   IPC_CHANNELS,
   type AppInfo,
   type CreateNoteInput,
+  type ExportResult,
+  type Note,
   type NoteFilter,
   type PingResult,
+  type ThemeMode,
+  type ThemeState,
   type UpdateNoteInput
 } from '../shared/types'
 import type { NotesDatabase } from './db'
+
+function sanitizeFilename(title: string): string {
+  const cleaned = title
+    .trim()
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+    .replace(/\s+/g, '-')
+    .slice(0, 80)
+  return cleaned || 'untitled-note'
+}
+
+function getThemeState(): ThemeState {
+  return {
+    mode: nativeTheme.themeSource as ThemeMode,
+    shouldUseDarkColors: nativeTheme.shouldUseDarkColors
+  }
+}
+
+export function isSafeExternalUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
 
 export function registerIpcHandlers(db: NotesDatabase): void {
   // App & diagnostics
@@ -67,5 +98,101 @@ export function registerIpcHandlers(db: NotesDatabase): void {
   ipcMain.handle(
     IPC_CHANNELS.TAGS_REMOVE_FROM_NOTE,
     (_event, noteId: string, tagId: string) => db.removeTagFromNote(noteId, tagId)
+  )
+
+  // Native OS File Dialogs (Import / Export Markdown)
+  ipcMain.handle(
+    IPC_CHANNELS.FILES_IMPORT_MARKDOWN,
+    async (event, notebookId?: string | null): Promise<Note[]> => {
+      const win = BrowserWindow.fromWebContents(event.sender)
+      const result = win
+        ? await dialog.showOpenDialog(win, {
+            title: 'Import Markdown Files',
+            properties: ['openFile', 'multiSelections'],
+            filters: [{ name: 'Markdown', extensions: ['md', 'markdown', 'txt'] }]
+          })
+        : await dialog.showOpenDialog({
+            title: 'Import Markdown Files',
+            properties: ['openFile', 'multiSelections'],
+            filters: [{ name: 'Markdown', extensions: ['md', 'markdown', 'txt'] }]
+          })
+
+      if (result.canceled || result.filePaths.length === 0) {
+        return []
+      }
+
+      const imported: Note[] = []
+      for (const filePath of result.filePaths) {
+        const body = await readFile(filePath, 'utf8')
+        const headingMatch = body.match(/^#\s+(.+)$/m)
+        const fallbackTitle = basename(filePath, extname(filePath))
+        const title = headingMatch?.[1]?.trim() || fallbackTitle || 'Imported Note'
+
+        const created = db.createNote({
+          notebookId: notebookId ?? null,
+          title,
+          body
+        })
+        imported.push(created)
+      }
+
+      return imported
+    }
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.FILES_EXPORT_MARKDOWN,
+    async (event, noteId: string): Promise<ExportResult> => {
+      const note = db.getNote(noteId)
+      if (!note) {
+        throw new Error(`Note not found: ${noteId}`)
+      }
+
+      const win = BrowserWindow.fromWebContents(event.sender)
+      const defaultPath = `${sanitizeFilename(note.title)}.md`
+      const result = win
+        ? await dialog.showSaveDialog(win, {
+            title: 'Export Note as Markdown',
+            defaultPath,
+            filters: [{ name: 'Markdown', extensions: ['md'] }]
+          })
+        : await dialog.showSaveDialog({
+            title: 'Export Note as Markdown',
+            defaultPath,
+            filters: [{ name: 'Markdown', extensions: ['md'] }]
+          })
+
+      if (result.canceled || !result.filePath) {
+        return { canceled: true }
+      }
+
+      await writeFile(result.filePath, note.body, 'utf8')
+      return { canceled: false, filePath: result.filePath }
+    }
+  )
+
+  // Native OS Theme
+  ipcMain.handle(IPC_CHANNELS.THEME_GET, (): ThemeState => getThemeState())
+
+  ipcMain.handle(
+    IPC_CHANNELS.THEME_SET,
+    (_event, mode: ThemeMode): ThemeState => {
+      nativeTheme.themeSource = mode
+      const state = getThemeState()
+      for (const win of BrowserWindow.getAllWindows()) {
+        win.webContents.send(IPC_CHANNELS.THEME_UPDATED, state)
+      }
+      return state
+    }
+  )
+
+  // Safe External Links (only http/https allowed)
+  ipcMain.handle(
+    IPC_CHANNELS.SYSTEM_OPEN_EXTERNAL,
+    async (_event, rawUrl: string): Promise<void> => {
+      if (isSafeExternalUrl(rawUrl)) {
+        await shell.openExternal(rawUrl)
+      }
+    }
   )
 }

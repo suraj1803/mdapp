@@ -6,15 +6,19 @@ import {
   FileCode2,
   FileText,
   Folder,
+  Monitor,
+  Moon,
   Pencil,
   Pin,
   Plus,
   Search,
   Settings,
+  Sun,
   Trash2,
+  Upload,
   X
 } from 'lucide-react'
-import type { Notebook, NoteStatus, Tag } from '../../../shared/types'
+import type { Notebook, NoteStatus, Tag, ThemeMode } from '../../../shared/types'
 import { cn } from '../lib/utils'
 import { getTagColor, STATUS_ITEMS } from '../utils/colors'
 import { StatusIcon } from './EditorPane'
@@ -35,8 +39,11 @@ interface SidebarProps {
   pinnedNotesCount: number
   statusCounts: Record<NoteStatus, number>
   activeNav: ActiveNav
+  themeMode: ThemeMode
   onSelectNav: (nav: ActiveNav) => void
   onOpenCommandPalette: () => void
+  onImportMarkdown: () => Promise<void>
+  onCycleTheme: () => Promise<void>
   onCreateNotebook: (name: string) => Promise<void>
   onRenameNotebook: (id: string, name: string) => Promise<void>
   onDeleteNotebook: (id: string) => Promise<void>
@@ -50,8 +57,11 @@ export function Sidebar({
   pinnedNotesCount,
   statusCounts,
   activeNav,
+  themeMode,
   onSelectNav,
   onOpenCommandPalette,
+  onImportMarkdown,
+  onCycleTheme,
   onCreateNotebook,
   onRenameNotebook,
   onDeleteNotebook
@@ -434,6 +444,37 @@ export function Sidebar({
             </>
           )}
         </div>
+      </div>
+
+      {/* Bottom Native Actions: Import .md & Native Theme */}
+      <div className="flex h-10 shrink-0 items-center justify-between border-t border-[#212128] px-3">
+        <Tooltip label="Import Markdown Files">
+          <button
+            type="button"
+            onClick={() => void onImportMarkdown()}
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[11.5px] font-medium text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            <span>Import .md</span>
+          </button>
+        </Tooltip>
+
+        <Tooltip label={`OS Theme: ${themeMode}`}>
+          <button
+            type="button"
+            onClick={() => void onCycleTheme()}
+            aria-label="Toggle OS theme mode"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+          >
+            {themeMode === 'dark' ? (
+              <Moon className="h-3.5 w-3.5" />
+            ) : themeMode === 'light' ? (
+              <Sun className="h-3.5 w-3.5" />
+            ) : (
+              <Monitor className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </Tooltip>
       </div>
     </aside>
   )
