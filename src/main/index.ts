@@ -14,8 +14,8 @@ function createMainWindow(): void {
   const mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
-    minWidth: 900,
-    minHeight: 600,
+    minWidth: 420,
+    minHeight: 360,
     backgroundColor: '#0B0B0D', // Matches app surface so there's no white flash on startup
     autoHideMenuBar: true,
     title: 'QuillMark',
