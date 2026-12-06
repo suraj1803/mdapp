@@ -24,7 +24,7 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
   - Add `Ctrl+B` (bold), `Ctrl+I` (italic), `Ctrl+Shift+K` / ``Ctrl+` `` (inline code), `Ctrl+Shift+X` (strikethrough), `Tab`/`Shift+Tab` indent, and Enter auto-continuation for `- `, `- [ ] `, and `1. ` lists in CodeMirror 6.
 - [x] **7.2 In-note Find & Replace (`Ctrl+F` / `Ctrl+H`)**
   - Enable and style CodeMirror's built-in `@codemirror/search` panel to match Dark and Light themes.
-- [ ] **7.3 Interactive checkboxes & Copy Code button in Preview**
+- [x] **7.3 Interactive checkboxes & Copy Code button in Preview**
   - Click any `- [ ]` / `- [x]` checkbox in Preview to toggle it in the Markdown source and auto-save.
   - Add a subtle hover **Copy** button (with `Copied ✓` feedback) on fenced code blocks in Preview.
 - [ ] **7.4 Sync-scroll in Split mode**

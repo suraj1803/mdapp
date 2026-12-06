@@ -682,7 +682,10 @@ export function EditorPane({
 
             {(viewMode === 'preview' || viewMode === 'split') && (
               <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-[var(--surface)]">
-                <MarkdownPreview content={draftBody} />
+                <MarkdownPreview
+                  content={draftBody}
+                  onContentChange={onBodyChange}
+                />
               </div>
             )}
           </div>
