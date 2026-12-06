@@ -8,7 +8,7 @@ interface MarkdownPreviewProps {
 
 export function MarkdownPreview({ content }: MarkdownPreviewProps) {
   return (
-    <div className="markdown-preview h-full w-full overflow-y-auto px-7 py-5 text-[14.5px] leading-[24px] tracking-[-0.006em]">
+    <div className="markdown-preview h-full w-full overflow-y-auto px-7 py-5 text-[16px] leading-[28px] tracking-[-0.006em]">
       {content.trim() ? (
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
