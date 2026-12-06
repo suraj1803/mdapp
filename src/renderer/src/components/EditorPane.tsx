@@ -384,50 +384,52 @@ export function EditorPane({
 
   return (
     <main className="@container flex min-w-0 flex-1 flex-col bg-[var(--surface)]">
-      {/* Top Toolbar */}
-      <header className="grid h-12 shrink-0 grid-cols-3 items-center px-3.5">
-        <div className="flex items-center gap-1 justify-self-start">
+      {/* Top Toolbar (container-responsive so icons never overlap on narrow panes) */}
+      <header className="flex h-12 shrink-0 items-center justify-between gap-1.5 px-2.5 @[460px]:px-3.5">
+        <div className="flex shrink-0 items-center gap-0.5 @[460px]:gap-1">
           <Tooltip label={zenMode ? 'Exit Focus Mode' : 'Expand Editor'}>
             <button
               type="button"
               onClick={onToggleZenMode}
               aria-label="Expand editor"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] @[460px]:h-9 @[460px]:w-9"
             >
               {zenMode ? (
-                <Minimize2 className="h-[18px] w-[18px]" />
+                <Minimize2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
               ) : (
-                <Maximize2 className="h-[18px] w-[18px]" />
+                <Maximize2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
               )}
             </button>
           </Tooltip>
 
-          <Tooltip label="Previous Note">
-            <button
-              type="button"
-              disabled={!canGoBack}
-              onClick={onGoBack}
-              aria-label="Back"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
-            >
-              <ArrowLeft className="h-[18px] w-[18px]" />
-            </button>
-          </Tooltip>
+          <div className="hidden items-center gap-1 @[460px]:flex">
+            <Tooltip label="Previous Note">
+              <button
+                type="button"
+                disabled={!canGoBack}
+                onClick={onGoBack}
+                aria-label="Back"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+              >
+                <ArrowLeft className="h-[18px] w-[18px]" />
+              </button>
+            </Tooltip>
 
-          <Tooltip label="Next Note">
-            <button
-              type="button"
-              disabled={!canGoForward}
-              onClick={onGoForward}
-              aria-label="Forward"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
-            >
-              <ArrowRight className="h-[18px] w-[18px]" />
-            </button>
-          </Tooltip>
+            <Tooltip label="Next Note">
+              <button
+                type="button"
+                disabled={!canGoForward}
+                onClick={onGoForward}
+                aria-label="Forward"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+              >
+                <ArrowRight className="h-[18px] w-[18px]" />
+              </button>
+            </Tooltip>
+          </div>
 
           {note && saveState === 'saving' && (
-            <span className="ml-1 text-[11px] text-[var(--on-surface-subtle)]">
+            <span className="ml-1 hidden text-[11px] text-[var(--on-surface-subtle)] @[540px]:inline">
               Saving…
             </span>
           )}
@@ -437,7 +439,7 @@ export function EditorPane({
         <div
           role="tablist"
           aria-label="Editor view mode"
-          className="inline-flex items-center divide-x divide-[var(--border-hairline)] justify-self-center overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--surface-input)]"
+          className="inline-flex shrink-0 items-center divide-x divide-[var(--border-hairline)] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--surface-input)]"
         >
           {(
             [
@@ -456,13 +458,13 @@ export function EditorPane({
                   aria-selected={active}
                   onClick={() => onChangeViewMode(tab.id)}
                   className={cn(
-                    'relative inline-flex h-8 w-12 cursor-pointer items-center justify-center rounded-none transition-colors',
+                    'relative inline-flex h-8 w-9 cursor-pointer items-center justify-center rounded-none transition-colors @[460px]:w-12',
                     active
                       ? 'bg-[var(--surface-tab-active)] text-[var(--on-surface)]'
                       : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]'
                   )}
                 >
-                  <Icon className="h-[18px] w-[18px]" />
+                  <Icon className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
                   {active && (
                     <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-blue)]" />
                   )}
@@ -473,16 +475,16 @@ export function EditorPane({
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-1 justify-self-end">
+        <div className="flex shrink-0 items-center gap-0.5 @[460px]:gap-1">
           {note && (
             <>
               <Tooltip label="Export Markdown">
                 <button
                   type="button"
                   onClick={() => void onExportNote()}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] @[460px]:h-9 @[460px]:w-9"
                 >
-                  <Download className="h-[18px] w-[18px]" />
+                  <Download className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
                 </button>
               </Tooltip>
               <Tooltip label={note.isPinned ? 'Unpin Note' : 'Pin Note'}>
@@ -490,14 +492,17 @@ export function EditorPane({
                   type="button"
                   onClick={onTogglePin}
                   className={cn(
-                    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors',
+                    'flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors @[460px]:h-9 @[460px]:w-9',
                     note.isPinned
                       ? 'bg-[var(--accent-blue)]/15 text-[var(--accent-blue)]'
                       : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]'
                   )}
                 >
                   <Bookmark
-                    className={cn('h-[18px] w-[18px]', note.isPinned && 'fill-current')}
+                    className={cn(
+                      'h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]',
+                      note.isPinned && 'fill-current'
+                    )}
                   />
                 </button>
               </Tooltip>
@@ -505,9 +510,9 @@ export function EditorPane({
                 <button
                   type="button"
                   onClick={onDeleteNote}
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)]"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)] @[460px]:h-9 @[460px]:w-9"
                 >
-                  <Trash2 className="h-[18px] w-[18px]" />
+                  <Trash2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
                 </button>
               </Tooltip>
             </>
