@@ -68,7 +68,7 @@ export function PopoverSelect<T extends string>({
         )}
       >
         {selected?.icon ?? triggerIcon}
-        <span className="max-w-32 truncate">
+        <span className="max-w-32 truncate leading-none pt-[0.5px]">
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown className="h-3 w-3 text-zinc-400" />

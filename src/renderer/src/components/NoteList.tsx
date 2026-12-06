@@ -209,7 +209,7 @@ export function NoteList({
                   <span
                     key={tag.id}
                     className={cn(
-                      'rounded-full border px-1.5 py-[1px] text-[10px] leading-[14px] font-medium',
+                      'inline-flex items-center justify-center rounded-full border px-2 pt-[3.5px] pb-[2.5px] text-[10px] leading-none font-medium',
                       getTagColor(tag.name).pill
                     )}
                   >

@@ -678,7 +678,7 @@ export function EditorPane({
                     <span
                       key={tag.id}
                       className={cn(
-                        'group/tag inline-flex h-[19px] items-center gap-1 rounded-full border px-2 text-[10.5px] leading-none font-medium transition-colors hover:text-[var(--on-surface)]',
+                        'group/tag inline-flex items-center justify-center gap-1 rounded-full border px-2 pt-[4px] pb-[3px] text-[10.5px] leading-none font-medium transition-colors hover:text-[var(--on-surface)]',
                         color.pill
                       )}
                     >
