@@ -1,6 +1,6 @@
 import {
   Bookmark,
-  ListChecks,
+  ClipboardCheck,
   PanelLeft,
   Search,
   SquarePen,
@@ -137,32 +137,41 @@ export function NoteList({
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-medium text-[#60A5FA]/90">
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="mr-0.5 text-[11px] font-medium text-[#60A5FA]/95">
                   {formatRelativeTime(note.updatedAt)}
                 </span>
 
                 {progress && (
-                  <span className="inline-flex items-center gap-1 text-[11px] tabular-nums text-[#94949E]">
-                    <ListChecks className="h-3 w-3" />
-                    {progress.completed} of {progress.total}
+                  <span className="mr-0.5 inline-flex items-center gap-1 text-[11px] tabular-nums text-[#C4C9D6]">
+                    <ClipboardCheck className="h-3 w-3 shrink-0 text-[#9CA3B5]" />
+                    <span className="h-[5px] w-7 overflow-hidden rounded-full border border-white/20 bg-white/[0.06]">
+                      <span
+                        style={{
+                          width: `${Math.round((progress.completed / progress.total) * 100)}%`
+                        }}
+                        className="block h-full rounded-full bg-[#C4C9D6]"
+                      />
+                    </span>
+                    <span>
+                      {progress.completed} of {progress.total}
+                    </span>
                   </span>
                 )}
 
-                {note.tags.slice(0, 3).map((tag) => {
-                  const color = getTagColor(tag.name)
-                  return (
-                    <span
-                      key={tag.id}
-                      className={cn(
-                        'rounded-full border px-2 py-[1px] text-[10.5px] leading-[15px] font-medium',
-                        color.pill
-                      )}
-                    >
-                      {tag.name}
-                    </span>
-                  )
-                })}
+                {note.tags.map((tag) => (
+                  <span
+                    key={tag.id}
+                    className={cn(
+                      'rounded-full border px-1.5 py-[1px] text-[10px] leading-[14px] font-medium',
+                      isSelected
+                        ? 'border-white/[0.18] bg-white/[0.06] text-[#C4C9D6]'
+                        : getTagColor(tag.name).pill
+                    )}
+                  >
+                    {tag.name}
+                  </span>
+                ))}
               </div>
 
               <span className="truncate text-[12px] leading-[17px] text-[#94949E]">
