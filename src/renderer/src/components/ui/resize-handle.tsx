@@ -66,8 +66,8 @@ export function ResizeHandle({
       }}
       title="Drag to resize (double-click to reset)"
       className={cn(
-        'group relative z-20 w-px shrink-0 cursor-col-resize bg-[#212128] transition-colors',
-        dragging && 'bg-[#60A5FA]/80',
+        'group relative z-20 w-px shrink-0 cursor-col-resize bg-[var(--border-hairline)] transition-colors',
+        dragging && 'bg-[var(--accent-blue)]',
         className
       )}
     >

@@ -50,22 +50,22 @@ export function NoteList({
     <section
       aria-label="Note list"
       style={{ width }}
-      className="flex h-full shrink-0 flex-col bg-[#131317]"
+      className="flex h-full shrink-0 flex-col bg-[var(--surface-list)]"
     >
       {/* Top Header */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#212128] px-2.5">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[var(--border-hairline)] px-2.5">
         <Tooltip label={sidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}>
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label="Toggle sidebar"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
           >
             <PanelLeft className="h-[18px] w-[18px]" />
           </button>
         </Tooltip>
 
-        <span className="truncate px-2 text-[13px] font-semibold tracking-tight text-[#ECECEF]">
+        <span className="truncate px-2 text-[13px] font-semibold tracking-tight text-[var(--on-surface)]">
           {sectionTitle}
         </span>
 
@@ -74,7 +74,7 @@ export function NoteList({
             type="button"
             onClick={onCreateNote}
             aria-label="New note"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
           >
             <SquarePen className="h-[18px] w-[18px]" />
           </button>
@@ -82,21 +82,21 @@ export function NoteList({
       </div>
 
       {/* Filter Input */}
-      <div className="border-b border-[#212128] p-2.5">
+      <div className="border-b border-[var(--border-hairline)] p-2.5">
         <div className="relative flex w-full items-center">
-          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#6E6E78]" />
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--on-surface-subtle)]" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Filter"
-            className="w-full rounded-md border border-[#212128] bg-[#17171C] py-1.5 pr-7 pl-8 text-[12px] text-[#ECECEF] placeholder:text-[#6E6E78] focus:border-[#60A5FA]/60 focus:outline-none"
+            className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-input)] py-1.5 pr-7 pl-8 text-[12px] text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] focus:border-[var(--accent-blue)] focus:outline-none"
           />
           {searchInput && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 cursor-pointer text-[#6E6E78] hover:text-[#ECECEF]"
+              className="absolute right-2 cursor-pointer text-[var(--on-surface-subtle)] hover:text-[var(--on-surface)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -105,7 +105,7 @@ export function NoteList({
       </div>
 
       {/* Flush Full-Bleed Note Rows with Hairline Dividers */}
-      <div className="flex-1 divide-y divide-[#212128] overflow-y-auto">
+      <div className="flex-1 divide-y divide-[var(--border-hairline)] overflow-y-auto">
         {notes.map((note) => {
           const isSelected = note.id === selectedNoteId
           const progress = getChecklistProgress(note.body)
@@ -117,40 +117,43 @@ export function NoteList({
               onClick={() => onSelectNote(note.id)}
               className={cn(
                 'relative flex w-full cursor-pointer flex-col gap-1.5 rounded-none px-3.5 py-2.5 text-left transition-colors',
-                isSelected ? 'bg-[#262936]' : 'hover:bg-[#1C1D25]'
+                isSelected
+                  ? 'bg-[var(--surface-active)]'
+                  : 'hover:bg-[var(--surface-elevated)]'
               )}
             >
               {isSelected && (
-                <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+                <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
               )}
+
               <div className="flex items-start gap-1.5">
                 {note.isPinned ? (
-                  <Bookmark className="mt-[2px] h-3.5 w-3.5 shrink-0 fill-[#60A5FA] text-[#60A5FA]" />
+                  <Bookmark className="mt-[2px] h-3.5 w-3.5 shrink-0 fill-[var(--accent-blue)] text-[var(--accent-blue)]" />
                 ) : note.status !== 'none' ? (
                   <StatusIcon
                     status={note.status}
                     className="mt-[2px] h-3.5 w-3.5 shrink-0"
                   />
                 ) : null}
-                <span className="line-clamp-2 flex-1 text-[13px] leading-snug font-semibold tracking-tight text-[#ECECEF]">
+                <span className="line-clamp-2 flex-1 text-[13px] leading-snug font-semibold tracking-tight text-[var(--on-surface)]">
                   {note.title || 'Untitled Note'}
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-1">
-                <span className="mr-0.5 text-[11px] font-medium text-[#60A5FA]/95">
+                <span className="mr-0.5 text-[11px] font-medium text-[var(--accent-blue)]">
                   {formatRelativeTime(note.updatedAt)}
                 </span>
 
                 {progress && (
-                  <span className="mr-0.5 inline-flex items-center gap-1 text-[11px] tabular-nums text-[#C4C9D6]">
-                    <ClipboardCheck className="h-3 w-3 shrink-0 text-[#9CA3B5]" />
-                    <span className="h-[5px] w-7 overflow-hidden rounded-full border border-white/20 bg-white/[0.06]">
+                  <span className="mr-0.5 inline-flex items-center gap-1 text-[11px] tabular-nums text-[var(--on-surface-muted)]">
+                    <ClipboardCheck className="h-3 w-3 shrink-0" />
+                    <span className="h-[5px] w-7 overflow-hidden rounded-full border border-[var(--border-pill)] bg-[var(--surface-input)]">
                       <span
                         style={{
                           width: `${Math.round((progress.completed / progress.total) * 100)}%`
                         }}
-                        className="block h-full rounded-full bg-[#C4C9D6]"
+                        className="block h-full rounded-full bg-[var(--on-surface-muted)]"
                       />
                     </span>
                     <span>
@@ -164,9 +167,7 @@ export function NoteList({
                     key={tag.id}
                     className={cn(
                       'rounded-full border px-1.5 py-[1px] text-[10px] leading-[14px] font-medium',
-                      isSelected
-                        ? 'border-white/[0.18] bg-white/[0.06] text-[#C4C9D6]'
-                        : getTagColor(tag.name).pill
+                      getTagColor(tag.name).pill
                     )}
                   >
                     {tag.name}
@@ -174,7 +175,7 @@ export function NoteList({
                 ))}
               </div>
 
-              <span className="truncate text-[12px] leading-[17px] text-[#94949E]">
+              <span className="truncate text-[12px] leading-[17px] text-[var(--on-surface-muted)]">
                 {extractExcerpt(note.body, 88)}
               </span>
             </button>
@@ -183,7 +184,7 @@ export function NoteList({
 
         {notes.length === 0 && (
           <div className="px-4 py-14 text-center">
-            <p className="text-xs text-[#6E6E78]">
+            <p className="text-xs text-[var(--on-surface-subtle)]">
               {searchInput.trim() ? 'No matching notes' : 'No notes yet'}
             </p>
           </div>

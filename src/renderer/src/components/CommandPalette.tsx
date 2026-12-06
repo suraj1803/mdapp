@@ -175,19 +175,19 @@ export function CommandPalette({
       onMouseDown={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-white/[0.12] bg-[#0c0c0e] shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-xl border border-[var(--border-pill)] bg-[var(--surface-popover)] shadow-2xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
-        <div className="flex items-center gap-2.5 border-b border-white/[0.085] px-3.5 py-3">
-          <Search className="h-4 w-4 shrink-0 text-zinc-500" />
+        <div className="flex items-center gap-2.5 border-b border-[var(--border-hairline)] px-3.5 py-3">
+          <Search className="h-4 w-4 shrink-0 text-[var(--on-surface-subtle)]" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to a note or run a command..."
-            className="w-full bg-transparent text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+            className="w-full bg-transparent text-sm text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] focus:outline-none"
           />
           <kbd className="kbd">ESC</kbd>
         </div>
@@ -219,8 +219,8 @@ export function CommandPalette({
                     className={cn(
                       'flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors',
                       isActive
-                        ? 'bg-zinc-800/90 text-zinc-50'
-                        : 'text-zinc-300 hover:bg-zinc-900'
+                        ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
+                        : 'text-[var(--on-surface-body)] hover:bg-[var(--surface-elevated)]'
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
@@ -240,7 +240,7 @@ export function CommandPalette({
         </div>
 
         {/* Footer Hints */}
-        <div className="flex items-center justify-between border-t border-white/[0.085] bg-[#09090b] px-3.5 py-2 text-[11px] text-zinc-500">
+        <div className="flex items-center justify-between border-t border-[var(--border-hairline)] bg-[var(--surface-sidebar)] px-3.5 py-2 text-[11px] text-[var(--on-surface-subtle)]">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <kbd className="kbd">↑</kbd>

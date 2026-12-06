@@ -55,6 +55,7 @@ export default function App() {
   const [commandOpen, setCommandOpen] = useState(false)
   const [viewMode, setViewMode] = useState<EditorViewMode>('split')
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark')
+  const [isDark, setIsDark] = useState(true)
   const [sortOrder, setSortOrder] = useState<NoteSortOrder>('updated')
   const [searchInput, setSearchInput] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -73,12 +74,14 @@ export default function App() {
   useEffect(() => {
     void window.api.getTheme().then((state) => {
       setThemeMode(state.mode)
+      setIsDark(state.shouldUseDarkColors)
       document.documentElement.dataset.theme = state.shouldUseDarkColors
         ? 'dark'
         : 'light'
     })
     const unsubscribe = window.api.onThemeUpdated((state) => {
       setThemeMode(state.mode)
+      setIsDark(state.shouldUseDarkColors)
       document.documentElement.dataset.theme = state.shouldUseDarkColors
         ? 'dark'
         : 'light'
@@ -351,16 +354,20 @@ export default function App() {
 
   async function handleCycleTheme() {
     const next: ThemeMode =
-      themeMode === 'dark' ? 'system' : themeMode === 'system' ? 'light' : 'dark'
+      themeMode === 'dark' ? 'light' : themeMode === 'light' ? 'system' : 'dark'
     const state = await window.api.setTheme(next)
     setThemeMode(state.mode)
+    setIsDark(state.shouldUseDarkColors)
+    document.documentElement.dataset.theme = state.shouldUseDarkColors
+      ? 'dark'
+      : 'light'
   }
 
   const showSidebar = !zenMode && sidebarOpen
   const showNoteList = !zenMode
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#0B0B0D] text-[#ECECEF]">
+    <div className="flex h-screen w-screen overflow-hidden bg-[var(--surface)] text-[var(--on-surface)]">
       {/* Animated Sidebar Pane */}
       <div
         style={{ width: showSidebar ? sidebarWidth : 0 }}
@@ -443,6 +450,7 @@ export default function App() {
         saveState={saveState}
         viewMode={viewMode}
         zenMode={zenMode}
+        isDark={isDark}
         canGoBack={historyIndex > 0}
         canGoForward={historyIndex >= 0 && historyIndex < history.length - 1}
         onGoBack={handleGoBack}

@@ -94,15 +94,15 @@ export function Sidebar({
   return (
     <aside
       style={{ width }}
-      className="flex h-full shrink-0 flex-col bg-[#101013] select-none"
+      className="flex h-full shrink-0 flex-col bg-[var(--surface-sidebar)] select-none"
     >
       {/* Brand + Settings */}
       <div className="flex h-12 shrink-0 items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-[#212128] bg-[#202027] text-[#ECECEF]">
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--surface-active)] text-[var(--on-surface)]">
             <FileCode2 className="h-3.5 w-3.5" />
           </span>
-          <span className="text-[12.5px] font-semibold tracking-tight text-[#ECECEF]">
+          <span className="text-[12.5px] font-semibold tracking-tight text-[var(--on-surface)]">
             QuillMark
           </span>
         </div>
@@ -112,7 +112,7 @@ export function Sidebar({
             type="button"
             onClick={onOpenCommandPalette}
             aria-label="Command Palette"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
           >
             <Settings className="h-[18px] w-[18px]" />
           </button>
@@ -129,23 +129,18 @@ export function Sidebar({
             className={cn(
               'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
               activeNav.type === 'all'
-                ? 'bg-[#262936] text-white'
-                : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
+                ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
+                : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
             )}
           >
             {activeNav.type === 'all' && (
-              <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+              <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
             )}
             <span className="flex items-center gap-2">
-              <FileText className="h-3.5 w-3.5 text-[#60A5FA]" />
+              <FileText className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
               <span>All Notes</span>
             </span>
-            <span
-              className={cn(
-                'text-[10.5px] tabular-nums',
-                activeNav.type === 'all' ? 'text-[#B8C4DA]' : 'text-[#94949E]'
-              )}
-            >
+            <span className="text-[10.5px] tabular-nums text-[var(--on-surface-muted)]">
               {totalNotesCount}
             </span>
           </button>
@@ -156,23 +151,18 @@ export function Sidebar({
             className={cn(
               'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
               activeNav.type === 'pinned'
-                ? 'bg-[#262936] text-white'
-                : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
+                ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
+                : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
             )}
           >
             {activeNav.type === 'pinned' && (
-              <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+              <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
             )}
             <span className="flex items-center gap-2">
               <Pin className="h-3.5 w-3.5" />
               <span>Pinned</span>
             </span>
-            <span
-              className={cn(
-                'text-[10.5px] tabular-nums',
-                activeNav.type === 'pinned' ? 'text-[#B8C4DA]' : 'text-[#6E6E78]'
-              )}
-            >
+            <span className="text-[10.5px] tabular-nums text-[var(--on-surface-subtle)]">
               {pinnedNotesCount}
             </span>
           </button>
@@ -181,15 +171,15 @@ export function Sidebar({
         {/* Notebooks */}
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4 py-1">
-            <span className="text-[10px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase">
+            <span className="text-[10px] font-semibold tracking-[0.06em] text-[var(--on-surface-subtle)] uppercase">
               Notebooks
             </span>
-            <div className="flex items-center gap-1.5 text-[#6E6E78]">
+            <div className="flex items-center gap-1.5 text-[var(--on-surface-subtle)]">
               <Tooltip label="Search">
                 <button
                   type="button"
                   onClick={onOpenCommandPalette}
-                  className="cursor-pointer transition-colors hover:text-[#ECECEF]"
+                  className="cursor-pointer transition-colors hover:text-[var(--on-surface)]"
                 >
                   <Search className="h-3.5 w-3.5" />
                 </button>
@@ -201,7 +191,7 @@ export function Sidebar({
                     setIsCreating((prev) => !prev)
                     setNewName('')
                   }}
-                  className="cursor-pointer transition-colors hover:text-[#ECECEF]"
+                  className="cursor-pointer transition-colors hover:text-[var(--on-surface)]"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -223,18 +213,18 @@ export function Sidebar({
                   if (e.key === 'Escape') setIsCreating(false)
                 }}
                 placeholder="Notebook name…"
-                className="h-7 w-full rounded border border-[#212128] bg-[#17171C] px-2 text-xs text-[#ECECEF] placeholder:text-[#6E6E78] focus:border-[#60A5FA]/60 focus:outline-none"
+                className="h-7 w-full rounded border border-[var(--border-hairline)] bg-[var(--surface-input)] px-2 text-xs text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] focus:border-[var(--accent-blue)] focus:outline-none"
               />
               <button
                 type="submit"
-                className="cursor-pointer p-0.5 text-[#60A5FA] hover:text-white"
+                className="cursor-pointer p-0.5 text-[var(--accent-blue)] hover:opacity-80"
               >
                 <Check className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => setIsCreating(false)}
-                className="cursor-pointer p-0.5 text-[#6E6E78] hover:text-white"
+                className="cursor-pointer p-0.5 text-[var(--on-surface-subtle)] hover:text-[var(--on-surface)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -261,11 +251,11 @@ export function Sidebar({
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') setEditingId(null)
                     }}
-                    className="h-7 w-full rounded border border-[#212128] bg-[#17171C] px-2 text-xs text-[#ECECEF] focus:border-[#60A5FA]/60 focus:outline-none"
+                    className="h-7 w-full rounded border border-[var(--border-hairline)] bg-[var(--surface-input)] px-2 text-xs text-[var(--on-surface)] focus:border-[var(--accent-blue)] focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="cursor-pointer p-0.5 text-[#60A5FA] hover:text-white"
+                    className="cursor-pointer p-0.5 text-[var(--accent-blue)]"
                   >
                     <Check className="h-3.5 w-3.5" />
                   </button>
@@ -279,12 +269,12 @@ export function Sidebar({
                 className={cn(
                   'group relative flex items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                   isSelected
-                    ? 'bg-[#262936] text-white'
-                    : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
+                    ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
+                    : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
                 )}
               >
                 {isSelected && (
-                  <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+                  <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
                 )}
                 <button
                   type="button"
@@ -303,7 +293,7 @@ export function Sidebar({
                       setEditingName(nb.name)
                     }}
                     title="Rename"
-                    className="hidden cursor-pointer p-0.5 text-[#94949E] hover:text-[#ECECEF] group-hover:inline-flex"
+                    className="hidden cursor-pointer p-0.5 text-[var(--on-surface-muted)] hover:text-[var(--on-surface)] group-hover:inline-flex"
                   >
                     <Pencil className="h-3 w-3" />
                   </button>
@@ -311,11 +301,11 @@ export function Sidebar({
                     type="button"
                     onClick={() => onDeleteNotebook(nb.id)}
                     title="Delete"
-                    className="hidden cursor-pointer p-0.5 text-[#94949E] hover:text-[#F87171] group-hover:inline-flex"
+                    className="hidden cursor-pointer p-0.5 text-[var(--on-surface-muted)] hover:text-[var(--accent-red)] group-hover:inline-flex"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
-                  <span className="text-[10.5px] tabular-nums text-[#6E6E78] group-hover:hidden">
+                  <span className="text-[10.5px] tabular-nums text-[var(--on-surface-subtle)] group-hover:hidden">
                     {nb.noteCount}
                   </span>
                 </div>
@@ -329,7 +319,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => setStatusOpen((o) => !o)}
-            className="flex w-full cursor-pointer items-center justify-between px-4 py-1 text-[10px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase hover:text-[#94949E]"
+            className="flex w-full cursor-pointer items-center justify-between px-4 py-1 text-[10px] font-semibold tracking-[0.06em] text-[var(--on-surface-subtle)] uppercase hover:text-[var(--on-surface-muted)]"
           >
             <span>Status</span>
             {statusOpen ? (
@@ -353,18 +343,18 @@ export function Sidebar({
                   className={cn(
                     'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                     isSelected
-                      ? 'bg-[#262936] text-white'
-                      : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
+                      ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
+                      : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
                   )}
                 >
                   {isSelected && (
-                    <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+                    <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
                   )}
                   <span className="flex items-center gap-2">
                     <StatusIcon status={item.value} className="h-3.5 w-3.5" />
                     <span>{item.label}</span>
                   </span>
-                  <span className="text-[10.5px] tabular-nums text-[#6E6E78]">
+                  <span className="text-[10.5px] tabular-nums text-[var(--on-surface-subtle)]">
                     {statusCounts[item.value] ?? 0}
                   </span>
                 </button>
@@ -372,25 +362,25 @@ export function Sidebar({
             })}
         </div>
 
-        {/* Tags (subtle rounded-[2px] squares) */}
+        {/* Tags */}
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4 py-1">
-            <span className="text-[10px] font-semibold tracking-[0.06em] text-[#6E6E78] uppercase">
+            <span className="text-[10px] font-semibold tracking-[0.06em] text-[var(--on-surface-subtle)] uppercase">
               Tags
             </span>
-            <div className="flex items-center gap-1.5 text-[#6E6E78]">
+            <div className="flex items-center gap-1.5 text-[var(--on-surface-subtle)]">
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
                 title="Search (Ctrl+K)"
-                className="cursor-pointer transition-colors hover:text-[#ECECEF]"
+                className="cursor-pointer transition-colors hover:text-[var(--on-surface)]"
               >
                 <Search className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => setTagsOpen((o) => !o)}
-                className="cursor-pointer transition-colors hover:text-[#ECECEF]"
+                className="cursor-pointer transition-colors hover:text-[var(--on-surface)]"
               >
                 {tagsOpen ? (
                   <ChevronUp className="h-3.5 w-3.5" />
@@ -415,12 +405,12 @@ export function Sidebar({
                     className={cn(
                       'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                       isSelected
-                        ? 'bg-[#262936] text-white'
-                        : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
+                        ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
+                        : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
                     )}
                   >
                     {isSelected && (
-                      <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+                      <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
                     )}
                     <span className="flex min-w-0 items-center gap-2">
                       <span
@@ -431,7 +421,7 @@ export function Sidebar({
                       />
                       <span className="truncate">{tag.name}</span>
                     </span>
-                    <span className="ml-2 text-[10.5px] tabular-nums text-[#6E6E78]">
+                    <span className="ml-2 text-[10.5px] tabular-nums text-[var(--on-surface-subtle)]">
                       {tag.noteCount}
                     </span>
                   </button>
@@ -439,32 +429,34 @@ export function Sidebar({
               })}
 
               {tags.length === 0 && (
-                <p className="px-4 py-1 text-xs text-[#6E6E78]">No tags yet</p>
+                <p className="px-4 py-1 text-xs text-[var(--on-surface-subtle)]">
+                  No tags yet
+                </p>
               )}
             </>
           )}
         </div>
       </div>
 
-      {/* Bottom Native Actions: Import .md & Native Theme */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-t border-[#212128] px-3">
+      {/* Bottom Native Actions: Import .md & Theme Toggle */}
+      <div className="flex h-10 shrink-0 items-center justify-between border-t border-[var(--border-hairline)] px-3">
         <Tooltip label="Import Markdown Files">
           <button
             type="button"
             onClick={() => void onImportMarkdown()}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[11.5px] font-medium text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[11.5px] font-medium text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Import .md</span>
           </button>
         </Tooltip>
 
-        <Tooltip label={`OS Theme: ${themeMode}`}>
+        <Tooltip label={`Theme: ${themeMode}`}>
           <button
             type="button"
             onClick={() => void onCycleTheme()}
-            aria-label="Toggle OS theme mode"
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+            aria-label="Toggle theme mode"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
           >
             {themeMode === 'dark' ? (
               <Moon className="h-3.5 w-3.5" />

@@ -5,10 +5,10 @@ export interface TagColor {
   pill: string
 }
 
-// Uniform monochrome capsule style for all tags
+// Uniform monochrome capsule style driven by theme CSS variables
 const MONOCHROME_TAG: TagColor = {
-  dot: 'border border-[#5E616E] bg-[#25272F]',
-  pill: 'border-[#363842] bg-[#1E1F24] text-[#B8BCC8]'
+  dot: 'border border-[var(--border-pill)] bg-[var(--surface-pill)]',
+  pill: 'border-[var(--border-pill)] bg-[var(--surface-pill)] text-[var(--on-pill)]'
 }
 
 export function getTagColor(_name: string): TagColor {

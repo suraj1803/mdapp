@@ -76,20 +76,20 @@ export function Tooltip({ label, shortcut, children }: TooltipProps) {
               top: pos.y,
               transform: 'translateX(-50%)'
             }}
-            className="pointer-events-none fixed z-[100] flex flex-col items-center gap-1 rounded-lg border border-[#363842] bg-[#1C1D22] px-3 py-1.5 text-center whitespace-nowrap shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
+            className="pointer-events-none fixed z-[100] flex flex-col items-center gap-1 rounded-lg border border-[var(--border-pill)] bg-[var(--surface-popover)] px-3 py-1.5 text-center whitespace-nowrap shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
           >
             {/* Top pointer caret */}
             <span
               style={{ transform: `translateX(${pos.arrowOffset}px) rotate(45deg)` }}
-              className="absolute -top-[5px] left-1/2 -ml-[4px] h-2 w-2 border-t border-l border-[#363842] bg-[#1C1D22]"
+              className="absolute -top-[5px] left-1/2 -ml-[4px] h-2 w-2 border-t border-l border-[var(--border-pill)] bg-[var(--surface-popover)]"
             />
 
-            <span className="text-[11.5px] leading-tight font-medium text-[#D4D6DE]">
+            <span className="text-[11.5px] leading-tight font-medium text-[var(--on-surface)]">
               {label}
             </span>
 
             {shortcut && (
-              <kbd className="rounded border border-[#3A3C47] bg-[#25272F] px-1.5 py-0.5 font-mono text-[10.5px] text-[#C8CBD4]">
+              <kbd className="rounded border border-[var(--border-pill)] bg-[var(--surface-input)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--on-surface-muted)]">
                 {shortcut}
               </kbd>
             )}

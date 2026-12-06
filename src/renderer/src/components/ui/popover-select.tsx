@@ -61,9 +61,9 @@ export function PopoverSelect<T extends string>({
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-6 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[12px] font-medium text-[#ECECEF] transition-colors hover:bg-[#22222C] hover:text-white focus-visible:outline-none',
+          'inline-flex h-6 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[12px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none',
           open
-            ? 'border border-[#60A5FA]/60 bg-[#262936] text-white'
+            ? 'border border-[var(--accent-blue)]/60 bg-[var(--surface-active)]'
             : 'border border-transparent'
         )}
       >
@@ -75,7 +75,7 @@ export function PopoverSelect<T extends string>({
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 z-50 mt-1 min-w-44 overflow-hidden rounded-lg border border-white/[0.12] bg-[#16171a]/95 p-1 shadow-2xl backdrop-blur-md">
+        <div className="absolute top-full left-0 z-50 mt-1 min-w-44 overflow-hidden rounded-lg border border-[var(--border-pill)] bg-[var(--surface-popover)] p-1 shadow-2xl backdrop-blur-md">
           {options.map((opt) => {
             const isSelected = opt.value === value
             return (
@@ -89,8 +89,8 @@ export function PopoverSelect<T extends string>({
                 className={cn(
                   'flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
                   isSelected
-                    ? 'bg-[#262936] font-semibold text-white'
-                    : 'text-[#B8B8C2] hover:bg-[#20222C] hover:text-white'
+                    ? 'bg-[var(--surface-active)] font-semibold text-[var(--on-surface)]'
+                    : 'text-[var(--on-surface-body)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -98,7 +98,7 @@ export function PopoverSelect<T extends string>({
                   <span className="truncate">{opt.label}</span>
                 </span>
                 {opt.shortcut && (
-                  <span className="shrink-0 font-mono text-[10.5px] text-zinc-500">
+                  <span className="shrink-0 font-mono text-[10.5px] text-[var(--on-surface-subtle)]">
                     ({opt.shortcut})
                   </span>
                 )}
