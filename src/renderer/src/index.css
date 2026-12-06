@@ -79,10 +79,11 @@ code,
 pre,
 kbd {
   font-family:
+    'SF Mono',
+    'SFMono-Regular',
     'JetBrains Mono Variable',
     'JetBrains Mono',
     ui-monospace,
-    SFMono-Regular,
     Menlo,
     monospace;
 }

@@ -46,7 +46,8 @@ const darkEditorTheme = EditorView.theme(
     },
     '.cm-scroller': {
       fontFamily:
-        "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+        "'SF Mono', 'SFMono-Regular', 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Menlo, monospace",
+      fontWeight: '400',
       lineHeight: '28px',
       paddingTop: '18px',
       paddingBottom: '64px'
@@ -92,7 +93,8 @@ const lightEditorTheme = EditorView.theme(
     },
     '.cm-scroller': {
       fontFamily:
-        "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+        "'SF Mono', 'SFMono-Regular', 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Menlo, monospace",
+      fontWeight: '400',
       lineHeight: '28px',
       paddingTop: '18px',
       paddingBottom: '64px'
