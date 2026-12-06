@@ -807,6 +807,7 @@ export function EditorPane({
                     lineNumbers: true,
                     highlightActiveLineGutter: true,
                     highlightActiveLine: true,
+                    highlightSelectionMatches: false,
                     foldGutter: false,
                     autocompletion: false
                   }}
