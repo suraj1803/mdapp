@@ -1,5 +1,6 @@
 import { indentLess, indentMore } from '@codemirror/commands'
 import { indentUnit } from '@codemirror/language'
+import { openSearchPanel, search, searchKeymap } from '@codemirror/search'
 import { EditorSelection, Prec, type Extension } from '@codemirror/state'
 import { keymap, type EditorView } from '@codemirror/view'
 
@@ -145,8 +146,11 @@ function handleMarkdownEnter(view: EditorView): boolean {
 
 export const markdownFormattingExtensions: Extension[] = [
   indentUnit.of('  '),
+  search({ top: true }),
+  keymap.of(searchKeymap),
   Prec.high(
     keymap.of([
+      { key: 'Mod-h', run: openSearchPanel },
       { key: 'Mod-b', run: toggleWrap('**') },
       { key: 'Mod-i', run: toggleWrap('*') },
       { key: 'Mod-Shift-k', run: toggleWrap('`') },
