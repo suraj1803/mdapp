@@ -436,7 +436,7 @@ export function EditorPane({
               className="w-full border-0 bg-transparent p-0 text-[20px] leading-[26px] font-semibold tracking-[-0.025em] text-[#ECECEF] placeholder:text-[#6E6E78] focus:outline-none"
             />
 
-            <div className="flex flex-col gap-1.5 text-[11px] @[520px]:flex-row @[520px]:flex-wrap @[520px]:items-center @[520px]:gap-2">
+            <div className="flex flex-col gap-1.5 text-[11px] lg:@[520px]:flex-row lg:@[520px]:flex-wrap lg:@[520px]:items-center lg:@[520px]:gap-2">
               <div className="flex items-center gap-2">
                 <PopoverSelect
                   value={note.notebookId ?? ''}
