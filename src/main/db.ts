@@ -25,6 +25,7 @@ interface NoteRow {
   body: string
   status: NoteStatus
   is_pinned: number
+  deleted_at: number | null
   created_at: number
   updated_at: number
 }
@@ -104,6 +105,7 @@ export class NotesDatabase {
         body TEXT NOT NULL DEFAULT '',
         status TEXT NOT NULL DEFAULT 'none',
         is_pinned INTEGER NOT NULL DEFAULT 0,
+        deleted_at INTEGER DEFAULT NULL,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL,
         FOREIGN KEY (notebook_id) REFERENCES notebooks(id) ON DELETE SET NULL
@@ -126,12 +128,15 @@ export class NotesDatabase {
       CREATE INDEX IF NOT EXISTS idx_notes_updated_at ON notes(updated_at DESC);
     `)
 
-    // Safe migration for existing databases created before the `status` column existed
+    // Safe migrations for existing databases
     const cols = this.db.prepare('PRAGMA table_info(notes)').all() as unknown as {
       name: string
     }[]
     if (!cols.some((c) => c.name === 'status')) {
       this.db.exec(`ALTER TABLE notes ADD COLUMN status TEXT NOT NULL DEFAULT 'none';`)
+    }
+    if (!cols.some((c) => c.name === 'deleted_at')) {
+      this.db.exec(`ALTER TABLE notes ADD COLUMN deleted_at INTEGER DEFAULT NULL;`)
     }
   }
 
@@ -176,7 +181,7 @@ export class NotesDatabase {
           nb.updated_at,
           COUNT(n.id) AS note_count
         FROM notebooks nb
-        LEFT JOIN notes n ON n.notebook_id = nb.id
+        LEFT JOIN notes n ON n.notebook_id = nb.id AND n.deleted_at IS NULL
         GROUP BY nb.id
         ORDER BY nb.name COLLATE NOCASE ASC
         `
@@ -269,6 +274,7 @@ export class NotesDatabase {
       body: row.body,
       status: row.status ?? 'none',
       isPinned: row.is_pinned === 1,
+      deletedAt: row.deleted_at ?? null,
       tags: tagMap.get(row.id) ?? [],
       createdAt: row.created_at,
       updatedAt: row.updated_at
@@ -278,6 +284,12 @@ export class NotesDatabase {
   listNotes(filter: NoteFilter = {}): Note[] {
     const conditions: string[] = []
     const params: (string | number)[] = []
+
+    if (filter.trashedOnly) {
+      conditions.push('n.deleted_at IS NOT NULL')
+    } else {
+      conditions.push('n.deleted_at IS NULL')
+    }
 
     if (filter.notebookId) {
       conditions.push('n.notebook_id = ?')
@@ -308,13 +320,17 @@ export class NotesDatabase {
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+    const orderBy = filter.trashedOnly
+      ? 'ORDER BY n.deleted_at DESC'
+      : 'ORDER BY n.is_pinned DESC, n.updated_at DESC'
+
     const rows = this.db
       .prepare(
         `
-        SELECT n.id, n.notebook_id, n.title, n.body, n.status, n.is_pinned, n.created_at, n.updated_at
+        SELECT n.id, n.notebook_id, n.title, n.body, n.status, n.is_pinned, n.deleted_at, n.created_at, n.updated_at
         FROM notes n
         ${whereClause}
-        ORDER BY n.is_pinned DESC, n.updated_at DESC
+        ${orderBy}
         `
       )
       .all(...params) as unknown as NoteRow[]
@@ -325,7 +341,7 @@ export class NotesDatabase {
   getNote(id: string): Note | null {
     const row = this.db
       .prepare(
-        'SELECT id, notebook_id, title, body, status, is_pinned, created_at, updated_at FROM notes WHERE id = ?'
+        'SELECT id, notebook_id, title, body, status, is_pinned, deleted_at, created_at, updated_at FROM notes WHERE id = ?'
       )
       .get(id) as unknown as NoteRow | undefined
 
@@ -344,8 +360,8 @@ export class NotesDatabase {
     this.db
       .prepare(
         `
-        INSERT INTO notes (id, notebook_id, title, body, status, is_pinned, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, 0, ?, ?)
+        INSERT INTO notes (id, notebook_id, title, body, status, is_pinned, deleted_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 0, NULL, ?, ?)
         `
       )
       .run(id, notebookId, title, body, status, now, now)
@@ -357,6 +373,7 @@ export class NotesDatabase {
       body,
       status,
       isPinned: false,
+      deletedAt: null,
       tags: [],
       createdAt: now,
       updatedAt: now
@@ -396,8 +413,29 @@ export class NotesDatabase {
     return updated
   }
 
+  trashNote(id: string): void {
+    this.db
+      .prepare('UPDATE notes SET deleted_at = ?, is_pinned = 0 WHERE id = ?')
+      .run(Date.now(), id)
+  }
+
+  restoreNote(id: string): Note {
+    const result = this.db
+      .prepare('UPDATE notes SET deleted_at = NULL, updated_at = ? WHERE id = ?')
+      .run(Date.now(), id)
+    if (result.changes === 0) {
+      throw new Error(`Note not found: ${id}`)
+    }
+    return this.getNote(id)!
+  }
+
   deleteNote(id: string): void {
     this.db.prepare('DELETE FROM notes WHERE id = ?').run(id)
+    this.cleanupOrphanTags()
+  }
+
+  emptyTrash(): void {
+    this.db.exec('DELETE FROM notes WHERE deleted_at IS NOT NULL')
     this.cleanupOrphanTags()
   }
 
@@ -407,9 +445,10 @@ export class NotesDatabase {
     const rows = this.db
       .prepare(
         `
-        SELECT t.id, t.name, COUNT(nt.note_id) AS note_count
+        SELECT t.id, t.name, COUNT(n.id) AS note_count
         FROM tags t
         INNER JOIN note_tags nt ON nt.tag_id = t.id
+        INNER JOIN notes n ON n.id = nt.note_id AND n.deleted_at IS NULL
         GROUP BY t.id
         ORDER BY t.name COLLATE NOCASE ASC
         `

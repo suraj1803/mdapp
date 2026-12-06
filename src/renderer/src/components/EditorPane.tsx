@@ -19,6 +19,7 @@ import {
   PauseCircle,
   Pencil,
   PlayCircle,
+  RotateCcw,
   Trash2,
   X,
   XCircle
@@ -222,7 +223,9 @@ interface EditorPaneProps {
   onAddTag: (tagName: string) => Promise<void>
   onRemoveTag: (tagId: string) => Promise<void>
   onExportNote: () => Promise<void>
-  onDeleteNote: () => void
+  onTrashNote: () => void
+  onRestoreNote: () => void
+  onDeleteNotePermanently: () => void
   onCreateNote: () => void
 }
 
@@ -250,7 +253,9 @@ export function EditorPane({
   onAddTag,
   onRemoveTag,
   onExportNote,
-  onDeleteNote,
+  onTrashNote,
+  onRestoreNote,
+  onDeleteNotePermanently,
   onCreateNote
 }: EditorPaneProps) {
   const [tagMenuOpen, setTagMenuOpen] = useState(false)
@@ -569,15 +574,38 @@ export function EditorPane({
                   />
                 </button>
               </Tooltip>
-              <Tooltip label="Delete Note">
-                <button
-                  type="button"
-                  onClick={onDeleteNote}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)] @[460px]:h-9 @[460px]:w-9"
-                >
-                  <Trash2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
-                </button>
-              </Tooltip>
+              {note.deletedAt ? (
+                <>
+                  <Tooltip label="Restore Note">
+                    <button
+                      type="button"
+                      onClick={onRestoreNote}
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--accent-green)] transition-colors hover:bg-[var(--accent-green)]/15 @[460px]:h-9 @[460px]:w-9"
+                    >
+                      <RotateCcw className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip label="Delete Forever">
+                    <button
+                      type="button"
+                      onClick={onDeleteNotePermanently}
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--accent-red)] transition-colors hover:bg-[var(--accent-red)]/15 @[460px]:h-9 @[460px]:w-9"
+                    >
+                      <Trash2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                    </button>
+                  </Tooltip>
+                </>
+              ) : (
+                <Tooltip label="Move to Trash">
+                  <button
+                    type="button"
+                    onClick={onTrashNote}
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)] @[460px]:h-9 @[460px]:w-9"
+                  >
+                    <Trash2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                  </button>
+                </Tooltip>
+              )}
             </>
           )}
         </div>
@@ -585,6 +613,32 @@ export function EditorPane({
 
       {note ? (
         <>
+          {note.deletedAt && (
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--accent-red)]/10 px-5 py-2 text-xs">
+              <span className="font-medium text-[var(--on-surface)]">
+                This note is in Trash.
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onRestoreNote}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border-pill)] bg-[var(--surface-popover)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-hover)]"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Restore
+                </button>
+                <button
+                  type="button"
+                  onClick={onDeleteNotePermanently}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-red)]/20 px-2.5 py-1 text-[11.5px] font-medium text-[var(--accent-red)] transition-colors hover:bg-[var(--accent-red)]/30"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  Delete Forever
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Compact Note Header */}
           <div className="flex flex-col gap-1.5 border-b border-[var(--border-hairline)] px-5 pt-1.5 pb-2.5">
             <input

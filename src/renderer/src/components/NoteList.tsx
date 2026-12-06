@@ -4,6 +4,7 @@ import {
   PanelLeft,
   Search,
   SquarePen,
+  Trash2,
   X
 } from 'lucide-react'
 import type { Note } from '../../../shared/types'
@@ -27,11 +28,13 @@ interface NoteListProps {
   searchInput: string
   sortOrder: NoteSortOrder
   sidebarOpen: boolean
+  isTrashView?: boolean
   onToggleSidebar: () => void
   onSearchChange: (value: string) => void
   onCycleSort: () => void
   onSelectNote: (id: string) => void
   onCreateNote: () => void
+  onEmptyTrash?: () => Promise<void>
 }
 
 export function NoteList({
@@ -41,10 +44,12 @@ export function NoteList({
   sectionTitle,
   searchInput,
   sidebarOpen,
+  isTrashView = false,
   onToggleSidebar,
   onSearchChange,
   onSelectNote,
-  onCreateNote
+  onCreateNote,
+  onEmptyTrash
 }: NoteListProps) {
   return (
     <section
@@ -69,16 +74,30 @@ export function NoteList({
           {sectionTitle}
         </span>
 
-        <Tooltip label="New Note">
-          <button
-            type="button"
-            onClick={onCreateNote}
-            aria-label="New note"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
-          >
-            <SquarePen className="h-[18px] w-[18px]" />
-          </button>
-        </Tooltip>
+        {isTrashView ? (
+          <Tooltip label="Empty Trash">
+            <button
+              type="button"
+              disabled={notes.length === 0}
+              onClick={() => void onEmptyTrash?.()}
+              aria-label="Empty Trash"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[var(--on-surface-muted)]"
+            >
+              <Trash2 className="h-[18px] w-[18px]" />
+            </button>
+          </Tooltip>
+        ) : (
+          <Tooltip label="New Note">
+            <button
+              type="button"
+              onClick={onCreateNote}
+              aria-label="New note"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
+            >
+              <SquarePen className="h-[18px] w-[18px]" />
+            </button>
+          </Tooltip>
+        )}
       </div>
 
       {/* Filter Input */}

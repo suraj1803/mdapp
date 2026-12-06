@@ -106,4 +106,30 @@ describe('NotesDatabase (node:sqlite)', () => {
     assert.equal(afterRemove.tags.length, 0)
     assert.equal(db.listTags().length, 0)
   })
+
+  it('supports soft-delete to Trash, Restore, and Empty Trash', () => {
+    const nb = db.createNotebook('Drafts')
+    const n1 = db.createNote({ notebookId: nb.id, title: 'Keep Me' })
+    const n2 = db.createNote({ notebookId: nb.id, title: 'Trash Me' })
+    db.addTagToNote(n2.id, 'temp')
+
+    db.trashNote(n2.id)
+
+    assert.equal(db.listNotes().length, 1)
+    assert.equal(db.listNotes({ trashedOnly: true }).length, 1)
+    assert.equal(db.listNotebooks()[0].noteCount, 1)
+    assert.equal(db.listTags().length, 0)
+
+    const restored = db.restoreNote(n2.id)
+    assert.equal(restored.deletedAt, null)
+    assert.equal(db.listNotes().length, 2)
+    assert.equal(db.listTags().length, 1)
+
+    db.trashNote(n2.id)
+    db.emptyTrash()
+    assert.equal(db.listNotes({ trashedOnly: true }).length, 0)
+    assert.equal(db.getNote(n2.id), null)
+    assert.equal(db.listNotes().length, 1)
+    assert.equal(db.listNotes()[0].id, n1.id)
+  })
 })

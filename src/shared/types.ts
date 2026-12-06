@@ -11,7 +11,10 @@ export const IPC_CHANNELS = {
   NOTES_GET: 'notes:get',
   NOTES_CREATE: 'notes:create',
   NOTES_UPDATE: 'notes:update',
+  NOTES_TRASH: 'notes:trash',
+  NOTES_RESTORE: 'notes:restore',
   NOTES_DELETE: 'notes:delete',
+  NOTES_EMPTY_TRASH: 'notes:empty-trash',
 
   TAGS_LIST: 'tags:list',
   TAGS_ADD_TO_NOTE: 'tags:add-to-note',
@@ -65,6 +68,7 @@ export interface Note {
   body: string
   status: NoteStatus
   isPinned: boolean
+  deletedAt: number | null
   tags: Tag[]
   createdAt: number
   updatedAt: number
@@ -75,6 +79,7 @@ export interface NoteFilter {
   tagId?: string | null
   status?: NoteStatus | null
   pinnedOnly?: boolean
+  trashedOnly?: boolean
   search?: string
 }
 
@@ -122,7 +127,10 @@ export interface ElectronAPI {
   getNote: (id: string) => Promise<Note | null>
   createNote: (input?: CreateNoteInput) => Promise<Note>
   updateNote: (id: string, patch: UpdateNoteInput) => Promise<Note>
+  trashNote: (id: string) => Promise<void>
+  restoreNote: (id: string) => Promise<Note>
   deleteNote: (id: string) => Promise<void>
+  emptyTrash: () => Promise<void>
 
   listTags: () => Promise<Tag[]>
   addTagToNote: (noteId: string, tagName: string) => Promise<Note>

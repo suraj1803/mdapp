@@ -85,9 +85,16 @@ export function registerIpcHandlers(db: NotesDatabase): void {
     IPC_CHANNELS.NOTES_UPDATE,
     (_event, id: string, patch: UpdateNoteInput) => db.updateNote(id, patch)
   )
+  ipcMain.handle(IPC_CHANNELS.NOTES_TRASH, (_event, id: string) =>
+    db.trashNote(id)
+  )
+  ipcMain.handle(IPC_CHANNELS.NOTES_RESTORE, (_event, id: string) =>
+    db.restoreNote(id)
+  )
   ipcMain.handle(IPC_CHANNELS.NOTES_DELETE, (_event, id: string) =>
     db.deleteNote(id)
   )
+  ipcMain.handle(IPC_CHANNELS.NOTES_EMPTY_TRASH, () => db.emptyTrash())
 
   // Tags
   ipcMain.handle(IPC_CHANNELS.TAGS_LIST, () => db.listTags())

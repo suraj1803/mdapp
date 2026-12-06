@@ -29,6 +29,7 @@ export default function App() {
   const [allNotes, setAllNotes] = useState<Note[]>([])
   const [totalNotesCount, setTotalNotesCount] = useState(0)
   const [pinnedNotesCount, setPinnedNotesCount] = useState(0)
+  const [trashedNotesCount, setTrashedNotesCount] = useState(0)
   const [statusCounts, setStatusCounts] =
     useState<Record<NoteStatus, number>>(EMPTY_STATUS_COUNTS)
 
@@ -109,6 +110,7 @@ export default function App() {
   const activeFilter = useMemo<NoteFilter>(() => {
     const filter: NoteFilter = {}
     if (activeNav.type === 'pinned') filter.pinnedOnly = true
+    if (activeNav.type === 'trash') filter.trashedOnly = true
     if (activeNav.type === 'notebook') filter.notebookId = activeNav.id
     if (activeNav.type === 'status') filter.status = activeNav.status
     if (activeNav.type === 'tag') filter.tagId = activeNav.id
@@ -130,12 +132,14 @@ export default function App() {
 
   const refreshData = useCallback(
     async (preferNoteId?: string | null) => {
-      const [nbList, tagList, filteredNotes, everyNote] = await Promise.all([
-        window.api.listNotebooks(),
-        window.api.listTags(),
-        window.api.listNotes(activeFilter),
-        window.api.listNotes()
-      ])
+      const [nbList, tagList, filteredNotes, everyNote, trashedNotes] =
+        await Promise.all([
+          window.api.listNotebooks(),
+          window.api.listTags(),
+          window.api.listNotes(activeFilter),
+          window.api.listNotes(),
+          window.api.listNotes({ trashedOnly: true })
+        ])
 
       const counts: Record<NoteStatus, number> = {
         none: 0,
@@ -154,6 +158,7 @@ export default function App() {
       setAllNotes(everyNote)
       setTotalNotesCount(everyNote.length)
       setPinnedNotesCount(everyNote.filter((n) => n.isPinned).length)
+      setTrashedNotesCount(trashedNotes.length)
       setStatusCounts(counts)
 
       setSelectedNoteId((currentId) => {
@@ -229,6 +234,7 @@ export default function App() {
   const sectionTitle = useMemo(() => {
     if (activeNav.type === 'all') return 'All Notes'
     if (activeNav.type === 'pinned') return 'Pinned'
+    if (activeNav.type === 'trash') return 'Trash'
     if (activeNav.type === 'notebook') {
       return notebooks.find((nb) => nb.id === activeNav.id)?.name ?? 'Notebook'
     }
@@ -292,16 +298,37 @@ export default function App() {
       body: '',
       status
     })
-    if (activeNav.type === 'pinned' || activeNav.type === 'tag') {
+    if (
+      activeNav.type === 'pinned' ||
+      activeNav.type === 'tag' ||
+      activeNav.type === 'trash'
+    ) {
       setActiveNav({ type: 'all' })
     }
     setViewMode('split')
     await refreshData(created.id)
   }
 
-  async function handleDeleteNote() {
+  async function handleTrashNote() {
+    if (!selectedNote) return
+    await window.api.trashNote(selectedNote.id)
+    await refreshData(null)
+  }
+
+  async function handleRestoreNote() {
+    if (!selectedNote) return
+    await window.api.restoreNote(selectedNote.id)
+    await refreshData(null)
+  }
+
+  async function handleDeleteNotePermanently() {
     if (!selectedNote) return
     await window.api.deleteNote(selectedNote.id)
+    await refreshData(null)
+  }
+
+  async function handleEmptyTrash() {
+    await window.api.emptyTrash()
     await refreshData(null)
   }
 
@@ -383,6 +410,7 @@ export default function App() {
           tags={tags}
           totalNotesCount={totalNotesCount}
           pinnedNotesCount={pinnedNotesCount}
+          trashedNotesCount={trashedNotesCount}
           statusCounts={statusCounts}
           activeNav={activeNav}
           themeMode={themeMode}
@@ -423,11 +451,13 @@ export default function App() {
           searchInput={searchInput}
           sortOrder={sortOrder}
           sidebarOpen={sidebarOpen}
+          isTrashView={activeNav.type === 'trash'}
           onToggleSidebar={() => setSidebarOpen((open) => !open)}
           onSearchChange={setSearchInput}
           onCycleSort={handleCycleSort}
           onSelectNote={selectNoteWithHistory}
           onCreateNote={handleCreateNote}
+          onEmptyTrash={handleEmptyTrash}
         />
       </div>
 
@@ -471,7 +501,9 @@ export default function App() {
         onAddTag={handleAddTag}
         onRemoveTag={handleRemoveTag}
         onExportNote={handleExportNote}
-        onDeleteNote={handleDeleteNote}
+        onTrashNote={handleTrashNote}
+        onRestoreNote={handleRestoreNote}
+        onDeleteNotePermanently={handleDeleteNotePermanently}
         onCreateNote={handleCreateNote}
       />
 

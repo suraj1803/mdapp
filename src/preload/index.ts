@@ -30,7 +30,11 @@ const api: ElectronAPI = {
     ipcRenderer.invoke(IPC_CHANNELS.NOTES_CREATE, input),
   updateNote: (id: string, patch: UpdateNoteInput) =>
     ipcRenderer.invoke(IPC_CHANNELS.NOTES_UPDATE, id, patch),
+  trashNote: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_TRASH, id),
+  restoreNote: (id: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.NOTES_RESTORE, id),
   deleteNote: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_DELETE, id),
+  emptyTrash: () => ipcRenderer.invoke(IPC_CHANNELS.NOTES_EMPTY_TRASH),
 
   listTags: () => ipcRenderer.invoke(IPC_CHANNELS.TAGS_LIST),
   addTagToNote: (noteId: string, tagName: string) =>

@@ -27,6 +27,7 @@ import { Tooltip } from './ui/tooltip'
 export type ActiveNav =
   | { type: 'all' }
   | { type: 'pinned' }
+  | { type: 'trash' }
   | { type: 'notebook'; id: string }
   | { type: 'status'; status: NoteStatus }
   | { type: 'tag'; id: string }
@@ -37,6 +38,7 @@ interface SidebarProps {
   tags: Tag[]
   totalNotesCount: number
   pinnedNotesCount: number
+  trashedNotesCount: number
   statusCounts: Record<NoteStatus, number>
   activeNav: ActiveNav
   themeMode: ThemeMode
@@ -55,6 +57,7 @@ export function Sidebar({
   tags,
   totalNotesCount,
   pinnedNotesCount,
+  trashedNotesCount,
   statusCounts,
   activeNav,
   themeMode,
@@ -435,6 +438,31 @@ export function Sidebar({
               )}
             </>
           )}
+        </div>
+
+        {/* Trash */}
+        <div className="flex flex-col">
+          <button
+            type="button"
+            onClick={() => onSelectNav({ type: 'trash' })}
+            className={cn(
+              'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
+              activeNav.type === 'trash'
+                ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
+                : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
+            )}
+          >
+            {activeNav.type === 'trash' && (
+              <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
+            )}
+            <span className="flex items-center gap-2">
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Trash</span>
+            </span>
+            <span className="text-[10.5px] tabular-nums text-[var(--on-surface-subtle)]">
+              {trashedNotesCount}
+            </span>
+          </button>
         </div>
       </div>
 

@@ -35,7 +35,7 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
 ### Milestone 8: Safety Net & Organization
 *Focus: Never losing work and faster note management*
 
-- [ ] **8.1 Trash (Soft Delete, Restore & Empty Trash)**
+- [x] **8.1 Trash (Soft Delete, Restore & Empty Trash)**
   - Add `deleted_at` column migration in `src/main/db.ts` + unit tests in `src/main/db.test.ts`.
   - Add **Trash** section in `Sidebar.tsx` with Restore and Delete Forever / Empty Trash actions.
 - [ ] **8.2 Note List sort selector**
