@@ -40,12 +40,12 @@ const darkEditorTheme = EditorView.theme(
       height: '100%',
       backgroundColor: '#0B0B0D',
       color: '#D0D0D7',
-      fontSize: '13px'
+      fontSize: '16px'
     },
     '.cm-scroller': {
       fontFamily:
         "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-      lineHeight: '24px',
+      lineHeight: '28px',
       paddingTop: '18px',
       paddingBottom: '64px'
     },
@@ -57,7 +57,7 @@ const darkEditorTheme = EditorView.theme(
     '.cm-gutters': {
       backgroundColor: '#0B0B0D',
       color: 'rgba(110, 110, 120, 0.7)',
-      fontSize: '12px',
+      fontSize: '13px',
       borderRight: 'none',
       minWidth: '44px',
       userSelect: 'none'
@@ -86,12 +86,12 @@ const lightEditorTheme = EditorView.theme(
       height: '100%',
       backgroundColor: '#FFFFFF',
       color: '#32323A',
-      fontSize: '13px'
+      fontSize: '16px'
     },
     '.cm-scroller': {
       fontFamily:
         "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-      lineHeight: '24px',
+      lineHeight: '28px',
       paddingTop: '18px',
       paddingBottom: '64px'
     },
@@ -103,7 +103,7 @@ const lightEditorTheme = EditorView.theme(
     '.cm-gutters': {
       backgroundColor: '#FFFFFF',
       color: '#9CA3AF',
-      fontSize: '12px',
+      fontSize: '13px',
       borderRight: 'none',
       minWidth: '44px',
       userSelect: 'none'
