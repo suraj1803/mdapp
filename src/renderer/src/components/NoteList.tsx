@@ -15,6 +15,7 @@ import {
 } from '../utils/format'
 import { getTagColor } from '../utils/colors'
 import { StatusIcon } from './EditorPane'
+import { Tooltip } from './ui/tooltip'
 
 export type NoteSortOrder = 'updated' | 'created' | 'title'
 
@@ -53,29 +54,31 @@ export function NoteList({
     >
       {/* Top Header */}
       <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#212128] px-2.5">
-        <button
-          type="button"
-          onClick={onToggleSidebar}
-          aria-label="Toggle sidebar"
-          title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
-        >
-          <PanelLeft className="h-[18px] w-[18px]" />
-        </button>
+        <Tooltip label={sidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}>
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            aria-label="Toggle sidebar"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+          >
+            <PanelLeft className="h-[18px] w-[18px]" />
+          </button>
+        </Tooltip>
 
         <span className="truncate px-2 text-[13px] font-semibold tracking-tight text-[#ECECEF]">
           {sectionTitle}
         </span>
 
-        <button
-          type="button"
-          onClick={onCreateNote}
-          aria-label="New note"
-          title="New Note"
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
-        >
-          <SquarePen className="h-[18px] w-[18px]" />
-        </button>
+        <Tooltip label="New Note">
+          <button
+            type="button"
+            onClick={onCreateNote}
+            aria-label="New note"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+          >
+            <SquarePen className="h-[18px] w-[18px]" />
+          </button>
+        </Tooltip>
       </div>
 
       {/* Filter Input */}

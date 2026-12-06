@@ -29,6 +29,7 @@ import { MarkdownPreview } from './MarkdownPreview'
 import { Button } from './ui/button'
 import { PopoverSelect, type PopoverSelectOption } from './ui/popover-select'
 import { ResizeHandle } from './ui/resize-handle'
+import { Tooltip } from './ui/tooltip'
 
 export type EditorViewMode = 'editor' | 'split' | 'preview'
 
@@ -309,39 +310,44 @@ export function EditorPane({
       {/* Top Toolbar */}
       <header className="grid h-12 shrink-0 grid-cols-3 items-center px-3.5">
         <div className="flex items-center gap-1 justify-self-start">
-          <button
-            type="button"
-            onClick={onToggleZenMode}
-            aria-label="Expand editor"
-            title={zenMode ? 'Exit focus mode' : 'Expand editor'}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
-          >
-            {zenMode ? (
-              <Minimize2 className="h-[18px] w-[18px]" />
-            ) : (
-              <Maximize2 className="h-[18px] w-[18px]" />
-            )}
-          </button>
+          <Tooltip label={zenMode ? 'Exit Focus Mode' : 'Expand Editor'}>
+            <button
+              type="button"
+              onClick={onToggleZenMode}
+              aria-label="Expand editor"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+            >
+              {zenMode ? (
+                <Minimize2 className="h-[18px] w-[18px]" />
+              ) : (
+                <Maximize2 className="h-[18px] w-[18px]" />
+              )}
+            </button>
+          </Tooltip>
 
-          <button
-            type="button"
-            disabled={!canGoBack}
-            onClick={onGoBack}
-            aria-label="Back"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
-          >
-            <ArrowLeft className="h-[18px] w-[18px]" />
-          </button>
+          <Tooltip label="Previous Note">
+            <button
+              type="button"
+              disabled={!canGoBack}
+              onClick={onGoBack}
+              aria-label="Back"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
+            >
+              <ArrowLeft className="h-[18px] w-[18px]" />
+            </button>
+          </Tooltip>
 
-          <button
-            type="button"
-            disabled={!canGoForward}
-            onClick={onGoForward}
-            aria-label="Forward"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
-          >
-            <ArrowRight className="h-[18px] w-[18px]" />
-          </button>
+          <Tooltip label="Next Note">
+            <button
+              type="button"
+              disabled={!canGoForward}
+              onClick={onGoForward}
+              aria-label="Forward"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
+            >
+              <ArrowRight className="h-[18px] w-[18px]" />
+            </button>
+          </Tooltip>
 
           {note && saveState === 'saving' && (
             <span className="ml-1 text-[11px] text-[#6E6E78]">Saving…</span>
@@ -356,33 +362,33 @@ export function EditorPane({
         >
           {(
             [
-              { id: 'editor', title: 'Editor view', icon: Pencil },
-              { id: 'split', title: 'Split view', icon: Columns2 },
-              { id: 'preview', title: 'Preview view', icon: Eye }
+              { id: 'editor', title: 'Show Editor', icon: Pencil },
+              { id: 'split', title: 'Split View', icon: Columns2 },
+              { id: 'preview', title: 'Show Preview', icon: Eye }
             ] as const
           ).map((tab) => {
             const Icon = tab.icon
             const active = viewMode === tab.id
             return (
-              <button
-                key={tab.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                title={tab.title}
-                onClick={() => onChangeViewMode(tab.id)}
-                className={cn(
-                  'relative inline-flex h-8 w-12 cursor-pointer items-center justify-center rounded-none transition-colors',
-                  active
-                    ? 'bg-[#2A2E3D] text-white'
-                    : 'text-[#8C8C98] hover:bg-[#22222C] hover:text-white'
-                )}
-              >
-                <Icon className="h-[18px] w-[18px]" />
-                {active && (
-                  <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#60A5FA]" />
-                )}
-              </button>
+              <Tooltip key={tab.id} label={tab.title}>
+                <button
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => onChangeViewMode(tab.id)}
+                  className={cn(
+                    'relative inline-flex h-8 w-12 cursor-pointer items-center justify-center rounded-none transition-colors',
+                    active
+                      ? 'bg-[#2A2E3D] text-white'
+                      : 'text-[#8C8C98] hover:bg-[#22222C] hover:text-white'
+                  )}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                  {active && (
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#60A5FA]" />
+                  )}
+                </button>
+              </Tooltip>
             )
           })}
         </div>
@@ -391,29 +397,31 @@ export function EditorPane({
         <div className="flex items-center gap-1 justify-self-end">
           {note && (
             <>
-              <button
-                type="button"
-                onClick={onTogglePin}
-                title={note.isPinned ? 'Unpin note' : 'Pin note'}
-                className={cn(
-                  'flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors',
-                  note.isPinned
-                    ? 'bg-[#60A5FA]/20 text-[#60A5FA] hover:bg-[#60A5FA]/30'
-                    : 'text-[#94949E] hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]'
-                )}
-              >
-                <Bookmark
-                  className={cn('h-[18px] w-[18px]', note.isPinned && 'fill-current')}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={onDeleteNote}
-                title="Delete note"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#F87171]/20 hover:text-[#F87171] active:bg-[#F87171]/30"
-              >
-                <Trash2 className="h-[18px] w-[18px]" />
-              </button>
+              <Tooltip label={note.isPinned ? 'Unpin Note' : 'Pin Note'}>
+                <button
+                  type="button"
+                  onClick={onTogglePin}
+                  className={cn(
+                    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors',
+                    note.isPinned
+                      ? 'bg-[#60A5FA]/20 text-[#60A5FA] hover:bg-[#60A5FA]/30'
+                      : 'text-[#94949E] hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]'
+                  )}
+                >
+                  <Bookmark
+                    className={cn('h-[18px] w-[18px]', note.isPinned && 'fill-current')}
+                  />
+                </button>
+              </Tooltip>
+              <Tooltip label="Delete Note">
+                <button
+                  type="button"
+                  onClick={onDeleteNote}
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#F87171]/20 hover:text-[#F87171] active:bg-[#F87171]/30"
+                >
+                  <Trash2 className="h-[18px] w-[18px]" />
+                </button>
+              </Tooltip>
             </>
           )}
         </div>

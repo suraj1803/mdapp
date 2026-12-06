@@ -18,6 +18,7 @@ import type { Notebook, NoteStatus, Tag } from '../../../shared/types'
 import { cn } from '../lib/utils'
 import { getTagColor, STATUS_ITEMS } from '../utils/colors'
 import { StatusIcon } from './EditorPane'
+import { Tooltip } from './ui/tooltip'
 
 export type ActiveNav =
   | { type: 'all' }
@@ -96,15 +97,16 @@ export function Sidebar({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenCommandPalette}
-          aria-label="Command Palette"
-          title="Command Palette (Ctrl+K)"
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
-        >
-          <Settings className="h-[18px] w-[18px]" />
-        </button>
+        <Tooltip label="Quick Search">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Command Palette"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+          >
+            <Settings className="h-[18px] w-[18px]" />
+          </button>
+        </Tooltip>
       </div>
 
       {/* Scrollable Flush Full-Bleed Sections */}
@@ -173,25 +175,27 @@ export function Sidebar({
               Notebooks
             </span>
             <div className="flex items-center gap-1.5 text-[#6E6E78]">
-              <button
-                type="button"
-                onClick={onOpenCommandPalette}
-                title="Search (Ctrl+K)"
-                className="cursor-pointer transition-colors hover:text-[#ECECEF]"
-              >
-                <Search className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCreating((prev) => !prev)
-                  setNewName('')
-                }}
-                title="New Notebook"
-                className="cursor-pointer transition-colors hover:text-[#ECECEF]"
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
+              <Tooltip label="Search">
+                <button
+                  type="button"
+                  onClick={onOpenCommandPalette}
+                  className="cursor-pointer transition-colors hover:text-[#ECECEF]"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                </button>
+              </Tooltip>
+              <Tooltip label="New Notebook">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCreating((prev) => !prev)
+                    setNewName('')
+                  }}
+                  className="cursor-pointer transition-colors hover:text-[#ECECEF]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </Tooltip>
             </div>
           </div>
 
