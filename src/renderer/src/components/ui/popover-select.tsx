@@ -61,9 +61,9 @@ export function PopoverSelect<T extends string>({
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-6 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[12.5px] font-medium text-zinc-200 transition-colors hover:bg-white/[0.06] focus-visible:outline-none',
+          'inline-flex h-6 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[12px] font-medium text-[#ECECEF] transition-colors hover:bg-[#22222C] hover:text-white focus-visible:outline-none',
           open
-            ? 'border border-sky-400/50 bg-white/[0.05] text-white'
+            ? 'border border-[#60A5FA]/60 bg-[#262936] text-white'
             : 'border border-transparent'
         )}
       >
@@ -89,8 +89,8 @@ export function PopoverSelect<T extends string>({
                 className={cn(
                   'flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
                   isSelected
-                    ? 'bg-white/[0.1] font-semibold text-white'
-                    : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'
+                    ? 'bg-[#262936] font-semibold text-white'
+                    : 'text-[#B8B8C2] hover:bg-[#20222C] hover:text-white'
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">

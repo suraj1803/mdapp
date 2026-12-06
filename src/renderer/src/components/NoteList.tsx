@@ -58,7 +58,7 @@ export function NoteList({
           onClick={onToggleSidebar}
           aria-label="Toggle sidebar"
           title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF]"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
         >
           <PanelLeft className="h-4 w-4" />
         </button>
@@ -72,7 +72,7 @@ export function NoteList({
           onClick={onCreateNote}
           aria-label="New note"
           title="New Note"
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF]"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
         >
           <SquarePen className="h-4 w-4" />
         </button>
@@ -113,10 +113,13 @@ export function NoteList({
               type="button"
               onClick={() => onSelectNote(note.id)}
               className={cn(
-                'flex w-full cursor-pointer flex-col gap-1.5 rounded-none px-3.5 py-2.5 text-left transition-colors',
-                isSelected ? 'bg-[#202027]' : 'hover:bg-[#1A1A20]'
+                'relative flex w-full cursor-pointer flex-col gap-1.5 rounded-none px-3.5 py-2.5 text-left transition-colors',
+                isSelected ? 'bg-[#262936]' : 'hover:bg-[#1C1D25]'
               )}
             >
+              {isSelected && (
+                <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+              )}
               <div className="flex items-start gap-1.5">
                 {note.isPinned ? (
                   <Bookmark className="mt-[2px] h-3.5 w-3.5 shrink-0 fill-[#60A5FA] text-[#60A5FA]" />

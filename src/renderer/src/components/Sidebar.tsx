@@ -101,7 +101,7 @@ export function Sidebar({
           onClick={onOpenCommandPalette}
           aria-label="Command Palette"
           title="Command Palette (Ctrl+K)"
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF]"
+          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
         >
           <Settings className="h-4 w-4" />
         </button>
@@ -115,17 +115,25 @@ export function Sidebar({
             type="button"
             onClick={() => onSelectNav({ type: 'all' })}
             className={cn(
-              'flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
+              'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
               activeNav.type === 'all'
-                ? 'bg-[#202027] text-[#ECECEF]'
-                : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
+                ? 'bg-[#262936] text-white'
+                : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
             )}
           >
+            {activeNav.type === 'all' && (
+              <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+            )}
             <span className="flex items-center gap-2">
               <FileText className="h-3.5 w-3.5 text-[#60A5FA]" />
               <span>All Notes</span>
             </span>
-            <span className="text-[10.5px] tabular-nums text-[#94949E]">
+            <span
+              className={cn(
+                'text-[10.5px] tabular-nums',
+                activeNav.type === 'all' ? 'text-[#B8C4DA]' : 'text-[#94949E]'
+              )}
+            >
               {totalNotesCount}
             </span>
           </button>
@@ -134,17 +142,25 @@ export function Sidebar({
             type="button"
             onClick={() => onSelectNav({ type: 'pinned' })}
             className={cn(
-              'flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
+              'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
               activeNav.type === 'pinned'
-                ? 'bg-[#202027] text-[#ECECEF]'
-                : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
+                ? 'bg-[#262936] text-white'
+                : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
             )}
           >
+            {activeNav.type === 'pinned' && (
+              <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+            )}
             <span className="flex items-center gap-2">
               <Pin className="h-3.5 w-3.5" />
               <span>Pinned</span>
             </span>
-            <span className="text-[10.5px] tabular-nums text-[#6E6E78]">
+            <span
+              className={cn(
+                'text-[10.5px] tabular-nums',
+                activeNav.type === 'pinned' ? 'text-[#B8C4DA]' : 'text-[#6E6E78]'
+              )}
+            >
               {pinnedNotesCount}
             </span>
           </button>
@@ -247,12 +263,15 @@ export function Sidebar({
               <div
                 key={nb.id}
                 className={cn(
-                  'group flex items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
+                  'group relative flex items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                   isSelected
-                    ? 'bg-[#202027] text-[#ECECEF]'
-                    : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
+                    ? 'bg-[#262936] text-white'
+                    : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
                 )}
               >
+                {isSelected && (
+                  <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+                )}
                 <button
                   type="button"
                   onClick={() => onSelectNav({ type: 'notebook', id: nb.id })}
@@ -318,12 +337,15 @@ export function Sidebar({
                     onSelectNav({ type: 'status', status: item.value })
                   }
                   className={cn(
-                    'flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
+                    'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                     isSelected
-                      ? 'bg-[#202027] text-[#ECECEF]'
-                      : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
+                      ? 'bg-[#262936] text-white'
+                      : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
                   )}
                 >
+                  {isSelected && (
+                    <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+                  )}
                   <span className="flex items-center gap-2">
                     <StatusIcon status={item.value} className="h-3.5 w-3.5" />
                     <span>{item.label}</span>
@@ -377,12 +399,15 @@ export function Sidebar({
                     type="button"
                     onClick={() => onSelectNav({ type: 'tag', id: tag.id })}
                     className={cn(
-                      'flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
+                      'relative flex cursor-pointer items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                       isSelected
-                        ? 'bg-[#202027] text-[#ECECEF]'
-                        : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
+                        ? 'bg-[#262936] text-white'
+                        : 'text-[#94949E] hover:bg-[#1E1E26] hover:text-[#ECECEF]'
                     )}
                   >
+                    {isSelected && (
+                      <span className="absolute inset-y-0 left-0 w-[2px] bg-[#60A5FA]" />
+                    )}
                     <span className="flex min-w-0 items-center gap-2">
                       <span
                         className={cn(

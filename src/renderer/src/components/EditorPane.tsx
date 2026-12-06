@@ -313,7 +313,12 @@ export function EditorPane({
             onClick={onToggleZenMode}
             aria-label="Expand editor"
             title={zenMode ? 'Exit focus mode' : 'Expand editor'}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF]"
+            className={cn(
+              'flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors',
+              zenMode
+                ? 'bg-[#262936] text-[#60A5FA]'
+                : 'text-[#94949E] hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]'
+            )}
           >
             {zenMode ? (
               <Minimize2 className="h-4 w-4" />
@@ -327,7 +332,7 @@ export function EditorPane({
             disabled={!canGoBack}
             onClick={onGoBack}
             aria-label="Back"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF] disabled:cursor-default disabled:opacity-30"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -337,7 +342,7 @@ export function EditorPane({
             disabled={!canGoForward}
             onClick={onGoForward}
             aria-label="Forward"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#6E6E78] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF] disabled:cursor-default disabled:opacity-30"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
           >
             <ArrowRight className="h-4 w-4" />
           </button>
@@ -373,8 +378,8 @@ export function EditorPane({
                 className={cn(
                   'inline-flex h-8 w-11 cursor-pointer items-center justify-center rounded-none transition-colors',
                   active
-                    ? 'bg-[#202027] text-[#ECECEF]'
-                    : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
+                    ? 'bg-[#2A2E3D] text-white shadow-[inset_0_-2px_0_#60A5FA]'
+                    : 'text-[#8C8C98] hover:bg-[#22222C] hover:text-white'
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -394,8 +399,8 @@ export function EditorPane({
                 className={cn(
                   'flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors',
                   note.isPinned
-                    ? 'bg-[#60A5FA]/15 text-[#60A5FA]'
-                    : 'text-[#94949E] hover:bg-[#1A1A20] hover:text-[#ECECEF]'
+                    ? 'bg-[#60A5FA]/20 text-[#60A5FA] hover:bg-[#60A5FA]/30'
+                    : 'text-[#94949E] hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]'
                 )}
               >
                 <Bookmark
@@ -406,7 +411,7 @@ export function EditorPane({
                 type="button"
                 onClick={onDeleteNote}
                 title="Delete note"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#F87171]/15 hover:text-[#F87171]"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#F87171]/20 hover:text-[#F87171] active:bg-[#F87171]/30"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
