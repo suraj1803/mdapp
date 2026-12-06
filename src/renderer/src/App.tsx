@@ -318,7 +318,7 @@ export default function App() {
         className={`h-full shrink-0 overflow-hidden ${
           isResizing
             ? 'transition-none'
-            : 'transition-[width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'transition-[width,opacity] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
         } ${showSidebar ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <Sidebar
@@ -353,7 +353,7 @@ export default function App() {
         className={`h-full shrink-0 overflow-hidden ${
           isResizing
             ? 'transition-none'
-            : 'transition-[width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'transition-[width,opacity] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
         } ${showNoteList ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <NoteList

@@ -546,7 +546,7 @@ export function EditorPane({
                   viewMode !== 'split' && 'flex-1',
                   isSplitting
                     ? 'transition-none'
-                    : 'transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                    : 'transition-[width] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
                 )}
               >
                 <CodeMirror
