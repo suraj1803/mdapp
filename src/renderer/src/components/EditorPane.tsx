@@ -283,32 +283,40 @@ export function EditorPane({
     const saved = Number(localStorage.getItem('quillmark:split-ratio'))
     return saved >= 25 && saved <= 75 ? saved : 50
   })
-  const [lockedEditorWidth, setLockedEditorWidth] = useState<number | null>(null)
+  const [lockedWidths, setLockedWidths] = useState<{
+    editor: number | null
+    preview: number | null
+  }>({ editor: null, preview: null })
   const prevLayoutKeyRef = useRef(layoutTransitionKey)
 
   useEffect(() => {
     localStorage.setItem('quillmark:split-ratio', String(splitRatio))
   }, [splitRatio])
 
-  // Lock CodeMirror's inner width to its final target width BEFORE frame 1 whenever
-  // Sidebar or Zen Mode toggles. Lines wrap ONCE instantaneously instead of re-wrapping
-  // on every frame while the side panes smoothly glide open/closed.
+  // Lock Editor and Preview inner widths to their final target widths BEFORE frame 1
+  // whenever Sidebar or Zen Mode toggles. Lines wrap ONCE instantaneously instead of
+  // re-wrapping on every frame while the side panes smoothly glide open/closed.
   useLayoutEffect(() => {
     if (prevLayoutKeyRef.current === layoutTransitionKey) return
     prevLayoutKeyRef.current = layoutTransitionKey
 
-    if (viewMode === 'preview') {
-      setLockedEditorWidth(null)
-      return
+    if (viewMode === 'editor') {
+      setLockedWidths({ editor: Math.max(200, targetPaneWidth), preview: null })
+    } else if (viewMode === 'preview') {
+      setLockedWidths({ editor: null, preview: Math.max(200, targetPaneWidth) })
+    } else {
+      const editorWidth = Math.max(
+        200,
+        Math.round((targetPaneWidth - 1) * (splitRatio / 100))
+      )
+      const previewWidth = Math.max(200, targetPaneWidth - 1 - editorWidth)
+      setLockedWidths({ editor: editorWidth, preview: previewWidth })
     }
 
-    const nextWidth =
-      viewMode === 'split'
-        ? Math.max(200, Math.round((targetPaneWidth - 1) * (splitRatio / 100)))
-        : Math.max(200, targetPaneWidth)
-
-    setLockedEditorWidth(nextWidth)
-    const timer = setTimeout(() => setLockedEditorWidth(null), 350)
+    const timer = setTimeout(
+      () => setLockedWidths({ editor: null, preview: null }),
+      350
+    )
     return () => clearTimeout(timer)
   }, [layoutTransitionKey, targetPaneWidth, viewMode, splitRatio])
 
@@ -837,7 +845,11 @@ export function EditorPane({
             >
               <div
                 className="h-full"
-                style={lockedEditorWidth ? { width: lockedEditorWidth } : undefined}
+                style={
+                  lockedWidths.editor
+                    ? { width: lockedWidths.editor }
+                    : undefined
+                }
               >
                 <CodeMirror
                   value={draftBody}
@@ -895,11 +907,20 @@ export function EditorPane({
                   : 'opacity-100'
               )}
             >
-              <MarkdownPreview
-                content={draftBody}
-                onContentChange={onBodyChange}
-                scrollRef={previewScrollRef}
-              />
+              <div
+                className="h-full"
+                style={
+                  lockedWidths.preview
+                    ? { width: lockedWidths.preview }
+                    : undefined
+                }
+              >
+                <MarkdownPreview
+                  content={draftBody}
+                  onContentChange={onBodyChange}
+                  scrollRef={previewScrollRef}
+                />
+              </div>
             </div>
           </div>
 
