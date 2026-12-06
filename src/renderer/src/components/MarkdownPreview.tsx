@@ -10,15 +10,33 @@ interface MarkdownPreviewProps {
 }
 
 function toggleTaskByIndex(markdown: string, targetIndex: number): string {
+  const lines = markdown.split('\n')
+  let inCodeFence = false
   let current = 0
-  return markdown.replace(
-    /^(\s*[-*+]\s+)\[([ xX])\]/gm,
-    (match, prefix: string, state: string) => {
-      if (current++ !== targetIndex) return match
-      const next = state === ' ' ? 'x' : ' '
-      return `${prefix}[${next}]`
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (/^\s*(`{3,}|~{3,})/.test(line)) {
+      inCodeFence = !inCodeFence
+      continue
     }
-  )
+    if (inCodeFence) continue
+
+    const match = line.match(/^(\s*(?:[-*+]|\d+\.)\s+)\[([ xX])\]/)
+    if (match) {
+      if (current === targetIndex) {
+        const next = match[2] === ' ' ? 'x' : ' '
+        lines[i] = line.replace(
+          /^(\s*(?:[-*+]|\d+\.)\s+)\[[ xX]\]/,
+          `$1[${next}]`
+        )
+        return lines.join('\n')
+      }
+      current++
+    }
+  }
+
+  return markdown
 }
 
 function CodeBlock({ children }: { children?: ReactNode }) {
@@ -63,10 +81,13 @@ export function MarkdownPreview({
   content,
   onContentChange
 }: MarkdownPreviewProps) {
-  let checkboxIndex = 0
+  const containerRef = useRef<HTMLDivElement>(null)
 
   return (
-    <div className="markdown-preview h-full w-full overflow-y-auto px-7 py-5 text-[16px] leading-[28px] tracking-[-0.006em]">
+    <div
+      ref={containerRef}
+      className="markdown-preview h-full w-full overflow-y-auto px-7 py-5 text-[16px] leading-[28px] tracking-[-0.006em]"
+    >
       {content.trim() ? (
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
@@ -91,14 +112,20 @@ export function MarkdownPreview({
               if (type !== 'checkbox') {
                 return <input type={type} {...props} />
               }
-              const idx = checkboxIndex++
               return (
                 <input
                   type="checkbox"
                   checked={Boolean(checked)}
                   disabled={!onContentChange}
-                  onChange={() => {
-                    if (!onContentChange) return
+                  onChange={(e) => {
+                    if (!onContentChange || !containerRef.current) return
+                    const checkboxes = Array.from(
+                      containerRef.current.querySelectorAll<HTMLInputElement>(
+                        'input[type="checkbox"]'
+                      )
+                    )
+                    const idx = checkboxes.indexOf(e.currentTarget)
+                    if (idx === -1) return
                     const updated = toggleTaskByIndex(content, idx)
                     if (updated !== content) {
                       onContentChange(updated)
