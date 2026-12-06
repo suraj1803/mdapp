@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent
+} from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { markdown } from '@codemirror/lang-markdown'
 import { EditorView } from '@codemirror/view'
@@ -213,6 +220,8 @@ interface EditorPaneProps {
   viewMode: EditorViewMode
   zenMode: boolean
   isDark: boolean
+  layoutTransitionKey: string
+  targetPaneWidth: number
   canGoBack: boolean
   canGoForward: boolean
   onGoBack: () => void
@@ -243,6 +252,8 @@ export function EditorPane({
   viewMode,
   zenMode,
   isDark,
+  layoutTransitionKey,
+  targetPaneWidth,
   canGoBack,
   canGoForward,
   onGoBack,
@@ -272,10 +283,34 @@ export function EditorPane({
     const saved = Number(localStorage.getItem('quillmark:split-ratio'))
     return saved >= 25 && saved <= 75 ? saved : 50
   })
+  const [lockedEditorWidth, setLockedEditorWidth] = useState<number | null>(null)
+  const prevLayoutKeyRef = useRef(layoutTransitionKey)
 
   useEffect(() => {
     localStorage.setItem('quillmark:split-ratio', String(splitRatio))
   }, [splitRatio])
+
+  // Lock CodeMirror's inner width to its final target width BEFORE frame 1 whenever
+  // Sidebar or Zen Mode toggles. Lines wrap ONCE instantaneously instead of re-wrapping
+  // on every frame while the side panes smoothly glide open/closed.
+  useLayoutEffect(() => {
+    if (prevLayoutKeyRef.current === layoutTransitionKey) return
+    prevLayoutKeyRef.current = layoutTransitionKey
+
+    if (viewMode === 'preview') {
+      setLockedEditorWidth(null)
+      return
+    }
+
+    const nextWidth =
+      viewMode === 'split'
+        ? Math.max(200, Math.round((targetPaneWidth - 1) * (splitRatio / 100)))
+        : Math.max(200, targetPaneWidth)
+
+    setLockedEditorWidth(nextWidth)
+    const timer = setTimeout(() => setLockedEditorWidth(null), 350)
+    return () => clearTimeout(timer)
+  }, [layoutTransitionKey, targetPaneWidth, viewMode, splitRatio])
 
   // Bidirectional sync-scroll between CodeMirror and Preview in Split mode
   useEffect(() => {
@@ -800,22 +835,27 @@ export function EditorPane({
                   : 'opacity-100'
               )}
             >
-              <CodeMirror
-                value={draftBody}
-                height="100%"
+              <div
                 className="h-full"
-                theme={isDark ? darkEditorTheme : lightEditorTheme}
-                extensions={isDark ? darkExtensions : lightExtensions}
-                basicSetup={{
-                  lineNumbers: true,
-                  highlightActiveLineGutter: true,
-                  highlightActiveLine: true,
-                  highlightSelectionMatches: false,
-                  foldGutter: false,
-                  autocompletion: false
-                }}
-                onChange={(value) => onBodyChange(value)}
-              />
+                style={lockedEditorWidth ? { width: lockedEditorWidth } : undefined}
+              >
+                <CodeMirror
+                  value={draftBody}
+                  height="100%"
+                  className="h-full"
+                  theme={isDark ? darkEditorTheme : lightEditorTheme}
+                  extensions={isDark ? darkExtensions : lightExtensions}
+                  basicSetup={{
+                    lineNumbers: true,
+                    highlightActiveLineGutter: true,
+                    highlightActiveLine: true,
+                    highlightSelectionMatches: false,
+                    foldGutter: false,
+                    autocompletion: false
+                  }}
+                  onChange={(value) => onBodyChange(value)}
+                />
+              </div>
             </div>
 
             <ResizeHandle
