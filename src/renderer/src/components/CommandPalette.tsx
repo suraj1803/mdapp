@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Columns2,
   Eye,
@@ -43,6 +43,7 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (open) {
@@ -126,7 +127,7 @@ export function CommandPalette({
       .map((n) => ({
         id: `note:${n.id}`,
         group: 'Notes',
-        label: n.title || 'Untitled Note',
+        label: n.title.trim() || 'Untitled Note',
         meta: formatRelativeTime(n.updatedAt),
         icon: FileText,
         onSelect: () => {
@@ -141,6 +142,14 @@ export function CommandPalette({
   useEffect(() => {
     setActiveIndex(0)
   }, [query])
+
+  useEffect(() => {
+    if (!open) return
+    const activeEl = listRef.current?.querySelector<HTMLElement>(
+      `[data-cmd-index="${activeIndex}"]`
+    )
+    activeEl?.scrollIntoView({ block: 'nearest' })
+  }, [activeIndex, open])
 
   useEffect(() => {
     if (!open) return
@@ -171,11 +180,12 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-[14vh] backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 pt-[14vh] backdrop-blur-xs select-none"
       onMouseDown={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-[var(--border-pill)] bg-[var(--surface-popover)] shadow-2xl"
+        style={{ boxShadow: 'var(--shadow-popover)' }}
+        className="animate-pop w-full max-w-lg overflow-hidden rounded-xl border border-[var(--border-pill)] bg-[var(--surface-popover)]"
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
@@ -186,16 +196,16 @@ export function CommandPalette({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to a note or run a command..."
-            className="w-full bg-transparent text-sm text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] focus:outline-none"
+            placeholder="Jump to a note or run a command…"
+            className="w-full bg-transparent text-[13.5px] text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] focus:outline-none"
           />
           <kbd className="kbd">ESC</kbd>
         </div>
 
         {/* Results */}
-        <div className="max-h-80 overflow-y-auto p-1.5">
+        <div ref={listRef} className="max-h-80 overflow-y-auto p-1.5">
           {items.length === 0 ? (
-            <div className="py-10 text-center text-xs text-zinc-500">
+            <div className="py-10 text-center text-xs text-[var(--on-surface-subtle)]">
               No matching notes or commands.
             </div>
           ) : (
@@ -208,12 +218,13 @@ export function CommandPalette({
               return (
                 <div key={item.id}>
                   {showGroupHeader && (
-                    <div className="px-2.5 pt-2 pb-1 font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
+                    <div className="px-2.5 pt-2 pb-1 text-[10px] font-semibold tracking-[0.06em] text-[var(--on-surface-subtle)] uppercase">
                       {item.group}
                     </div>
                   )}
                   <button
                     type="button"
+                    data-cmd-index={idx}
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={item.onSelect}
                     className={cn(
@@ -224,11 +235,18 @@ export function CommandPalette({
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                      <Icon
+                        className={cn(
+                          'h-3.5 w-3.5 shrink-0 transition-colors',
+                          isActive
+                            ? 'text-[var(--accent-blue)]'
+                            : 'text-[var(--on-surface-muted)]'
+                        )}
+                      />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.meta && (
-                      <span className="shrink-0 font-mono text-[11px] text-zinc-500">
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--on-surface-subtle)]">
                         {item.meta}
                       </span>
                     )}
@@ -252,7 +270,9 @@ export function CommandPalette({
               Select
             </span>
           </div>
-          <span className="font-mono text-[10px] text-zinc-600">mdapp</span>
+          <span className="font-mono text-[10.5px] font-medium text-[var(--on-surface-subtle)]">
+            QuillMark
+          </span>
         </div>
       </div>
     </div>

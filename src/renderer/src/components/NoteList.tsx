@@ -2,7 +2,9 @@ import {
   ArrowUpDown,
   Bookmark,
   ClipboardCheck,
+  FileText,
   PanelLeft,
+  Plus,
   Search,
   SquarePen,
   Trash2,
@@ -63,26 +65,28 @@ export function NoteList({
   onCreateNote,
   onEmptyTrash
 }: NoteListProps) {
+  const hasSearch = Boolean(searchInput.trim())
+
   return (
     <section
       aria-label="Note list"
       style={{ width }}
-      className="flex h-full shrink-0 flex-col bg-[var(--surface-list)]"
+      className="flex h-full shrink-0 flex-col bg-[var(--surface-list)] select-none"
     >
-      {/* Top Header */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[var(--border-hairline)] px-2.5">
+      {/* Top Header (aligned h-11 across all 3 columns) */}
+      <div className="flex h-11 shrink-0 items-center justify-between border-b border-[var(--border-hairline)] px-2.5">
         <Tooltip label={sidebarOpen ? 'Hide Sidebar' : 'Show Sidebar'}>
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label="Toggle sidebar"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
           >
-            <PanelLeft className="h-[18px] w-[18px]" />
+            <PanelLeft className="h-4 w-4" />
           </button>
         </Tooltip>
 
-        <span className="truncate px-2 text-[13px] font-semibold tracking-tight text-[var(--on-surface)]">
+        <span className="truncate px-2 text-[12.5px] font-semibold tracking-[-0.015em] text-[var(--on-surface)]">
           {sectionTitle}
         </span>
 
@@ -93,9 +97,9 @@ export function NoteList({
               disabled={notes.length === 0}
               onClick={() => void onEmptyTrash?.()}
               aria-label="Empty Trash"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[var(--on-surface-muted)]"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[var(--on-surface-muted)]"
             >
-              <Trash2 className="h-[18px] w-[18px]" />
+              <Trash2 className="h-4 w-4" />
             </button>
           </Tooltip>
         ) : (
@@ -104,37 +108,38 @@ export function NoteList({
               type="button"
               onClick={onCreateNote}
               aria-label="New note"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]"
             >
-              <SquarePen className="h-[18px] w-[18px]" />
+              <SquarePen className="h-4 w-4" />
             </button>
           </Tooltip>
         )}
       </div>
 
       {/* Filter Input + Sort Selector */}
-      <div className="border-b border-[var(--border-hairline)] p-2.5">
+      <div className="border-b border-[var(--border-hairline)] px-2.5 py-2">
         <div className="relative flex w-full items-center">
           <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--on-surface-subtle)]" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Filter"
-            className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-input)] py-1.5 pr-7 pl-8 text-[12px] text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] focus:border-[var(--accent-blue)] focus:outline-none"
+            placeholder="Filter notes…"
+            className="h-7 w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-input)] pr-7 pl-8 text-[12px] text-[var(--on-surface)] transition-[border-color,box-shadow] placeholder:text-[var(--on-surface-subtle)] focus:border-[var(--accent-blue)] focus:ring-2 focus:ring-[var(--accent-blue)]/15 focus:outline-none"
           />
           {searchInput && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 cursor-pointer text-[var(--on-surface-subtle)] hover:text-[var(--on-surface)]"
+              aria-label="Clear filter"
+              className="absolute right-2 flex h-4 w-4 cursor-pointer items-center justify-center rounded text-[var(--on-surface-subtle)] hover:text-[var(--on-surface)]"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3 w-3" />
             </button>
           )}
         </div>
 
-        <div className="mt-2 flex items-center justify-between">
+        <div className="mt-1.5 flex items-center justify-between">
           <PopoverSelect
             value={sortOrder}
             options={SORT_OPTIONS}
@@ -143,7 +148,7 @@ export function NoteList({
             }
             onChange={onChangeSort}
           />
-          <span className="pr-1 text-[11px] tabular-nums text-[var(--on-surface-subtle)]">
+          <span className="pr-1 text-[10.5px] tabular-nums text-[var(--on-surface-subtle)]">
             {notes.length} {notes.length === 1 ? 'note' : 'notes'}
           </span>
         </div>
@@ -153,6 +158,7 @@ export function NoteList({
       <div className="flex-1 divide-y divide-[var(--border-hairline)] overflow-y-auto">
         {notes.map((note) => {
           const isSelected = note.id === selectedNoteId
+          const isUntitled = !note.title.trim()
           const progress = getChecklistProgress(note.body)
 
           return (
@@ -184,29 +190,36 @@ export function NoteList({
                     className="mt-[2px] h-3.5 w-3.5 shrink-0"
                   />
                 ) : null}
-                <span className="line-clamp-2 flex-1 text-[13px] leading-snug font-semibold tracking-tight text-[var(--on-surface)]">
-                  {note.title || 'Untitled Note'}
+                <span
+                  className={cn(
+                    'line-clamp-2 flex-1 text-[13px] leading-[18px] font-semibold tracking-[-0.012em]',
+                    isUntitled
+                      ? 'font-medium text-[var(--on-surface-muted)] italic'
+                      : 'text-[var(--on-surface)]'
+                  )}
+                >
+                  {note.title.trim() || 'Untitled Note'}
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-1">
-                <span className="mr-0.5 text-[11px] font-medium text-[var(--accent-blue)]">
+                <span className="mr-0.5 text-[11px] font-medium tabular-nums text-[var(--accent-blue)]">
                   {formatRelativeTime(note.updatedAt)}
                 </span>
 
                 {progress && (
-                  <span className="mr-0.5 inline-flex items-center gap-1 text-[11px] tabular-nums text-[var(--on-surface-muted)]">
+                  <span className="mr-0.5 inline-flex items-center gap-1 text-[10.5px] tabular-nums text-[var(--on-surface-muted)]">
                     <ClipboardCheck className="h-3 w-3 shrink-0" />
                     <span className="h-[5px] w-7 overflow-hidden rounded-full border border-[var(--border-pill)] bg-[var(--surface-input)]">
                       <span
                         style={{
                           width: `${Math.round((progress.completed / progress.total) * 100)}%`
                         }}
-                        className="block h-full rounded-full bg-[var(--on-surface-muted)]"
+                        className="block h-full rounded-full bg-[var(--on-surface-muted)] transition-[width] duration-200"
                       />
                     </span>
                     <span>
-                      {progress.completed} of {progress.total}
+                      {progress.completed}/{progress.total}
                     </span>
                   </span>
                 )}
@@ -224,7 +237,7 @@ export function NoteList({
                 ))}
               </div>
 
-              <span className="truncate text-[12px] leading-[17px] text-[var(--on-surface-muted)]">
+              <span className="truncate text-[11.5px] leading-[16px] text-[var(--on-surface-muted)]">
                 {extractExcerpt(note.body, 88)}
               </span>
             </button>
@@ -232,10 +245,48 @@ export function NoteList({
         })}
 
         {notes.length === 0 && (
-          <div className="px-4 py-14 text-center">
-            <p className="text-xs text-[var(--on-surface-subtle)]">
-              {searchInput.trim() ? 'No matching notes' : 'No notes yet'}
+          <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
+            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--on-surface-subtle)]">
+              {hasSearch ? (
+                <Search className="h-4 w-4" />
+              ) : isTrashView ? (
+                <Trash2 className="h-4 w-4" />
+              ) : (
+                <FileText className="h-4 w-4" />
+              )}
+            </div>
+            <p className="text-[12.5px] font-medium text-[var(--on-surface-muted)]">
+              {hasSearch
+                ? 'No matching notes'
+                : isTrashView
+                  ? 'Trash is empty'
+                  : 'No notes yet'}
             </p>
+            <p className="mt-0.5 text-[11px] text-[var(--on-surface-subtle)]">
+              {hasSearch
+                ? 'Try a different keyword or clear the filter.'
+                : isTrashView
+                  ? 'Deleted notes appear here before permanent removal.'
+                  : 'Create your first note in this collection.'}
+            </p>
+            {hasSearch ? (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                className="mt-3 inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[var(--border-pill)] bg-[var(--surface-elevated)] px-2.5 text-[11.5px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-hover)]"
+              >
+                Clear filter
+              </button>
+            ) : !isTrashView ? (
+              <button
+                type="button"
+                onClick={onCreateNote}
+                className="mt-3 inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[var(--border-pill)] bg-[var(--surface-elevated)] px-2.5 text-[11.5px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-hover)]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                New Note
+              </button>
+            ) : null}
           </div>
         )}
       </div>

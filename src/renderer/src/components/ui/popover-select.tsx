@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
 export interface PopoverSelectOption<T extends string> {
@@ -61,21 +61,29 @@ export function PopoverSelect<T extends string>({
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'inline-flex h-6 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[12px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none',
+          'inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-[12px] font-medium text-[var(--on-surface)] transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none',
           open
-            ? 'border border-[var(--accent-blue)]/60 bg-[var(--surface-active)]'
+            ? 'border border-[var(--accent-blue)]/55 bg-[var(--surface-active)]'
             : 'border border-transparent'
         )}
       >
         {selected?.icon ?? triggerIcon}
-        <span className="max-w-32 truncate leading-none pt-[0.5px]">
+        <span className="max-w-32 truncate pt-[0.5px] leading-none">
           {selected ? selected.label : placeholder}
         </span>
-        <ChevronDown className="h-3 w-3 text-zinc-400" />
+        <ChevronDown
+          className={cn(
+            'h-3 w-3 text-[var(--on-surface-subtle)] transition-transform duration-150',
+            open && 'rotate-180 text-[var(--on-surface)]'
+          )}
+        />
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 z-50 mt-1 min-w-44 overflow-hidden rounded-lg border border-[var(--border-pill)] bg-[var(--surface-popover)] p-1 shadow-2xl backdrop-blur-md">
+        <div
+          style={{ boxShadow: 'var(--shadow-popover)' }}
+          className="animate-pop absolute top-full left-0 z-50 mt-1.5 min-w-44 overflow-hidden rounded-lg border border-[var(--border-pill)] bg-[var(--surface-popover)] p-1 backdrop-blur-md"
+        >
           {options.map((opt) => {
             const isSelected = opt.value === value
             return (
@@ -87,9 +95,9 @@ export function PopoverSelect<T extends string>({
                   setOpen(false)
                 }}
                 className={cn(
-                  'flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
+                  'flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-[12px] transition-colors',
                   isSelected
-                    ? 'bg-[var(--surface-active)] font-semibold text-[var(--on-surface)]'
+                    ? 'bg-[var(--surface-active)] font-medium text-[var(--on-surface)]'
                     : 'text-[var(--on-surface-body)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
                 )}
               >
@@ -97,11 +105,13 @@ export function PopoverSelect<T extends string>({
                   {opt.icon ?? <span className="h-3.5 w-3.5 shrink-0" />}
                   <span className="truncate">{opt.label}</span>
                 </span>
-                {opt.shortcut && (
-                  <span className="shrink-0 font-mono text-[10.5px] text-[var(--on-surface-subtle)]">
-                    ({opt.shortcut})
+                {opt.shortcut ? (
+                  <span className="shrink-0 font-mono text-[10px] text-[var(--on-surface-subtle)]">
+                    {opt.shortcut}
                   </span>
-                )}
+                ) : isSelected ? (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent-blue)]" />
+                ) : null}
               </button>
             )
           })}

@@ -66,18 +66,18 @@ export function ResizeHandle({
       }}
       title="Drag to resize (double-click to reset)"
       className={cn(
-        'group relative z-20 w-px shrink-0 cursor-col-resize bg-[var(--border-hairline)] transition-colors',
+        'group relative z-20 w-px shrink-0 cursor-col-resize bg-[var(--border-hairline)] transition-colors duration-150',
         dragging && 'bg-[var(--accent-blue)]',
         className
       )}
     >
-      {/* Wider invisible hit area + subtle highlight bar on hover */}
+      {/* Wider invisible hit area + subtle delayed highlight bar on hover */}
       <div
         className={cn(
-          'absolute inset-y-0 -right-[3px] -left-[3px] transition-colors',
+          'absolute inset-y-0 -right-[3px] -left-[3px] transition-colors duration-150',
           dragging
-            ? 'bg-[#60A5FA]/20'
-            : 'group-hover:bg-[#60A5FA]/25'
+            ? 'bg-[var(--accent-blue)]/25'
+            : 'group-hover:bg-[var(--accent-blue)]/20 group-hover:delay-75'
         )}
       />
     </div>

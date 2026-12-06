@@ -13,12 +13,14 @@ import {
   Columns2,
   Download,
   Eye,
+  FileText,
   Folder,
   Maximize2,
   Minimize2,
   PauseCircle,
   Pencil,
   PlayCircle,
+  Plus,
   RotateCcw,
   Trash2,
   X,
@@ -40,8 +42,8 @@ const darkEditorTheme = EditorView.theme(
   {
     '&': {
       height: '100%',
-      backgroundColor: '#0B0B0D',
-      color: '#D0D0D7',
+      backgroundColor: '#0b0b0d',
+      color: '#d2d2d9',
       fontSize: '16px'
     },
     '.cm-scroller': {
@@ -49,7 +51,7 @@ const darkEditorTheme = EditorView.theme(
         "'SF Mono', 'SFMono-Regular', 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Menlo, monospace",
       fontWeight: '400',
       lineHeight: '28px',
-      paddingTop: '18px',
+      paddingTop: '16px',
       paddingBottom: '64px'
     },
     '.cm-content': {
@@ -58,20 +60,20 @@ const darkEditorTheme = EditorView.theme(
       paddingRight: '24px'
     },
     '.cm-gutters': {
-      backgroundColor: '#0B0B0D',
-      color: 'rgba(110, 110, 120, 0.7)',
-      fontSize: '13px',
+      backgroundColor: '#0b0b0d',
+      color: 'rgba(105, 105, 116, 0.72)',
+      fontSize: '12.5px',
       borderRight: 'none',
-      minWidth: '44px',
+      minWidth: '40px',
       userSelect: 'none'
     },
     '.cm-activeLineGutter': {
       backgroundColor: 'transparent',
-      color: '#ECECEF'
+      color: '#ededf0'
     },
     '.cm-activeLine': {
-      backgroundColor: 'rgba(26, 26, 32, 0.5)',
-      boxShadow: 'inset 2px 0 0 rgba(96, 165, 250, 0.8)'
+      backgroundColor: 'rgba(28, 29, 36, 0.55)',
+      boxShadow: 'inset 2px 0 0 rgba(96, 165, 250, 0.85)'
     },
     '.cm-selectionBackground, ::selection': {
       backgroundColor: 'rgba(96, 165, 250, 0.25) !important'
@@ -87,8 +89,8 @@ const lightEditorTheme = EditorView.theme(
   {
     '&': {
       height: '100%',
-      backgroundColor: '#FFFFFF',
-      color: '#32323A',
+      backgroundColor: '#ffffff',
+      color: '#32333b',
       fontSize: '16px'
     },
     '.cm-scroller': {
@@ -96,7 +98,7 @@ const lightEditorTheme = EditorView.theme(
         "'SF Mono', 'SFMono-Regular', 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Menlo, monospace",
       fontWeight: '400',
       lineHeight: '28px',
-      paddingTop: '18px',
+      paddingTop: '16px',
       paddingBottom: '64px'
     },
     '.cm-content': {
@@ -105,20 +107,20 @@ const lightEditorTheme = EditorView.theme(
       paddingRight: '24px'
     },
     '.cm-gutters': {
-      backgroundColor: '#FFFFFF',
-      color: '#9CA3AF',
-      fontSize: '13px',
+      backgroundColor: '#ffffff',
+      color: '#9ca3af',
+      fontSize: '12.5px',
       borderRight: 'none',
-      minWidth: '44px',
+      minWidth: '40px',
       userSelect: 'none'
     },
     '.cm-activeLineGutter': {
       backgroundColor: 'transparent',
-      color: '#18181B'
+      color: '#16161a'
     },
     '.cm-activeLine': {
-      backgroundColor: 'rgba(37, 99, 235, 0.05)',
-      boxShadow: 'inset 2px 0 0 rgba(37, 99, 235, 0.7)'
+      backgroundColor: 'rgba(37, 99, 235, 0.045)',
+      boxShadow: 'inset 2px 0 0 rgba(37, 99, 235, 0.75)'
     },
     '.cm-selectionBackground, ::selection': {
       backgroundColor: 'rgba(37, 99, 235, 0.18) !important'
@@ -136,16 +138,16 @@ const darkHighlightStyle = HighlightStyle.define([
   { tag: lezerTags.heading3, color: '#F472B6', fontWeight: '500' },
   { tag: lezerTags.heading, color: '#F472B6', fontWeight: '500' },
   { tag: lezerTags.strong, color: '#60A5FA', fontWeight: '600' },
-  { tag: lezerTags.emphasis, color: '#ECECEF', fontStyle: 'italic' },
+  { tag: lezerTags.emphasis, color: '#EDEDF0', fontStyle: 'italic' },
   { tag: lezerTags.link, color: '#60A5FA', textDecoration: 'underline' },
   { tag: lezerTags.url, color: '#60A5FA' },
   { tag: lezerTags.monospace, color: '#34D399' },
-  { tag: lezerTags.quote, color: '#94949E', fontStyle: 'italic' },
+  { tag: lezerTags.quote, color: '#94949F', fontStyle: 'italic' },
   { tag: lezerTags.list, color: '#60A5FA' },
-  { tag: lezerTags.meta, color: '#6E6E78' },
+  { tag: lezerTags.meta, color: '#696974' },
   { tag: lezerTags.keyword, color: '#A78BFA' },
   { tag: lezerTags.string, color: '#34D399' },
-  { tag: lezerTags.comment, color: '#6E6E78', fontStyle: 'italic' }
+  { tag: lezerTags.comment, color: '#696974', fontStyle: 'italic' }
 ])
 
 const lightHighlightStyle = HighlightStyle.define([
@@ -154,16 +156,16 @@ const lightHighlightStyle = HighlightStyle.define([
   { tag: lezerTags.heading3, color: '#DB2777', fontWeight: '600' },
   { tag: lezerTags.heading, color: '#DB2777', fontWeight: '600' },
   { tag: lezerTags.strong, color: '#2563EB', fontWeight: '600' },
-  { tag: lezerTags.emphasis, color: '#18181B', fontStyle: 'italic' },
+  { tag: lezerTags.emphasis, color: '#16161A', fontStyle: 'italic' },
   { tag: lezerTags.link, color: '#2563EB', textDecoration: 'underline' },
   { tag: lezerTags.url, color: '#2563EB' },
   { tag: lezerTags.monospace, color: '#059669' },
-  { tag: lezerTags.quote, color: '#646470', fontStyle: 'italic' },
+  { tag: lezerTags.quote, color: '#62636F', fontStyle: 'italic' },
   { tag: lezerTags.list, color: '#2563EB' },
-  { tag: lezerTags.meta, color: '#8B8B97' },
+  { tag: lezerTags.meta, color: '#8C8D99' },
   { tag: lezerTags.keyword, color: '#7C3AED' },
   { tag: lezerTags.string, color: '#059669' },
-  { tag: lezerTags.comment, color: '#8B8B97', fontStyle: 'italic' }
+  { tag: lezerTags.comment, color: '#8C8D99', fontStyle: 'italic' }
 ])
 
 const darkExtensions = [
@@ -439,6 +441,14 @@ export function EditorPane({
       .slice(0, 6)
   }, [allTags, note, newTag])
 
+  const stats = useMemo(() => {
+    const trimmed = draftBody.trim()
+    const words = trimmed ? trimmed.split(/\s+/).length : 0
+    const chars = draftBody.length
+    const lines = draftBody ? draftBody.split('\n').length : 1
+    return { words, chars, lines }
+  }, [draftBody])
+
   async function handleAddTagValue(name: string) {
     const cleaned = name.trim().replace(/^#+/, '')
     if (!cleaned) return
@@ -454,34 +464,34 @@ export function EditorPane({
 
   return (
     <main className="@container flex min-w-0 flex-1 flex-col bg-[var(--surface)]">
-      {/* Top Toolbar (container-responsive so icons never overlap on narrow panes) */}
-      <header className="flex h-12 shrink-0 items-center justify-between gap-1.5 px-2.5 @[460px]:px-3.5">
+      {/* Top Toolbar (aligned h-11 header across all 3 columns, container-responsive) */}
+      <header className="flex h-11 shrink-0 items-center justify-between gap-1.5 border-b border-[var(--border-hairline)] px-2.5 @[460px]:px-3.5 select-none">
         <div className="flex shrink-0 items-center gap-0.5 @[460px]:gap-1">
           <Tooltip label={zenMode ? 'Exit Focus Mode' : 'Expand Editor'}>
             <button
               type="button"
               onClick={onToggleZenMode}
               aria-label="Expand editor"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] @[460px]:h-9 @[460px]:w-9"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] @[460px]:h-8 @[460px]:w-8"
             >
               {zenMode ? (
-                <Minimize2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                <Minimize2 className="h-4 w-4" />
               ) : (
-                <Maximize2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                <Maximize2 className="h-4 w-4" />
               )}
             </button>
           </Tooltip>
 
-          <div className="hidden items-center gap-1 @[460px]:flex">
+          <div className="hidden items-center gap-0.5 @[460px]:flex">
             <Tooltip label="Previous Note">
               <button
                 type="button"
                 disabled={!canGoBack}
                 onClick={onGoBack}
                 aria-label="Back"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
               >
-                <ArrowLeft className="h-[18px] w-[18px]" />
+                <ArrowLeft className="h-4 w-4" />
               </button>
             </Tooltip>
 
@@ -491,18 +501,12 @@ export function EditorPane({
                 disabled={!canGoForward}
                 onClick={onGoForward}
                 aria-label="Forward"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
               >
-                <ArrowRight className="h-[18px] w-[18px]" />
+                <ArrowRight className="h-4 w-4" />
               </button>
             </Tooltip>
           </div>
-
-          {note && saveState === 'saving' && (
-            <span className="ml-1 hidden text-[11px] text-[var(--on-surface-subtle)] @[540px]:inline">
-              Saving…
-            </span>
-          )}
         </div>
 
         {/* 3-Way View Mode Toggle */}
@@ -528,13 +532,13 @@ export function EditorPane({
                   aria-selected={active}
                   onClick={() => onChangeViewMode(tab.id)}
                   className={cn(
-                    'relative inline-flex h-8 w-9 cursor-pointer items-center justify-center rounded-none transition-colors @[460px]:w-12',
+                    'relative inline-flex h-7 w-9 cursor-pointer items-center justify-center rounded-none transition-colors @[460px]:w-11',
                     active
                       ? 'bg-[var(--surface-tab-active)] text-[var(--on-surface)]'
                       : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]'
                   )}
                 >
-                  <Icon className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                  <Icon className="h-4 w-4" />
                   {active && (
                     <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent-blue)]" />
                   )}
@@ -552,9 +556,9 @@ export function EditorPane({
                 <button
                   type="button"
                   onClick={() => void onExportNote()}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] @[460px]:h-9 @[460px]:w-9"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] @[460px]:h-8 @[460px]:w-8"
                 >
-                  <Download className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                  <Download className="h-4 w-4" />
                 </button>
               </Tooltip>
               <Tooltip label={note.isPinned ? 'Unpin Note' : 'Pin Note'}>
@@ -562,17 +566,14 @@ export function EditorPane({
                   type="button"
                   onClick={onTogglePin}
                   className={cn(
-                    'flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors @[460px]:h-9 @[460px]:w-9',
+                    'flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors @[460px]:h-8 @[460px]:w-8',
                     note.isPinned
                       ? 'bg-[var(--accent-blue)]/15 text-[var(--accent-blue)]'
                       : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)]'
                   )}
                 >
                   <Bookmark
-                    className={cn(
-                      'h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]',
-                      note.isPinned && 'fill-current'
-                    )}
+                    className={cn('h-4 w-4', note.isPinned && 'fill-current')}
                   />
                 </button>
               </Tooltip>
@@ -582,18 +583,18 @@ export function EditorPane({
                     <button
                       type="button"
                       onClick={onRestoreNote}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--accent-green)] transition-colors hover:bg-[var(--accent-green)]/15 @[460px]:h-9 @[460px]:w-9"
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--accent-green)] transition-colors hover:bg-[var(--accent-green)]/15 @[460px]:h-8 @[460px]:w-8"
                     >
-                      <RotateCcw className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                      <RotateCcw className="h-4 w-4" />
                     </button>
                   </Tooltip>
                   <Tooltip label="Delete Forever">
                     <button
                       type="button"
                       onClick={onDeleteNotePermanently}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--accent-red)] transition-colors hover:bg-[var(--accent-red)]/15 @[460px]:h-9 @[460px]:w-9"
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--accent-red)] transition-colors hover:bg-[var(--accent-red)]/15 @[460px]:h-8 @[460px]:w-8"
                     >
-                      <Trash2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </Tooltip>
                 </>
@@ -602,9 +603,9 @@ export function EditorPane({
                   <button
                     type="button"
                     onClick={onTrashNote}
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)] @[460px]:h-9 @[460px]:w-9"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--accent-red)]/15 hover:text-[var(--accent-red)] @[460px]:h-8 @[460px]:w-8"
                   >
-                    <Trash2 className="h-[17px] w-[17px] @[460px]:h-[18px] @[460px]:w-[18px]" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </Tooltip>
               )}
@@ -642,24 +643,24 @@ export function EditorPane({
           )}
 
           {/* Compact Note Header */}
-          <div className="flex flex-col gap-1.5 border-b border-[var(--border-hairline)] px-5 pt-1.5 pb-2.5">
+          <div className="flex flex-col gap-1.5 border-b border-[var(--border-hairline)] px-5 pt-2.5 pb-2.5">
             <input
               type="text"
               value={draftTitle}
               onChange={(e) => onTitleChange(e.target.value)}
               placeholder="Untitled Note"
-              className="w-full border-0 bg-transparent p-0 text-[20px] leading-[26px] font-semibold tracking-[-0.025em] text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] focus:outline-none"
+              className="w-full border-0 bg-transparent p-0 text-[20px] leading-[26px] font-semibold tracking-[-0.024em] text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] focus:outline-none"
             />
 
-            <div className="flex flex-col gap-1.5 text-[11px] lg:@[520px]:flex-row lg:@[520px]:flex-wrap lg:@[520px]:items-center lg:@[520px]:gap-2">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-col gap-1.5 text-[11px] @[520px]:flex-row @[520px]:flex-wrap @[520px]:items-center @[520px]:gap-2">
+              <div className="flex items-center gap-1.5">
                 <PopoverSelect
                   value={note.notebookId ?? ''}
                   options={notebookOptions}
                   onChange={(val) => onChangeNotebook(val || null)}
                 />
 
-                <span className="text-[var(--border-hairline)]" aria-hidden="true">
+                <span className="text-[var(--on-surface-subtle)]/50" aria-hidden="true">
                   ·
                 </span>
 
@@ -678,16 +679,16 @@ export function EditorPane({
                     <span
                       key={tag.id}
                       className={cn(
-                        'group/tag inline-flex items-center justify-center gap-1 rounded-full border px-2 pt-[4px] pb-[3px] text-[10.5px] leading-none font-medium transition-colors hover:text-[var(--on-surface)]',
+                        'inline-flex items-center justify-center gap-1 rounded-full border pl-2 pr-1.5 pt-[4px] pb-[3px] text-[10.5px] leading-none font-medium transition-colors hover:border-[var(--on-surface-subtle)]/60 hover:text-[var(--on-surface)]',
                         color.pill
                       )}
                     >
                       <span>{tag.name}</span>
                       <button
                         type="button"
-                        onClick={() => onRemoveTag(tag.id)}
-                        title={`Remove ${tag.name}`}
-                        className="-mr-1 hidden cursor-pointer text-[var(--on-surface-muted)] hover:text-[var(--on-surface)] group-hover/tag:inline-flex"
+                        onClick={() => void onRemoveTag(tag.id)}
+                        aria-label={`Remove ${tag.name}`}
+                        className="inline-flex cursor-pointer items-center justify-center rounded-full opacity-45 transition-opacity hover:text-[var(--on-surface)] hover:opacity-100"
                       >
                         <X className="h-2.5 w-2.5" />
                       </button>
@@ -714,12 +715,15 @@ export function EditorPane({
                         }
                       }}
                       placeholder="Add Tags"
-                      className="h-5 w-20 rounded bg-transparent px-1 text-[11px] text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] transition-colors hover:text-[var(--on-surface-muted)] focus:w-28 focus:bg-[var(--surface-input)] focus:outline-none"
+                      className="h-5 w-20 rounded bg-transparent px-1.5 text-[11px] text-[var(--on-surface)] placeholder:text-[var(--on-surface-subtle)] transition-[width,background-color] duration-150 hover:placeholder:text-[var(--on-surface-muted)] focus:w-28 focus:bg-[var(--surface-input)] focus:outline-none"
                     />
                   </form>
 
                   {tagMenuOpen && tagSuggestions.length > 0 && (
-                    <div className="absolute top-full left-0 z-50 mt-1 w-44 overflow-hidden rounded-lg border border-[var(--border-pill)] bg-[var(--surface-popover)] p-1 shadow-2xl backdrop-blur-md">
+                    <div
+                      style={{ boxShadow: 'var(--shadow-popover)' }}
+                      className="animate-pop absolute top-full left-0 z-50 mt-1 w-44 overflow-hidden rounded-lg border border-[var(--border-pill)] bg-[var(--surface-popover)] p-1 backdrop-blur-md"
+                    >
                       {tagSuggestions.map((tag) => {
                         const color = getTagColor(tag.name)
                         return (
@@ -728,17 +732,20 @@ export function EditorPane({
                             type="button"
                             onMouseDown={(e) => {
                               e.preventDefault()
-                              handleAddTagValue(tag.name)
+                              void handleAddTagValue(tag.name)
                             }}
-                            className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-1 text-left text-xs text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]"
+                            className="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-left text-xs text-[var(--on-surface-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]"
                           >
-                            <span className="flex items-center gap-2">
+                            <span className="flex min-w-0 items-center gap-2">
                               <span
-                                className={cn('h-2 w-2 rounded-full', color.dot)}
+                                className={cn(
+                                  'h-2 w-2 shrink-0 rounded-full',
+                                  color.dot
+                                )}
                               />
                               <span className="truncate">{tag.name}</span>
                             </span>
-                            <span className="font-mono text-[10px] text-[var(--on-surface-subtle)]">
+                            <span className="font-mono text-[10px] tabular-nums text-[var(--on-surface-subtle)]">
                               {tag.noteCount}
                             </span>
                           </button>
@@ -815,13 +822,65 @@ export function EditorPane({
               </div>
             )}
           </div>
+
+          {/* Whisper-Quiet Bottom Status Bar (h-9 aligned horizontally with Sidebar footer) */}
+          <footer className="flex h-9 shrink-0 items-center justify-between border-t border-[var(--border-hairline)] bg-[var(--surface)] px-4 text-[11px] tabular-nums text-[var(--on-surface-subtle)] select-none">
+            <div className="flex items-center gap-3">
+              <span>
+                {stats.words} {stats.words === 1 ? 'word' : 'words'}
+              </span>
+              <span aria-hidden="true" className="opacity-40">
+                ·
+              </span>
+              <span>{stats.chars} chars</span>
+              <span
+                aria-hidden="true"
+                className="hidden opacity-40 @[460px]:inline"
+              >
+                ·
+              </span>
+              <span className="hidden @[460px]:inline">
+                {stats.lines} {stats.lines === 1 ? 'line' : 'lines'}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className={cn(
+                    'h-1.5 w-1.5 rounded-full transition-colors',
+                    saveState === 'saving'
+                      ? 'bg-[var(--accent-amber)]'
+                      : 'bg-[var(--accent-green)]/80'
+                  )}
+                />
+                <span>{saveState === 'saving' ? 'Saving…' : 'Saved'}</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="hidden opacity-40 @[520px]:inline"
+              >
+                ·
+              </span>
+              <span className="hidden font-mono text-[10.5px] @[520px]:inline">
+                Markdown · UTF-8
+              </span>
+            </div>
+          </footer>
         </>
       ) : (
-        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-          <p className="text-sm font-medium text-[var(--on-surface-muted)]">
+        <div className="flex flex-1 flex-col items-center justify-center p-8 text-center select-none">
+          <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--on-surface-subtle)]">
+            <FileText className="h-5 w-5" />
+          </div>
+          <p className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--on-surface)]">
             No note selected
           </p>
-          <Button onClick={onCreateNote} className="mt-4">
+          <p className="mt-1 max-w-xs text-[12px] text-[var(--on-surface-subtle)]">
+            Select a note from the list or start a fresh Markdown note.
+          </p>
+          <Button onClick={onCreateNote} className="mt-4 gap-1.5">
+            <Plus className="h-3.5 w-3.5" />
             New Note
           </Button>
         </div>
