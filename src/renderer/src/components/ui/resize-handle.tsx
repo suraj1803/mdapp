@@ -4,18 +4,26 @@ import { cn } from '../../lib/utils'
 interface ResizeHandleProps {
   onResize: (deltaX: number) => void
   onReset?: () => void
+  onDraggingChange?: (dragging: boolean) => void
   className?: string
 }
 
 export function ResizeHandle({
   onResize,
   onReset,
+  onDraggingChange,
   className
 }: ResizeHandleProps) {
   const [dragging, setDragging] = useState(false)
   const lastXRef = useRef(0)
   const onResizeRef = useRef(onResize)
   onResizeRef.current = onResize
+  const onDraggingChangeRef = useRef(onDraggingChange)
+  onDraggingChangeRef.current = onDraggingChange
+
+  useEffect(() => {
+    onDraggingChangeRef.current?.(dragging)
+  }, [dragging])
 
   useEffect(() => {
     if (!dragging) return

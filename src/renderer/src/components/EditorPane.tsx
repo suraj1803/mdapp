@@ -179,6 +179,7 @@ export function EditorPane({
   const [newTag, setNewTag] = useState('')
   const tagPopoverRef = useRef<HTMLDivElement>(null)
   const splitContainerRef = useRef<HTMLDivElement>(null)
+  const [isSplitting, setIsSplitting] = useState(false)
   const [splitRatio, setSplitRatio] = useState<number>(() => {
     const saved = Number(localStorage.getItem('quillmark:split-ratio'))
     return saved >= 25 && saved <= 75 ? saved : 50
@@ -528,7 +529,7 @@ export function EditorPane({
             </div>
           </div>
 
-          {/* Split Editor & Preview */}
+          {/* Split Editor & Preview with smooth transitions */}
           <div
             ref={splitContainerRef}
             className="flex min-h-0 flex-1 overflow-hidden"
@@ -542,7 +543,10 @@ export function EditorPane({
                 }
                 className={cn(
                   'min-h-0 min-w-0 overflow-hidden bg-[#0B0B0D]',
-                  viewMode !== 'split' && 'flex-1'
+                  viewMode !== 'split' && 'flex-1',
+                  isSplitting
+                    ? 'transition-none'
+                    : 'transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
                 )}
               >
                 <CodeMirror
@@ -565,6 +569,7 @@ export function EditorPane({
 
             {viewMode === 'split' && (
               <ResizeHandle
+                onDraggingChange={setIsSplitting}
                 onResize={(deltaX) => {
                   const totalWidth = splitContainerRef.current?.clientWidth
                   if (!totalWidth) return

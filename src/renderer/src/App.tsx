@@ -27,6 +27,7 @@ export default function App() {
 
   const [activeNav, setActiveNav] = useState<ActiveNav>({ type: 'all' })
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [isResizing, setIsResizing] = useState(false)
   const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
     const saved = Number(localStorage.getItem('quillmark:sidebar-width'))
     return saved >= 160 && saved <= 360 ? saved : 208
@@ -306,56 +307,79 @@ export default function App() {
     await refreshData(selectedNote.id)
   }
 
+  const showSidebar = !zenMode && sidebarOpen
+  const showNoteList = !zenMode
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#0b0b0d] text-[#e4e6eb]">
-      {!zenMode && sidebarOpen && (
-        <>
-          <Sidebar
-            width={sidebarWidth}
-            notebooks={notebooks}
-            tags={tags}
-            totalNotesCount={totalNotesCount}
-            pinnedNotesCount={pinnedNotesCount}
-            statusCounts={statusCounts}
-            activeNav={activeNav}
-            onSelectNav={setActiveNav}
-            onOpenCommandPalette={() => setCommandOpen(true)}
-            onCreateNotebook={handleCreateNotebook}
-            onRenameNotebook={handleRenameNotebook}
-            onDeleteNotebook={handleDeleteNotebook}
-          />
-          <ResizeHandle
-            onResize={(delta) =>
-              setSidebarWidth((w) => Math.min(360, Math.max(160, w + delta)))
-            }
-            onReset={() => setSidebarWidth(208)}
-          />
-        </>
+    <div className="flex h-screen w-screen overflow-hidden bg-[#0B0B0D] text-[#ECECEF]">
+      {/* Animated Sidebar Pane */}
+      <div
+        style={{ width: showSidebar ? sidebarWidth : 0 }}
+        className={`h-full shrink-0 overflow-hidden ${
+          isResizing
+            ? 'transition-none'
+            : 'transition-[width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
+        } ${showSidebar ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+      >
+        <Sidebar
+          width={sidebarWidth}
+          notebooks={notebooks}
+          tags={tags}
+          totalNotesCount={totalNotesCount}
+          pinnedNotesCount={pinnedNotesCount}
+          statusCounts={statusCounts}
+          activeNav={activeNav}
+          onSelectNav={setActiveNav}
+          onOpenCommandPalette={() => setCommandOpen(true)}
+          onCreateNotebook={handleCreateNotebook}
+          onRenameNotebook={handleRenameNotebook}
+          onDeleteNotebook={handleDeleteNotebook}
+        />
+      </div>
+
+      {showSidebar && (
+        <ResizeHandle
+          onDraggingChange={setIsResizing}
+          onResize={(delta) =>
+            setSidebarWidth((w) => Math.min(360, Math.max(160, w + delta)))
+          }
+          onReset={() => setSidebarWidth(208)}
+        />
       )}
 
-      {!zenMode && (
-        <>
-          <NoteList
-            width={noteListWidth}
-            notes={sortedNotes}
-            selectedNoteId={selectedNoteId}
-            sectionTitle={sectionTitle}
-            searchInput={searchInput}
-            sortOrder={sortOrder}
-            sidebarOpen={sidebarOpen}
-            onToggleSidebar={() => setSidebarOpen((open) => !open)}
-            onSearchChange={setSearchInput}
-            onCycleSort={handleCycleSort}
-            onSelectNote={selectNoteWithHistory}
-            onCreateNote={handleCreateNote}
-          />
-          <ResizeHandle
-            onResize={(delta) =>
-              setNoteListWidth((w) => Math.min(480, Math.max(220, w + delta)))
-            }
-            onReset={() => setNoteListWidth(288)}
-          />
-        </>
+      {/* Animated Note List Pane */}
+      <div
+        style={{ width: showNoteList ? noteListWidth : 0 }}
+        className={`h-full shrink-0 overflow-hidden ${
+          isResizing
+            ? 'transition-none'
+            : 'transition-[width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
+        } ${showNoteList ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+      >
+        <NoteList
+          width={noteListWidth}
+          notes={sortedNotes}
+          selectedNoteId={selectedNoteId}
+          sectionTitle={sectionTitle}
+          searchInput={searchInput}
+          sortOrder={sortOrder}
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen((open) => !open)}
+          onSearchChange={setSearchInput}
+          onCycleSort={handleCycleSort}
+          onSelectNote={selectNoteWithHistory}
+          onCreateNote={handleCreateNote}
+        />
+      </div>
+
+      {showNoteList && (
+        <ResizeHandle
+          onDraggingChange={setIsResizing}
+          onResize={(delta) =>
+            setNoteListWidth((w) => Math.min(480, Math.max(220, w + delta)))
+          }
+          onReset={() => setNoteListWidth(288)}
+        />
       )}
 
       <EditorPane
