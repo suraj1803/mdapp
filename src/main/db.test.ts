@@ -131,5 +131,14 @@ describe('NotesDatabase (node:sqlite)', () => {
     assert.equal(db.getNote(n2.id), null)
     assert.equal(db.listNotes().length, 1)
     assert.equal(db.listNotes()[0].id, n1.id)
+
+    db.addTagToNote(n1.id, 'important')
+    const copy = db.duplicateNote(n1.id)
+    assert.equal(copy.title, 'Keep Me (Copy)')
+    assert.equal(copy.notebookId, nb.id)
+    assert.deepEqual(
+      copy.tags.map((t) => t.name),
+      ['important']
+    )
   })
 })

@@ -41,6 +41,7 @@ interface NoteListProps {
   onSearchChange: (value: string) => void
   onChangeSort: (order: NoteSortOrder) => void
   onSelectNote: (id: string) => void
+  onNoteContextMenu: (note: Note) => Promise<void>
   onCreateNote: () => void
   onEmptyTrash?: () => Promise<void>
 }
@@ -58,6 +59,7 @@ export function NoteList({
   onSearchChange,
   onChangeSort,
   onSelectNote,
+  onNoteContextMenu,
   onCreateNote,
   onEmptyTrash
 }: NoteListProps) {
@@ -158,6 +160,10 @@ export function NoteList({
               key={note.id}
               type="button"
               onClick={() => onSelectNote(note.id)}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                void onNoteContextMenu(note)
+              }}
               className={cn(
                 'relative flex w-full cursor-pointer flex-col gap-1.5 rounded-none px-3.5 py-2.5 text-left transition-colors',
                 isSelected

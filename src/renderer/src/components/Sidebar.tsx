@@ -269,6 +269,17 @@ export function Sidebar({
             return (
               <div
                 key={nb.id}
+                onContextMenu={(e) => {
+                  e.preventDefault()
+                  void window.api.showNotebookContextMenu(nb.id).then((action) => {
+                    if (action === 'rename') {
+                      setEditingId(nb.id)
+                      setEditingName(nb.name)
+                    } else if (action === 'delete') {
+                      void onDeleteNotebook(nb.id)
+                    }
+                  })
+                }}
                 className={cn(
                   'group relative flex items-center justify-between rounded-none px-4 py-[5px] text-[12px] font-medium tracking-[-0.008em] transition-colors',
                   isSelected

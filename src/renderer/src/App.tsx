@@ -336,6 +336,30 @@ export default function App() {
     await refreshData(null)
   }
 
+  async function handleNoteContextMenu(note: Note) {
+    const action = await window.api.showNoteContextMenu(note.id)
+    if (!action) return
+
+    if (action === 'pin') {
+      await window.api.updateNote(note.id, { isPinned: !note.isPinned })
+      await refreshData(note.id)
+    } else if (action === 'duplicate') {
+      const copy = await window.api.duplicateNote(note.id)
+      await refreshData(copy.id)
+    } else if (action === 'export') {
+      await window.api.exportMarkdown(note.id)
+    } else if (action === 'trash') {
+      await window.api.trashNote(note.id)
+      await refreshData(selectedNoteId === note.id ? null : selectedNoteId)
+    } else if (action === 'restore') {
+      await window.api.restoreNote(note.id)
+      await refreshData(selectedNoteId === note.id ? null : selectedNoteId)
+    } else if (action === 'delete-permanent') {
+      await window.api.deleteNote(note.id)
+      await refreshData(selectedNoteId === note.id ? null : selectedNoteId)
+    }
+  }
+
   async function handleTogglePin() {
     if (!selectedNote) return
     await window.api.updateNote(selectedNote.id, { isPinned: !selectedNote.isPinned })
@@ -460,6 +484,7 @@ export default function App() {
           onSearchChange={setSearchInput}
           onChangeSort={setSortOrder}
           onSelectNote={selectNoteWithHistory}
+          onNoteContextMenu={handleNoteContextMenu}
           onCreateNote={handleCreateNote}
           onEmptyTrash={handleEmptyTrash}
         />

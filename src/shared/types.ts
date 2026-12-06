@@ -11,10 +11,14 @@ export const IPC_CHANNELS = {
   NOTES_GET: 'notes:get',
   NOTES_CREATE: 'notes:create',
   NOTES_UPDATE: 'notes:update',
+  NOTES_DUPLICATE: 'notes:duplicate',
   NOTES_TRASH: 'notes:trash',
   NOTES_RESTORE: 'notes:restore',
   NOTES_DELETE: 'notes:delete',
   NOTES_EMPTY_TRASH: 'notes:empty-trash',
+
+  CONTEXT_MENU_NOTE: 'context-menu:note',
+  CONTEXT_MENU_NOTEBOOK: 'context-menu:notebook',
 
   TAGS_LIST: 'tags:list',
   TAGS_ADD_TO_NOTE: 'tags:add-to-note',
@@ -110,6 +114,17 @@ export interface ExportResult {
   filePath?: string
 }
 
+export type NoteContextAction =
+  | 'pin'
+  | 'duplicate'
+  | 'export'
+  | 'trash'
+  | 'restore'
+  | 'delete-permanent'
+  | null
+
+export type NotebookContextAction = 'rename' | 'delete' | null
+
 /**
  * The typed API surface exposed by the Preload script on `window.api`.
  * React (Renderer) can ONLY talk to Electron (Main) through these methods.
@@ -127,10 +142,14 @@ export interface ElectronAPI {
   getNote: (id: string) => Promise<Note | null>
   createNote: (input?: CreateNoteInput) => Promise<Note>
   updateNote: (id: string, patch: UpdateNoteInput) => Promise<Note>
+  duplicateNote: (id: string) => Promise<Note>
   trashNote: (id: string) => Promise<void>
   restoreNote: (id: string) => Promise<Note>
   deleteNote: (id: string) => Promise<void>
   emptyTrash: () => Promise<void>
+
+  showNoteContextMenu: (noteId: string) => Promise<NoteContextAction>
+  showNotebookContextMenu: (notebookId: string) => Promise<NotebookContextAction>
 
   listTags: () => Promise<Tag[]>
   addTagToNote: (noteId: string, tagName: string) => Promise<Note>

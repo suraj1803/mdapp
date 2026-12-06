@@ -40,8 +40,8 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
   - Add **Trash** section in `Sidebar.tsx` with Restore and Delete Forever / Empty Trash actions.
 - [x] **8.2 Note List sort selector**
   - Wire a compact sort dropdown/toggle in `NoteList.tsx` (`Date Updated`, `Date Created`, `Title A–Z`).
-- [ ] **8.3 Native Right-Click Context Menus (`Menu.popup`)**
-  - Add Electron `Menu.buildFromTemplate` + `popup()` IPC for right-clicking notes (Pin, Duplicate, Export `.md`, Move to Trash) and notebooks (Rename, Delete).
+- [x] **8.3 Native Right-Click Context Menus (`Menu.popup`)**
+  - Add Electron `Menu.buildFromTemplate` + `popup()` IPC for right-clicking notes (Pin, Duplicate, Export `.md`, Move to Trash, Restore, Delete Forever) and notebooks (Rename, Delete).
 
 ---
 

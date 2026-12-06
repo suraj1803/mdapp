@@ -413,6 +413,26 @@ export class NotesDatabase {
     return updated
   }
 
+  duplicateNote(id: string): Note {
+    const existing = this.getNote(id)
+    if (!existing) {
+      throw new Error(`Note not found: ${id}`)
+    }
+
+    const copy = this.createNote({
+      notebookId: existing.notebookId,
+      title: `${existing.title} (Copy)`,
+      body: existing.body,
+      status: existing.status
+    })
+
+    for (const tag of existing.tags) {
+      this.addTagToNote(copy.id, tag.name)
+    }
+
+    return this.getNote(copy.id)!
+  }
+
   trashNote(id: string): void {
     this.db
       .prepare('UPDATE notes SET deleted_at = ?, is_pinned = 0 WHERE id = ?')

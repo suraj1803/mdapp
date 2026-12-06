@@ -1,12 +1,23 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, extname } from 'node:path'
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme, shell } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeTheme,
+  shell,
+  type MenuItemConstructorOptions
+} from 'electron'
 import {
   IPC_CHANNELS,
   type AppInfo,
   type CreateNoteInput,
   type ExportResult,
   type Note,
+  type NotebookContextAction,
+  type NoteContextAction,
   type NoteFilter,
   type PingResult,
   type ThemeMode,
@@ -84,6 +95,9 @@ export function registerIpcHandlers(db: NotesDatabase): void {
   ipcMain.handle(
     IPC_CHANNELS.NOTES_UPDATE,
     (_event, id: string, patch: UpdateNoteInput) => db.updateNote(id, patch)
+  )
+  ipcMain.handle(IPC_CHANNELS.NOTES_DUPLICATE, (_event, id: string) =>
+    db.duplicateNote(id)
   )
   ipcMain.handle(IPC_CHANNELS.NOTES_TRASH, (_event, id: string) =>
     db.trashNote(id)
@@ -200,6 +214,100 @@ export function registerIpcHandlers(db: NotesDatabase): void {
       if (isSafeExternalUrl(rawUrl)) {
         await shell.openExternal(rawUrl)
       }
+    }
+  )
+
+  // Native OS Right-Click Context Menus
+  ipcMain.handle(
+    IPC_CHANNELS.CONTEXT_MENU_NOTE,
+    (event, noteId: string): Promise<NoteContextAction> => {
+      const note = db.getNote(noteId)
+      const win = BrowserWindow.fromWebContents(event.sender)
+      if (!note || !win) return Promise.resolve(null)
+
+      return new Promise((resolve) => {
+        let chosen: NoteContextAction = null
+        const template: MenuItemConstructorOptions[] = note.deletedAt
+          ? [
+              {
+                label: 'Restore Note',
+                click: () => {
+                  chosen = 'restore'
+                }
+              },
+              { type: 'separator' },
+              {
+                label: 'Delete Forever',
+                click: () => {
+                  chosen = 'delete-permanent'
+                }
+              }
+            ]
+          : [
+              {
+                label: note.isPinned ? 'Unpin Note' : 'Pin Note',
+                click: () => {
+                  chosen = 'pin'
+                }
+              },
+              {
+                label: 'Duplicate Note',
+                click: () => {
+                  chosen = 'duplicate'
+                }
+              },
+              {
+                label: 'Export as Markdown…',
+                click: () => {
+                  chosen = 'export'
+                }
+              },
+              { type: 'separator' },
+              {
+                label: 'Move to Trash',
+                click: () => {
+                  chosen = 'trash'
+                }
+              }
+            ]
+
+        const menu = Menu.buildFromTemplate(template)
+        menu.popup({
+          window: win,
+          callback: () => resolve(chosen)
+        })
+      })
+    }
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.CONTEXT_MENU_NOTEBOOK,
+    (event, _notebookId: string): Promise<NotebookContextAction> => {
+      const win = BrowserWindow.fromWebContents(event.sender)
+      if (!win) return Promise.resolve(null)
+
+      return new Promise((resolve) => {
+        let chosen: NotebookContextAction = null
+        const menu = Menu.buildFromTemplate([
+          {
+            label: 'Rename Notebook',
+            click: () => {
+              chosen = 'rename'
+            }
+          },
+          { type: 'separator' },
+          {
+            label: 'Delete Notebook',
+            click: () => {
+              chosen = 'delete'
+            }
+          }
+        ])
+        menu.popup({
+          window: win,
+          callback: () => resolve(chosen)
+        })
+      })
     }
   )
 }
