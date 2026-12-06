@@ -305,7 +305,7 @@ export function EditorPane({
   }
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col bg-[#0B0B0D]">
+    <main className="@container flex min-w-0 flex-1 flex-col bg-[#0B0B0D]">
       {/* Top Toolbar */}
       <header className="grid h-12 shrink-0 grid-cols-3 items-center px-3.5">
         <div className="flex items-center gap-1 justify-self-start">
@@ -436,98 +436,102 @@ export function EditorPane({
               className="w-full border-0 bg-transparent p-0 text-[20px] leading-[26px] font-semibold tracking-[-0.025em] text-[#ECECEF] placeholder:text-[#6E6E78] focus:outline-none"
             />
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <PopoverSelect
-                value={note.notebookId ?? ''}
-                options={notebookOptions}
-                onChange={(val) => onChangeNotebook(val || null)}
-              />
+            <div className="flex flex-col gap-1.5 text-[11px] @[520px]:flex-row @[520px]:flex-wrap @[520px]:items-center @[520px]:gap-2">
+              <div className="flex items-center gap-2">
+                <PopoverSelect
+                  value={note.notebookId ?? ''}
+                  options={notebookOptions}
+                  onChange={(val) => onChangeNotebook(val || null)}
+                />
 
-              <span className="text-[#212128]" aria-hidden="true">
-                ·
-              </span>
+                <span className="text-[#212128]" aria-hidden="true">
+                  ·
+                </span>
 
-              <PopoverSelect
-                value={note.status}
-                options={statusOptions}
-                placeholder="No Status"
-                onChange={(val) => onChangeStatus(val)}
-              />
+                <PopoverSelect
+                  value={note.status}
+                  options={statusOptions}
+                  placeholder="No Status"
+                  onChange={(val) => onChangeStatus(val)}
+                />
+              </div>
 
-              {note.tags.map((tag) => {
-                const color = getTagColor(tag.name)
-                return (
-                  <span
-                    key={tag.id}
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded border px-1.5 py-0 text-[10.5px] leading-[16px] font-medium',
-                      color.pill
-                    )}
-                  >
-                    <span>{tag.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveTag(tag.id)}
-                      title={`Remove ${tag.name}`}
-                      className="-mr-0.5 cursor-pointer opacity-60 hover:opacity-100"
+              <div className="flex flex-wrap items-center gap-1.5">
+                {note.tags.map((tag) => {
+                  const color = getTagColor(tag.name)
+                  return (
+                    <span
+                      key={tag.id}
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded border px-1.5 py-0 text-[10.5px] leading-[16px] font-medium',
+                        color.pill
+                      )}
                     >
-                      <X className="h-2.5 w-2.5" />
-                    </button>
-                  </span>
-                )
-              })}
+                      <span>{tag.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveTag(tag.id)}
+                        title={`Remove ${tag.name}`}
+                        className="-mr-0.5 cursor-pointer opacity-60 hover:opacity-100"
+                      >
+                        <X className="h-2.5 w-2.5" />
+                      </button>
+                    </span>
+                  )
+                })}
 
-              {/* Zero-Shift Inline "Add Tags" Input */}
-              <div ref={tagPopoverRef} className="relative inline-flex items-center">
-                <form onSubmit={handleTagSubmit} className="inline-flex items-center">
-                  <input
-                    type="text"
-                    value={newTag}
-                    onFocus={() => setTagMenuOpen(true)}
-                    onChange={(e) => {
-                      setNewTag(e.target.value)
-                      setTagMenuOpen(true)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') {
-                        setNewTag('')
-                        setTagMenuOpen(false)
-                        e.currentTarget.blur()
-                      }
-                    }}
-                    placeholder="Add Tags"
-                    className="h-5 w-20 rounded bg-transparent px-1 text-[11px] text-[#ECECEF] placeholder:text-[#6E6E78] transition-colors hover:text-[#94949E] focus:w-28 focus:bg-[#17171C] focus:outline-none"
-                  />
-                </form>
+                {/* Zero-Shift Inline "Add Tags" Input */}
+                <div ref={tagPopoverRef} className="relative inline-flex items-center">
+                  <form onSubmit={handleTagSubmit} className="inline-flex items-center">
+                    <input
+                      type="text"
+                      value={newTag}
+                      onFocus={() => setTagMenuOpen(true)}
+                      onChange={(e) => {
+                        setNewTag(e.target.value)
+                        setTagMenuOpen(true)
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          setNewTag('')
+                          setTagMenuOpen(false)
+                          e.currentTarget.blur()
+                        }
+                      }}
+                      placeholder="Add Tags"
+                      className="h-5 w-20 rounded bg-transparent px-1 text-[11px] text-[#ECECEF] placeholder:text-[#6E6E78] transition-colors hover:text-[#94949E] focus:w-28 focus:bg-[#17171C] focus:outline-none"
+                    />
+                  </form>
 
-                {tagMenuOpen && tagSuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 z-50 mt-1 w-44 overflow-hidden rounded-lg border border-[#212128] bg-[#131317]/95 p-1 shadow-2xl backdrop-blur-md">
-                    {tagSuggestions.map((tag) => {
-                      const color = getTagColor(tag.name)
-                      return (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          onMouseDown={(e) => {
-                            e.preventDefault()
-                            handleAddTagValue(tag.name)
-                          }}
-                          className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-1 text-left text-xs text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF]"
-                        >
-                          <span className="flex items-center gap-2">
-                            <span
-                              className={cn('h-2 w-2 rounded-[2px]', color.dot)}
-                            />
-                            <span className="truncate">{tag.name}</span>
-                          </span>
-                          <span className="font-mono text-[10px] text-[#6E6E78]">
-                            {tag.noteCount}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
+                  {tagMenuOpen && tagSuggestions.length > 0 && (
+                    <div className="absolute top-full left-0 z-50 mt-1 w-44 overflow-hidden rounded-lg border border-[#212128] bg-[#131317]/95 p-1 shadow-2xl backdrop-blur-md">
+                      {tagSuggestions.map((tag) => {
+                        const color = getTagColor(tag.name)
+                        return (
+                          <button
+                            key={tag.id}
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault()
+                              handleAddTagValue(tag.name)
+                            }}
+                            className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-1 text-left text-xs text-[#94949E] transition-colors hover:bg-[#1A1A20] hover:text-[#ECECEF]"
+                          >
+                            <span className="flex items-center gap-2">
+                              <span
+                                className={cn('h-2 w-2 rounded-[2px]', color.dot)}
+                              />
+                              <span className="truncate">{tag.name}</span>
+                            </span>
+                            <span className="font-mono text-[10px] text-[#6E6E78]">
+                              {tag.noteCount}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
