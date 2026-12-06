@@ -9,18 +9,16 @@ interface MarkdownPreviewProps {
   onContentChange?: (nextContent: string) => void
 }
 
-function toggleTaskAtLine(markdown: string, lineNumber: number): string {
-  const lines = markdown.split('\n')
-  const idx = lineNumber - 1
-  if (idx < 0 || idx >= lines.length) return markdown
-
-  const line = lines[idx]
-  if (/^\s*[-*+]\s+\[ \]/.test(line)) {
-    lines[idx] = line.replace(/^(\s*[-*+]\s+)\[ \]/, '$1[x]')
-  } else if (/^\s*[-*+]\s+\[[xX]\]/.test(line)) {
-    lines[idx] = line.replace(/^(\s*[-*+]\s+)\[[xX]\]/, '$1[ ]')
-  }
-  return lines.join('\n')
+function toggleTaskByIndex(markdown: string, targetIndex: number): string {
+  let current = 0
+  return markdown.replace(
+    /^(\s*[-*+]\s+)\[([ xX])\]/gm,
+    (match, prefix: string, state: string) => {
+      if (current++ !== targetIndex) return match
+      const next = state === ' ' ? 'x' : ' '
+      return `${prefix}[${next}]`
+    }
+  )
 }
 
 function CodeBlock({ children }: { children?: ReactNode }) {
@@ -36,11 +34,11 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <div className="group/code relative my-4">
+    <div className="relative my-4">
       <button
         type="button"
         onClick={() => void handleCopy()}
-        className="absolute top-2.5 right-2.5 z-10 inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-white/[0.12] bg-[#1a1b22]/90 px-2 text-[11px] font-medium text-[#c8cbd6] opacity-0 backdrop-blur-sm transition-all group-hover/code:opacity-100 hover:border-white/[0.22] hover:bg-[#252732] hover:text-white"
+        className="absolute top-2 right-2 z-10 inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-white/[0.14] bg-[#1a1b22]/90 px-2 text-[11px] font-medium text-[#c8cbd6] opacity-75 backdrop-blur-sm transition-all hover:border-white/[0.26] hover:bg-[#252732] hover:text-white hover:opacity-100"
       >
         {copied ? (
           <>
@@ -54,7 +52,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
           </>
         )}
       </button>
-      <pre ref={preRef} className="!my-0">
+      <pre ref={preRef} className="!my-0 !pr-20">
         {children}
       </pre>
     </div>
@@ -65,6 +63,8 @@ export function MarkdownPreview({
   content,
   onContentChange
 }: MarkdownPreviewProps) {
+  let checkboxIndex = 0
+
   return (
     <div className="markdown-preview h-full w-full overflow-y-auto px-7 py-5 text-[16px] leading-[28px] tracking-[-0.006em]">
       {content.trim() ? (
@@ -87,19 +87,19 @@ export function MarkdownPreview({
               </a>
             ),
             pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
-            input: ({ type, checked, node, ...props }) => {
+            input: ({ type, checked, ...props }) => {
               if (type !== 'checkbox') {
                 return <input type={type} {...props} />
               }
-              const line = node?.position?.start?.line
+              const idx = checkboxIndex++
               return (
                 <input
                   type="checkbox"
                   checked={Boolean(checked)}
-                  disabled={!onContentChange || !line}
+                  disabled={!onContentChange}
                   onChange={() => {
-                    if (!onContentChange || !line) return
-                    const updated = toggleTaskAtLine(content, line)
+                    if (!onContentChange) return
+                    const updated = toggleTaskByIndex(content, idx)
                     if (updated !== content) {
                       onContentChange(updated)
                     }
