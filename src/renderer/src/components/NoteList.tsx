@@ -52,15 +52,15 @@ export function NoteList({
       className="flex h-full shrink-0 flex-col bg-[#131317]"
     >
       {/* Top Header */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#212128] px-3">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#212128] px-2.5">
         <button
           type="button"
           onClick={onToggleSidebar}
           aria-label="Toggle sidebar"
           title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
         >
-          <PanelLeft className="h-4 w-4" />
+          <PanelLeft className="h-[18px] w-[18px]" />
         </button>
 
         <span className="truncate px-2 text-[13px] font-semibold tracking-tight text-[#ECECEF]">
@@ -72,9 +72,9 @@ export function NoteList({
           onClick={onCreateNote}
           aria-label="New note"
           title="New Note"
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
         >
-          <SquarePen className="h-4 w-4" />
+          <SquarePen className="h-[18px] w-[18px]" />
         </button>
       </div>
 

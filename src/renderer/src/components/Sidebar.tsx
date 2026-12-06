@@ -101,9 +101,9 @@ export function Sidebar({
           onClick={onOpenCommandPalette}
           aria-label="Command Palette"
           title="Command Palette (Ctrl+K)"
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
         >
-          <Settings className="h-4 w-4" />
+          <Settings className="h-[18px] w-[18px]" />
         </button>
       </div>
 

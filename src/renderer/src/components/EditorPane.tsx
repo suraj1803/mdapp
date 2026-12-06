@@ -306,7 +306,7 @@ export function EditorPane({
   return (
     <main className="flex min-w-0 flex-1 flex-col bg-[#0B0B0D]">
       {/* Top Toolbar */}
-      <header className="grid h-12 shrink-0 grid-cols-3 items-center px-4">
+      <header className="grid h-12 shrink-0 grid-cols-3 items-center px-3.5">
         <div className="flex items-center gap-1 justify-self-start">
           <button
             type="button"
@@ -314,16 +314,16 @@ export function EditorPane({
             aria-label="Expand editor"
             title={zenMode ? 'Exit focus mode' : 'Expand editor'}
             className={cn(
-              'flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors',
+              'flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors',
               zenMode
                 ? 'bg-[#262936] text-[#60A5FA]'
                 : 'text-[#94949E] hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]'
             )}
           >
             {zenMode ? (
-              <Minimize2 className="h-4 w-4" />
+              <Minimize2 className="h-[18px] w-[18px]" />
             ) : (
-              <Maximize2 className="h-4 w-4" />
+              <Maximize2 className="h-[18px] w-[18px]" />
             )}
           </button>
 
@@ -332,9 +332,9 @@ export function EditorPane({
             disabled={!canGoBack}
             onClick={onGoBack}
             aria-label="Back"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-[18px] w-[18px]" />
           </button>
 
           <button
@@ -342,9 +342,9 @@ export function EditorPane({
             disabled={!canGoForward}
             onClick={onGoForward}
             aria-label="Forward"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#94949E]"
           >
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-[18px] w-[18px]" />
           </button>
 
           {note && saveState === 'saving' && (
@@ -376,13 +376,13 @@ export function EditorPane({
                 title={tab.title}
                 onClick={() => onChangeViewMode(tab.id)}
                 className={cn(
-                  'inline-flex h-8 w-11 cursor-pointer items-center justify-center rounded-none transition-colors',
+                  'inline-flex h-8 w-12 cursor-pointer items-center justify-center rounded-none transition-colors',
                   active
                     ? 'bg-[#2A2E3D] text-white shadow-[inset_0_-2px_0_#60A5FA]'
                     : 'text-[#8C8C98] hover:bg-[#22222C] hover:text-white'
                 )}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-[18px] w-[18px]" />
               </button>
             )
           })}
@@ -397,23 +397,23 @@ export function EditorPane({
                 onClick={onTogglePin}
                 title={note.isPinned ? 'Unpin note' : 'Pin note'}
                 className={cn(
-                  'flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors',
+                  'flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors',
                   note.isPinned
                     ? 'bg-[#60A5FA]/20 text-[#60A5FA] hover:bg-[#60A5FA]/30'
                     : 'text-[#94949E] hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]'
                 )}
               >
                 <Bookmark
-                  className={cn('h-4 w-4', note.isPinned && 'fill-current')}
+                  className={cn('h-[18px] w-[18px]', note.isPinned && 'fill-current')}
                 />
               </button>
               <button
                 type="button"
                 onClick={onDeleteNote}
                 title="Delete note"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#F87171]/20 hover:text-[#F87171] active:bg-[#F87171]/30"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#F87171]/20 hover:text-[#F87171] active:bg-[#F87171]/30"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-[18px] w-[18px]" />
               </button>
             </>
           )}
