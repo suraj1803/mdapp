@@ -357,43 +357,54 @@ export function Sidebar({
             />
           </button>
 
-          {statusOpen &&
-            STATUS_ITEMS.map((item) => {
-              const isSelected =
-                activeNav.type === 'status' && activeNav.status === item.value
-              const count = statusCounts[item.value] ?? 0
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  onClick={() =>
-                    onSelectNav({ type: 'status', status: item.value })
-                  }
-                  className={cn(
-                    'relative flex h-7 cursor-pointer items-center justify-between rounded-none px-3.5 text-[12px] font-medium tracking-[-0.008em] transition-colors',
-                    isSelected
-                      ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
-                      : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
-                  )}
-                >
-                  {isSelected && (
-                    <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
-                  )}
-                  <span className="flex items-center gap-2">
-                    <StatusIcon status={item.value} className="h-3.5 w-3.5" />
-                    <span>{item.label}</span>
-                  </span>
-                  <span
+          <div
+            className={cn(
+              'grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              statusOpen
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'pointer-events-none grid-rows-[0fr] opacity-0'
+            )}
+          >
+            <div className="flex flex-col overflow-hidden">
+              {STATUS_ITEMS.map((item) => {
+                const isSelected =
+                  activeNav.type === 'status' && activeNav.status === item.value
+                const count = statusCounts[item.value] ?? 0
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    tabIndex={statusOpen ? 0 : -1}
+                    onClick={() =>
+                      onSelectNav({ type: 'status', status: item.value })
+                    }
                     className={cn(
-                      'text-[10.5px] tabular-nums text-[var(--on-surface-subtle)]',
-                      count === 0 && 'opacity-45'
+                      'relative flex h-7 cursor-pointer items-center justify-between rounded-none px-3.5 text-[12px] font-medium tracking-[-0.008em] transition-colors',
+                      isSelected
+                        ? 'bg-[var(--surface-active)] text-[var(--on-surface)]'
+                        : 'text-[var(--on-surface-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--on-surface)]'
                     )}
                   >
-                    {count}
-                  </span>
-                </button>
-              )
-            })}
+                    {isSelected && (
+                      <span className="absolute inset-y-0 left-0 w-[2px] bg-[var(--accent-blue)]" />
+                    )}
+                    <span className="flex items-center gap-2">
+                      <StatusIcon status={item.value} className="h-3.5 w-3.5" />
+                      <span>{item.label}</span>
+                    </span>
+                    <span
+                      className={cn(
+                        'text-[10.5px] tabular-nums text-[var(--on-surface-subtle)]',
+                        count === 0 && 'opacity-45'
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Tags */}
@@ -433,8 +444,15 @@ export function Sidebar({
             </div>
           </div>
 
-          {tagsOpen && (
-            <>
+          <div
+            className={cn(
+              'grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              tagsOpen
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'pointer-events-none grid-rows-[0fr] opacity-0'
+            )}
+          >
+            <div className="flex flex-col overflow-hidden">
               {tags.map((tag) => {
                 const isSelected =
                   activeNav.type === 'tag' && activeNav.id === tag.id
@@ -443,6 +461,7 @@ export function Sidebar({
                   <button
                     key={tag.id}
                     type="button"
+                    tabIndex={tagsOpen ? 0 : -1}
                     onClick={() => onSelectNav({ type: 'tag', id: tag.id })}
                     className={cn(
                       'relative flex h-7 cursor-pointer items-center justify-between rounded-none px-3.5 text-[12px] font-medium tracking-[-0.008em] transition-colors',
@@ -480,8 +499,8 @@ export function Sidebar({
                   No tags yet
                 </p>
               )}
-            </>
-          )}
+            </div>
+          </div>
         </div>
 
         {/* Trash */}

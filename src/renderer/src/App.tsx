@@ -461,41 +461,36 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[var(--surface)] text-[var(--on-surface)]">
-      {/* Animated Sidebar Pane */}
+      {/* Animated Sidebar Pane (non-clipping drawer glide via margin-left) */}
       <div
-        style={{ width: showSidebar ? sidebarWidth : 0 }}
-        className={`h-full shrink-0 overflow-hidden will-change-[width,opacity] ${
+        style={{
+          width: sidebarWidth,
+          marginLeft: showSidebar ? 0 : -sidebarWidth
+        }}
+        className={`h-full shrink-0 overflow-hidden will-change-[margin-left,opacity] ${
           isResizing
             ? 'transition-none'
-            : 'transition-[width,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'transition-[margin-left,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
         } ${showSidebar ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
-        <div
-          className={`h-full ${
-            isResizing
-              ? 'transition-none'
-              : 'transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-          } ${showSidebar ? 'translate-x-0' : '-translate-x-5'}`}
-        >
-          <Sidebar
-            width={sidebarWidth}
-            notebooks={notebooks}
-            tags={tags}
-            totalNotesCount={totalNotesCount}
-            pinnedNotesCount={pinnedNotesCount}
-            trashedNotesCount={trashedNotesCount}
-            statusCounts={statusCounts}
-            activeNav={activeNav}
-            themeMode={themeMode}
-            onSelectNav={setActiveNav}
-            onOpenCommandPalette={() => setCommandOpen(true)}
-            onImportMarkdown={handleImportMarkdown}
-            onCycleTheme={handleCycleTheme}
-            onCreateNotebook={handleCreateNotebook}
-            onRenameNotebook={handleRenameNotebook}
-            onDeleteNotebook={handleDeleteNotebook}
-          />
-        </div>
+        <Sidebar
+          width={sidebarWidth}
+          notebooks={notebooks}
+          tags={tags}
+          totalNotesCount={totalNotesCount}
+          pinnedNotesCount={pinnedNotesCount}
+          trashedNotesCount={trashedNotesCount}
+          statusCounts={statusCounts}
+          activeNav={activeNav}
+          themeMode={themeMode}
+          onSelectNav={setActiveNav}
+          onOpenCommandPalette={() => setCommandOpen(true)}
+          onImportMarkdown={handleImportMarkdown}
+          onCycleTheme={handleCycleTheme}
+          onCreateNotebook={handleCreateNotebook}
+          onRenameNotebook={handleRenameNotebook}
+          onDeleteNotebook={handleDeleteNotebook}
+        />
       </div>
 
       <ResizeHandle
@@ -505,46 +500,45 @@ export default function App() {
         }
         onReset={() => setSidebarWidth(208)}
         className={
-          showSidebar
-            ? 'w-px opacity-100 transition-[width,opacity] duration-[220ms] ease-out'
-            : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[220ms] ease-out'
+          isResizing
+            ? showSidebar
+              ? 'w-px opacity-100 transition-none'
+              : 'pointer-events-none w-0 opacity-0 transition-none'
+            : showSidebar
+              ? 'w-px opacity-100 transition-[width,opacity] duration-[200ms] ease-out'
+              : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[200ms] ease-out'
         }
       />
 
-      {/* Animated Note List Pane */}
+      {/* Animated Note List Pane (non-clipping drawer glide via margin-left) */}
       <div
-        style={{ width: showNoteList ? noteListWidth : 0 }}
-        className={`h-full shrink-0 overflow-hidden will-change-[width,opacity] ${
+        style={{
+          width: noteListWidth,
+          marginLeft: showNoteList ? 0 : -noteListWidth
+        }}
+        className={`h-full shrink-0 overflow-hidden will-change-[margin-left,opacity] ${
           isResizing
             ? 'transition-none'
-            : 'transition-[width,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : 'transition-[margin-left,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
         } ${showNoteList ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
-        <div
-          className={`h-full ${
-            isResizing
-              ? 'transition-none'
-              : 'transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-          } ${showNoteList ? 'translate-x-0' : '-translate-x-5'}`}
-        >
-          <NoteList
-            width={noteListWidth}
-            notes={sortedNotes}
-            selectedNoteId={selectedNoteId}
-            sectionTitle={sectionTitle}
-            searchInput={searchInput}
-            sortOrder={sortOrder}
-            sidebarOpen={sidebarOpen}
-            isTrashView={activeNav.type === 'trash'}
-            onToggleSidebar={() => setSidebarOpen((open) => !open)}
-            onSearchChange={setSearchInput}
-            onChangeSort={setSortOrder}
-            onSelectNote={selectNoteWithHistory}
-            onNoteContextMenu={handleNoteContextMenu}
-            onCreateNote={handleCreateNote}
-            onEmptyTrash={handleEmptyTrash}
-          />
-        </div>
+        <NoteList
+          width={noteListWidth}
+          notes={sortedNotes}
+          selectedNoteId={selectedNoteId}
+          sectionTitle={sectionTitle}
+          searchInput={searchInput}
+          sortOrder={sortOrder}
+          sidebarOpen={sidebarOpen}
+          isTrashView={activeNav.type === 'trash'}
+          onToggleSidebar={() => setSidebarOpen((open) => !open)}
+          onSearchChange={setSearchInput}
+          onChangeSort={setSortOrder}
+          onSelectNote={selectNoteWithHistory}
+          onNoteContextMenu={handleNoteContextMenu}
+          onCreateNote={handleCreateNote}
+          onEmptyTrash={handleEmptyTrash}
+        />
       </div>
 
       <ResizeHandle
@@ -554,9 +548,13 @@ export default function App() {
         }
         onReset={() => setNoteListWidth(288)}
         className={
-          showNoteList
-            ? 'w-px opacity-100 transition-[width,opacity] duration-[220ms] ease-out'
-            : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[220ms] ease-out'
+          isResizing
+            ? showNoteList
+              ? 'w-px opacity-100 transition-none'
+              : 'pointer-events-none w-0 opacity-0 transition-none'
+            : showNoteList
+              ? 'w-px opacity-100 transition-[width,opacity] duration-[200ms] ease-out'
+              : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[200ms] ease-out'
         }
       />
 

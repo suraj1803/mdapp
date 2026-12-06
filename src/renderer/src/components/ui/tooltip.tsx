@@ -90,33 +90,37 @@ export function Tooltip({ label, shortcut, children }: TooltipProps) {
               transform:
                 pos.placement === 'bottom'
                   ? 'translateX(-50%)'
-                  : 'translate(-50%, -100%)',
-              boxShadow: 'var(--shadow-popover)'
+                  : 'translate(-50%, -100%)'
             }}
-            className="pointer-events-none fixed z-[100] flex flex-col items-center gap-1 rounded-lg border border-[var(--border-pill)] bg-[var(--surface-popover)] px-2.5 py-1.5 text-center whitespace-nowrap"
+            className="pointer-events-none fixed z-[100]"
           >
-            {/* Pointer caret (flips between top and bottom automatically) */}
-            <span
-              style={{
-                transform: `translateX(${pos.arrowOffset}px) rotate(45deg)`
-              }}
-              className={cn(
-                ' left-1/2 -ml-[4px] h-2 w-2 bg-[var(--surface-popover)] absolute',
-                pos.placement === 'bottom'
-                  ? '-top-[5px] border-t border-l border-[var(--border-pill)]'
-                  : '-bottom-[5px] border-r border-b border-[var(--border-pill)]'
+            <div
+              style={{ boxShadow: 'var(--shadow-popover)' }}
+              className="animate-tooltip relative flex flex-col items-center gap-1 rounded-lg border border-[var(--border-pill)] bg-[var(--surface-popover)] px-2.5 py-1.5 text-center whitespace-nowrap"
+            >
+              {/* Pointer caret (flips between top and bottom automatically) */}
+              <span
+                style={{
+                  transform: `translateX(${pos.arrowOffset}px) rotate(45deg)`
+                }}
+                className={cn(
+                  'absolute left-1/2 -ml-[4px] h-2 w-2 bg-[var(--surface-popover)]',
+                  pos.placement === 'bottom'
+                    ? '-top-[5px] border-t border-l border-[var(--border-pill)]'
+                    : '-bottom-[5px] border-r border-b border-[var(--border-pill)]'
+                )}
+              />
+
+              <span className="text-[11.5px] leading-tight font-medium text-[var(--on-surface)]">
+                {label}
+              </span>
+
+              {shortcut && (
+                <kbd className="rounded border border-[var(--border-pill)] bg-[var(--surface-input)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--on-surface-muted)]">
+                  {shortcut}
+                </kbd>
               )}
-            />
-
-            <span className="text-[11.5px] leading-tight font-medium text-[var(--on-surface)]">
-              {label}
-            </span>
-
-            {shortcut && (
-              <kbd className="rounded border border-[var(--border-pill)] bg-[var(--surface-input)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--on-surface-muted)]">
-                {shortcut}
-              </kbd>
-            )}
+            </div>
           </div>,
           document.body
         )}
