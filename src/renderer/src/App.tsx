@@ -35,7 +35,6 @@ export default function App() {
 
   const [activeNav, setActiveNav] = useState<ActiveNav>({ type: 'all' })
   const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [isResizing, setIsResizing] = useState(false)
   const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
     const saved = Number(localStorage.getItem('quillmark:sidebar-width'))
     return saved >= 160 && saved <= 360 ? saved : 208
@@ -456,21 +455,17 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[var(--surface)] text-[var(--on-surface)]">
-      {/* Animated Sidebar Pane */}
+      {/* Sidebar Pane: instant layout width (1-frame CodeMirror wrap) + crisp slide-fade on reveal */}
       <div
         style={{ width: showSidebar ? sidebarWidth : 0 }}
-        className={`h-full shrink-0 overflow-hidden will-change-[width,opacity] ${
-          isResizing
-            ? 'transition-none'
-            : 'transition-[width,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-        } ${showSidebar ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        className={`h-full shrink-0 overflow-hidden ${
+          showSidebar ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
       >
         <div
-          className={`h-full ${
-            isResizing
-              ? 'transition-none'
-              : 'transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-          } ${showSidebar ? 'translate-x-0' : '-translate-x-5'}`}
+          className={`h-full transition-[transform,opacity] duration-150 ease-out ${
+            showSidebar ? 'translate-x-0 opacity-100' : '-translate-x-2.5 opacity-0'
+          }`}
         >
           <Sidebar
             width={sidebarWidth}
@@ -493,34 +488,26 @@ export default function App() {
         </div>
       </div>
 
-      <ResizeHandle
-        onDraggingChange={setIsResizing}
-        onResize={(delta) =>
-          setSidebarWidth((w) => Math.min(360, Math.max(160, w + delta)))
-        }
-        onReset={() => setSidebarWidth(208)}
-        className={
-          showSidebar
-            ? 'w-px opacity-100 transition-[width,opacity] duration-[220ms] ease-out'
-            : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[220ms] ease-out'
-        }
-      />
+      {showSidebar && (
+        <ResizeHandle
+          onResize={(delta) =>
+            setSidebarWidth((w) => Math.min(360, Math.max(160, w + delta)))
+          }
+          onReset={() => setSidebarWidth(208)}
+        />
+      )}
 
-      {/* Animated Note List Pane */}
+      {/* Note List Pane: instant layout width (1-frame CodeMirror wrap) + crisp slide-fade on reveal */}
       <div
         style={{ width: showNoteList ? noteListWidth : 0 }}
-        className={`h-full shrink-0 overflow-hidden will-change-[width,opacity] ${
-          isResizing
-            ? 'transition-none'
-            : 'transition-[width,opacity] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-        } ${showNoteList ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        className={`h-full shrink-0 overflow-hidden ${
+          showNoteList ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
       >
         <div
-          className={`h-full ${
-            isResizing
-              ? 'transition-none'
-              : 'transition-transform duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-          } ${showNoteList ? 'translate-x-0' : '-translate-x-5'}`}
+          className={`h-full transition-[transform,opacity] duration-150 ease-out ${
+            showNoteList ? 'translate-x-0 opacity-100' : '-translate-x-2.5 opacity-0'
+          }`}
         >
           <NoteList
             width={noteListWidth}
@@ -542,18 +529,14 @@ export default function App() {
         </div>
       </div>
 
-      <ResizeHandle
-        onDraggingChange={setIsResizing}
-        onResize={(delta) =>
-          setNoteListWidth((w) => Math.min(480, Math.max(220, w + delta)))
-        }
-        onReset={() => setNoteListWidth(288)}
-        className={
-          showNoteList
-            ? 'w-px opacity-100 transition-[width,opacity] duration-[220ms] ease-out'
-            : 'pointer-events-none w-0 opacity-0 transition-[width,opacity] duration-[220ms] ease-out'
-        }
-      />
+      {showNoteList && (
+        <ResizeHandle
+          onResize={(delta) =>
+            setNoteListWidth((w) => Math.min(480, Math.max(220, w + delta)))
+          }
+          onReset={() => setNoteListWidth(288)}
+        />
+      )}
 
       <EditorPane
         note={selectedNote}
