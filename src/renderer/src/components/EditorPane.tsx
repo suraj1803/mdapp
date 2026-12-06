@@ -377,13 +377,16 @@ export function EditorPane({
                 title={tab.title}
                 onClick={() => onChangeViewMode(tab.id)}
                 className={cn(
-                  'inline-flex h-8 w-12 cursor-pointer items-center justify-center rounded-none transition-colors',
+                  'relative inline-flex h-8 w-12 cursor-pointer items-center justify-center rounded-none transition-colors',
                   active
-                    ? 'bg-[#2A2E3D] text-white shadow-[inset_0_-2px_0_#60A5FA]'
+                    ? 'bg-[#2A2E3D] text-white'
                     : 'text-[#8C8C98] hover:bg-[#22222C] hover:text-white'
                 )}
               >
                 <Icon className="h-[18px] w-[18px]" />
+                {active && (
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#60A5FA]" />
+                )}
               </button>
             )
           })}
