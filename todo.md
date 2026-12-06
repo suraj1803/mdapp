@@ -20,8 +20,8 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
 ### Milestone 7: Editor Productivity & Preview Polish
 *Focus: Making writing and reading Markdown feel effortless*
 
-- [ ] **7.1 Markdown formatting shortcuts & list helpers**
-  - Add `Ctrl+B` (bold), `Ctrl+I` (italic), `Ctrl+Shift+K` (inline code), `Tab`/`Shift+Tab` indent, and Enter auto-continuation for `- `, `- [ ] `, and `1. ` lists in CodeMirror 6.
+- [x] **7.1 Markdown formatting shortcuts & list helpers**
+  - Add `Ctrl+B` (bold), `Ctrl+I` (italic), `Ctrl+Shift+K` / ``Ctrl+` `` (inline code), `Ctrl+Shift+X` (strikethrough), `Tab`/`Shift+Tab` indent, and Enter auto-continuation for `- `, `- [ ] `, and `1. ` lists in CodeMirror 6.
 - [ ] **7.2 In-note Find & Replace (`Ctrl+F` / `Ctrl+H`)**
   - Enable and style CodeMirror's built-in `@codemirror/search` panel to match Dark and Light themes.
 - [ ] **7.3 Interactive checkboxes & Copy Code button in Preview**

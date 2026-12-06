@@ -31,6 +31,7 @@ import { Button } from './ui/button'
 import { PopoverSelect, type PopoverSelectOption } from './ui/popover-select'
 import { ResizeHandle } from './ui/resize-handle'
 import { Tooltip } from './ui/tooltip'
+import { markdownFormattingExtensions } from '../editor/markdownKeymap'
 
 export type EditorViewMode = 'editor' | 'split' | 'preview'
 
@@ -165,13 +166,15 @@ const lightHighlightStyle = HighlightStyle.define([
 const darkExtensions = [
   markdown(),
   syntaxHighlighting(darkHighlightStyle),
-  EditorView.lineWrapping
+  EditorView.lineWrapping,
+  ...markdownFormattingExtensions
 ]
 
 const lightExtensions = [
   markdown(),
   syntaxHighlighting(lightHighlightStyle),
-  EditorView.lineWrapping
+  EditorView.lineWrapping,
+  ...markdownFormattingExtensions
 ]
 
 export function StatusIcon({
