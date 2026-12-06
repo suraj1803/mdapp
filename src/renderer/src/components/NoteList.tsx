@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   Bookmark,
   ClipboardCheck,
   PanelLeft,
@@ -16,9 +17,16 @@ import {
 } from '../utils/format'
 import { getTagColor } from '../utils/colors'
 import { StatusIcon } from './EditorPane'
+import { PopoverSelect, type PopoverSelectOption } from './ui/popover-select'
 import { Tooltip } from './ui/tooltip'
 
 export type NoteSortOrder = 'updated' | 'created' | 'title'
+
+const SORT_OPTIONS: PopoverSelectOption<NoteSortOrder>[] = [
+  { value: 'updated', label: 'Date Updated' },
+  { value: 'created', label: 'Date Created' },
+  { value: 'title', label: 'Title A–Z' }
+]
 
 interface NoteListProps {
   width: number
@@ -31,7 +39,7 @@ interface NoteListProps {
   isTrashView?: boolean
   onToggleSidebar: () => void
   onSearchChange: (value: string) => void
-  onCycleSort: () => void
+  onChangeSort: (order: NoteSortOrder) => void
   onSelectNote: (id: string) => void
   onCreateNote: () => void
   onEmptyTrash?: () => Promise<void>
@@ -43,10 +51,12 @@ export function NoteList({
   selectedNoteId,
   sectionTitle,
   searchInput,
+  sortOrder,
   sidebarOpen,
   isTrashView = false,
   onToggleSidebar,
   onSearchChange,
+  onChangeSort,
   onSelectNote,
   onCreateNote,
   onEmptyTrash
@@ -100,7 +110,7 @@ export function NoteList({
         )}
       </div>
 
-      {/* Filter Input */}
+      {/* Filter Input + Sort Selector */}
       <div className="border-b border-[var(--border-hairline)] p-2.5">
         <div className="relative flex w-full items-center">
           <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--on-surface-subtle)]" />
@@ -120,6 +130,20 @@ export function NoteList({
               <X className="h-3.5 w-3.5" />
             </button>
           )}
+        </div>
+
+        <div className="mt-2 flex items-center justify-between">
+          <PopoverSelect
+            value={sortOrder}
+            options={SORT_OPTIONS}
+            triggerIcon={
+              <ArrowUpDown className="h-3 w-3 text-[var(--on-surface-subtle)]" />
+            }
+            onChange={onChangeSort}
+          />
+          <span className="pr-1 text-[11px] tabular-nums text-[var(--on-surface-subtle)]">
+            {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+          </span>
         </div>
       </div>
 

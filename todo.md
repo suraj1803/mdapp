@@ -38,7 +38,7 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
 - [x] **8.1 Trash (Soft Delete, Restore & Empty Trash)**
   - Add `deleted_at` column migration in `src/main/db.ts` + unit tests in `src/main/db.test.ts`.
   - Add **Trash** section in `Sidebar.tsx` with Restore and Delete Forever / Empty Trash actions.
-- [ ] **8.2 Note List sort selector**
+- [x] **8.2 Note List sort selector**
   - Wire a compact sort dropdown/toggle in `NoteList.tsx` (`Date Updated`, `Date Created`, `Title A–Z`).
 - [ ] **8.3 Native Right-Click Context Menus (`Menu.popup`)**
   - Add Electron `Menu.buildFromTemplate` + `popup()` IPC for right-clicking notes (Pin, Duplicate, Export `.md`, Move to Trash) and notebooks (Rename, Delete).

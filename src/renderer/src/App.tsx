@@ -57,8 +57,18 @@ export default function App() {
   const [viewMode, setViewMode] = useState<EditorViewMode>('split')
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark')
   const [isDark, setIsDark] = useState(true)
-  const [sortOrder, setSortOrder] = useState<NoteSortOrder>('updated')
+  const [sortOrder, setSortOrder] = useState<NoteSortOrder>(() => {
+    const saved = localStorage.getItem('quillmark:sort-order')
+    if (saved === 'updated' || saved === 'created' || saved === 'title') {
+      return saved
+    }
+    return 'updated'
+  })
   const [searchInput, setSearchInput] = useState('')
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:sort-order', sortOrder)
+  }, [sortOrder])
   const [debouncedSearch, setDebouncedSearch] = useState('')
 
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
@@ -246,12 +256,6 @@ export default function App() {
     const tag = tags.find((t) => t.id === activeNav.id)
     return tag ? `#${tag.name}` : 'Tag'
   }, [activeNav, notebooks, tags])
-
-  function handleCycleSort() {
-    setSortOrder((prev) =>
-      prev === 'updated' ? 'created' : prev === 'created' ? 'title' : 'updated'
-    )
-  }
 
   function handleGoBack() {
     if (historyIndex <= 0) return
@@ -454,7 +458,7 @@ export default function App() {
           isTrashView={activeNav.type === 'trash'}
           onToggleSidebar={() => setSidebarOpen((open) => !open)}
           onSearchChange={setSearchInput}
-          onCycleSort={handleCycleSort}
+          onChangeSort={setSortOrder}
           onSelectNote={selectNoteWithHistory}
           onCreateNote={handleCreateNote}
           onEmptyTrash={handleEmptyTrash}
