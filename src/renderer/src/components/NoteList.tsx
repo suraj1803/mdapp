@@ -152,7 +152,7 @@ export function NoteList({
                     <span
                       key={tag.id}
                       className={cn(
-                        'rounded border px-1.5 py-[1px] text-[11px] leading-[15px] font-medium',
+                        'rounded-full border px-2 py-[1px] text-[10.5px] leading-[15px] font-medium',
                         color.pill
                       )}
                     >

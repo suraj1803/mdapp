@@ -458,7 +458,7 @@ export function EditorPane({
                     <span
                       key={tag.id}
                       className={cn(
-                        'inline-flex items-center gap-1 rounded border px-1.5 py-0 text-[10.5px] leading-[16px] font-medium',
+                        'group/tag inline-flex h-[22px] items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors hover:border-[#4A4D5A] hover:text-[#ECECEF]',
                         color.pill
                       )}
                     >
@@ -467,7 +467,7 @@ export function EditorPane({
                         type="button"
                         onClick={() => onRemoveTag(tag.id)}
                         title={`Remove ${tag.name}`}
-                        className="-mr-0.5 cursor-pointer opacity-60 hover:opacity-100"
+                        className="-mr-1 hidden cursor-pointer text-[#8C909E] hover:text-white group-hover/tag:inline-flex"
                       >
                         <X className="h-2.5 w-2.5" />
                       </button>
@@ -514,7 +514,7 @@ export function EditorPane({
                           >
                             <span className="flex items-center gap-2">
                               <span
-                                className={cn('h-2 w-2 rounded-[2px]', color.dot)}
+                                className={cn('h-2 w-2 rounded-full', color.dot)}
                               />
                               <span className="truncate">{tag.name}</span>
                             </span>

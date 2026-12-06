@@ -411,7 +411,7 @@ export function Sidebar({
                     <span className="flex min-w-0 items-center gap-2">
                       <span
                         className={cn(
-                          'h-2 w-2 shrink-0 rounded-[2px]',
+                          'h-2.5 w-2.5 shrink-0 rounded-full',
                           color.dot
                         )}
                       />
