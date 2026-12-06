@@ -314,12 +314,7 @@ export function EditorPane({
             onClick={onToggleZenMode}
             aria-label="Expand editor"
             title={zenMode ? 'Exit focus mode' : 'Expand editor'}
-            className={cn(
-              'flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors',
-              zenMode
-                ? 'bg-[#262936] text-[#60A5FA]'
-                : 'text-[#94949E] hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]'
-            )}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-[#94949E] transition-colors hover:bg-[#24242E] hover:text-white active:bg-[#2E2E3A]"
           >
             {zenMode ? (
               <Minimize2 className="h-[18px] w-[18px]" />
