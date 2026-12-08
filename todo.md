@@ -51,7 +51,7 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
 - [x] **9.1 Core app keyboard shortcuts + Tooltip keycaps**
   - Wire `Ctrl+N` (New Note), `Ctrl+\` (Toggle Sidebar), `Ctrl+E` (Editor/Preview), `Ctrl+P` (Split View), `Ctrl+Shift+D` (Focus Mode).
   - Pass `shortcut` props into `Tooltip` so keycaps display cleanly on hover.
-- [ ] **9.2 Remember window size & position**
+- [x] **9.2 Remember window size & position**
   - Save and restore `BrowserWindow` bounds (`width`, `height`, `x`, `y`, `isMaximized`) in `app.getPath('userData')/window-state.json`.
 - [ ] **9.3 Local image paste (`Ctrl+V`) + custom protocol**
   - Save pasted clipboard images to `userData/assets/` via Main IPC and serve them securely via `protocol.handle('quillmark-asset', ...)`, inserting `![image](quillmark-asset://...)` into the editor.

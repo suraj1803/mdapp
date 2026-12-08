@@ -3,6 +3,7 @@ import { join } from 'path'
 import { IPC_CHANNELS, type ThemeMode, type ThemeState } from '../shared/types'
 import { NotesDatabase } from './db'
 import { isSafeExternalUrl, registerIpcHandlers } from './ipc'
+import { loadWindowState, trackWindowState } from './windowState'
 
 // Avoid Wayland/Intel GPU driver crashes (GBM SCANOUT / ENOMEM) on Linux.
 // Must be called before app.whenReady().
@@ -11,9 +12,14 @@ app.disableHardwareAcceleration()
 let db: NotesDatabase | null = null
 
 function createMainWindow(): void {
+  const windowStatePath = join(app.getPath('userData'), 'window-state.json')
+  const windowState = loadWindowState(windowStatePath)
+
   const mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 820,
+    x: windowState.x,
+    y: windowState.y,
+    width: windowState.width,
+    height: windowState.height,
     minWidth: 420,
     minHeight: 360,
     backgroundColor: '#0B0B0D', // Matches app surface so there's no white flash on startup
@@ -28,6 +34,7 @@ function createMainWindow(): void {
   })
 
   mainWindow.setMenuBarVisibility(false)
+  trackWindowState(mainWindow, windowStatePath, windowState)
 
   // Security best practice: intercept target="_blank" / window.open() and route safe URLs to OS browser.
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
