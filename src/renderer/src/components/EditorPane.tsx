@@ -7,7 +7,8 @@ import {
   type FormEvent
 } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
-import { markdown } from '@codemirror/lang-markdown'
+import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
+import { languages } from '@codemirror/language-data'
 import { EditorView } from '@codemirror/view'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags as lezerTags } from '@lezer/highlight'
@@ -141,6 +142,7 @@ const lightEditorTheme = EditorView.theme(
 )
 
 const darkHighlightStyle = HighlightStyle.define([
+  // Markdown prose
   { tag: lezerTags.heading1, color: '#F472B6', fontWeight: '500', fontSize: '1.15em' },
   { tag: lezerTags.heading2, color: '#F472B6', fontWeight: '500', fontSize: '1.08em' },
   { tag: lezerTags.heading3, color: '#F472B6', fontWeight: '500' },
@@ -153,12 +155,31 @@ const darkHighlightStyle = HighlightStyle.define([
   { tag: lezerTags.quote, color: '#94949F', fontStyle: 'italic' },
   { tag: lezerTags.list, color: '#60A5FA' },
   { tag: lezerTags.meta, color: '#696974' },
-  { tag: lezerTags.keyword, color: '#A78BFA' },
-  { tag: lezerTags.string, color: '#34D399' },
-  { tag: lezerTags.comment, color: '#696974', fontStyle: 'italic' }
+
+  // Code block syntax (Tokyo Night palette matching Preview)
+  { tag: [lezerTags.keyword, lezerTags.modifier], color: '#BB9AF7' },
+  { tag: [lezerTags.operator, lezerTags.operatorKeyword], color: '#89DDFF' },
+  { tag: [lezerTags.string, lezerTags.special(lezerTags.string)], color: '#9ECE6A' },
+  { tag: [lezerTags.regexp, lezerTags.escape], color: '#B4F9F8' },
+  { tag: [lezerTags.number, lezerTags.bool, lezerTags.null, lezerTags.atom], color: '#FF9E64' },
+  {
+    tag: [
+      lezerTags.function(lezerTags.variableName),
+      lezerTags.function(lezerTags.propertyName)
+    ],
+    color: '#7AA2F7'
+  },
+  { tag: [lezerTags.typeName, lezerTags.className, lezerTags.namespace], color: '#2AC3DE' },
+  { tag: [lezerTags.propertyName, lezerTags.attributeName], color: '#73DACA' },
+  { tag: lezerTags.variableName, color: '#C0CAF5' },
+  { tag: lezerTags.definition(lezerTags.variableName), color: '#E0AF68' },
+  { tag: [lezerTags.tagName, lezerTags.labelName], color: '#F7768E' },
+  { tag: [lezerTags.bracket, lezerTags.angleBracket, lezerTags.punctuation], color: '#9AA5CE' },
+  { tag: [lezerTags.comment, lezerTags.lineComment, lezerTags.blockComment], color: '#696974', fontStyle: 'italic' }
 ])
 
 const lightHighlightStyle = HighlightStyle.define([
+  // Markdown prose
   { tag: lezerTags.heading1, color: '#DB2777', fontWeight: '600', fontSize: '1.15em' },
   { tag: lezerTags.heading2, color: '#DB2777', fontWeight: '600', fontSize: '1.08em' },
   { tag: lezerTags.heading3, color: '#DB2777', fontWeight: '600' },
@@ -171,20 +192,43 @@ const lightHighlightStyle = HighlightStyle.define([
   { tag: lezerTags.quote, color: '#62636F', fontStyle: 'italic' },
   { tag: lezerTags.list, color: '#2563EB' },
   { tag: lezerTags.meta, color: '#8C8D99' },
-  { tag: lezerTags.keyword, color: '#7C3AED' },
-  { tag: lezerTags.string, color: '#059669' },
-  { tag: lezerTags.comment, color: '#8C8D99', fontStyle: 'italic' }
+
+  // Code block syntax (clean Light palette)
+  { tag: [lezerTags.keyword, lezerTags.modifier], color: '#7C3AED' },
+  { tag: [lezerTags.operator, lezerTags.operatorKeyword], color: '#0284C7' },
+  { tag: [lezerTags.string, lezerTags.special(lezerTags.string)], color: '#15803D' },
+  { tag: [lezerTags.regexp, lezerTags.escape], color: '#0F766E' },
+  { tag: [lezerTags.number, lezerTags.bool, lezerTags.null, lezerTags.atom], color: '#C2410C' },
+  {
+    tag: [
+      lezerTags.function(lezerTags.variableName),
+      lezerTags.function(lezerTags.propertyName)
+    ],
+    color: '#2563EB'
+  },
+  { tag: [lezerTags.typeName, lezerTags.className, lezerTags.namespace], color: '#0E7490' },
+  { tag: [lezerTags.propertyName, lezerTags.attributeName], color: '#047857' },
+  { tag: lezerTags.variableName, color: '#1E293B' },
+  { tag: lezerTags.definition(lezerTags.variableName), color: '#B45309' },
+  { tag: [lezerTags.tagName, lezerTags.labelName], color: '#BE123C' },
+  { tag: [lezerTags.bracket, lezerTags.angleBracket, lezerTags.punctuation], color: '#64748B' },
+  { tag: [lezerTags.comment, lezerTags.lineComment, lezerTags.blockComment], color: '#8C8D99', fontStyle: 'italic' }
 ])
 
+const markdownSupport = markdown({
+  base: markdownLanguage,
+  codeLanguages: languages
+})
+
 const darkExtensions = [
-  markdown(),
+  markdownSupport,
   syntaxHighlighting(darkHighlightStyle),
   EditorView.lineWrapping,
   ...markdownFormattingExtensions
 ]
 
 const lightExtensions = [
-  markdown(),
+  markdownSupport,
   syntaxHighlighting(lightHighlightStyle),
   EditorView.lineWrapping,
   ...markdownFormattingExtensions
