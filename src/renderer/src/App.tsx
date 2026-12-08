@@ -134,11 +134,15 @@ export default function App() {
       } else if (key === 'e' && !e.shiftKey) {
         e.preventDefault()
         e.stopPropagation()
-        setViewMode((mode) => (mode === 'editor' ? 'preview' : 'editor'))
+        setViewMode('editor')
+      } else if (key === 's' && e.shiftKey) {
+        e.preventDefault()
+        e.stopPropagation()
+        setViewMode('split')
       } else if (key === 'p' && !e.shiftKey) {
         e.preventDefault()
         e.stopPropagation()
-        setViewMode((mode) => (mode === 'split' ? 'editor' : 'split'))
+        setViewMode('preview')
       } else if (key === 'd' && e.shiftKey) {
         e.preventDefault()
         e.stopPropagation()

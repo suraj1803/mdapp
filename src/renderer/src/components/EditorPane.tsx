@@ -633,13 +633,13 @@ export function EditorPane({
               {
                 id: 'split',
                 title: 'Split View',
-                shortcut: 'Ctrl+P',
+                shortcut: 'Ctrl+Shift+S',
                 icon: Columns2
               },
               {
                 id: 'preview',
                 title: 'Show Preview',
-                shortcut: 'Ctrl+E',
+                shortcut: 'Ctrl+P',
                 icon: Eye
               }
             ] as const

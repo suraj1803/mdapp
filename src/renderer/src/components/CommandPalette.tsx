@@ -71,7 +71,7 @@ export function CommandPalette({
         id: 'action:view-split',
         group: 'Actions',
         label: 'Switch to Split View',
-        meta: 'Ctrl+P',
+        meta: 'Ctrl+Shift+S',
         icon: Columns2,
         onSelect: () => {
           onChangeViewMode('split')
@@ -93,7 +93,7 @@ export function CommandPalette({
         id: 'action:view-preview',
         group: 'Actions',
         label: 'Switch to Preview Only',
-        meta: 'Ctrl+E',
+        meta: 'Ctrl+P',
         icon: Eye,
         onSelect: () => {
           onChangeViewMode('preview')
