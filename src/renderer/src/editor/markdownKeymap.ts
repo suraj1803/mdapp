@@ -3,6 +3,7 @@ import { indentUnit } from '@codemirror/language'
 import { openSearchPanel, search, searchKeymap } from '@codemirror/search'
 import { EditorSelection, Prec, type Extension } from '@codemirror/state'
 import { keymap, type EditorView } from '@codemirror/view'
+import { isVimNonInsertMode } from './vimExtension'
 
 /**
  * Wraps or unwraps the current selection(s) with a Markdown inline marker
@@ -70,6 +71,7 @@ function toggleWrap(marker: string): (view: EditorView) => boolean {
  * - Exits the list cleanly if Enter is pressed on an empty list item
  */
 function handleMarkdownEnter(view: EditorView): boolean {
+  if (isVimNonInsertMode(view)) return false
   const { state } = view
   if (state.selection.ranges.length !== 1) return false
   const range = state.selection.main
@@ -156,8 +158,14 @@ export const markdownFormattingExtensions: Extension[] = [
       { key: 'Mod-Shift-k', run: toggleWrap('`') },
       { key: 'Mod-`', run: toggleWrap('`') },
       { key: 'Mod-Shift-x', run: toggleWrap('~~') },
-      { key: 'Tab', run: indentMore },
-      { key: 'Shift-Tab', run: indentLess },
+      {
+        key: 'Tab',
+        run: (view) => (isVimNonInsertMode(view) ? false : indentMore(view))
+      },
+      {
+        key: 'Shift-Tab',
+        run: (view) => (isVimNonInsertMode(view) ? false : indentLess(view))
+      },
       { key: 'Enter', run: handleMarkdownEnter }
     ])
   )

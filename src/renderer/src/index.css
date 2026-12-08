@@ -432,3 +432,38 @@ button:focus-visible,
   outline: 1px solid var(--accent-blue);
   border-radius: 2px;
 }
+
+/* CodeMirror 6 Vim Mode (block cursor + bottom :ex /search bar) */
+.cm-fat-cursor {
+  background: var(--accent-blue) !important;
+  color: var(--surface) !important;
+  opacity: 0.85;
+}
+
+.cm-editor:not(.cm-focused) .cm-fat-cursor {
+  background: transparent !important;
+  outline: 1px solid var(--accent-blue) !important;
+}
+
+.cm-vim-panel {
+  background-color: var(--surface-sidebar) !important;
+  color: var(--on-surface) !important;
+  border-top: 1px solid var(--border-hairline) !important;
+  padding: 5px 12px !important;
+  font-family:
+    'SF Mono',
+    'SFMono-Regular',
+    'JetBrains Mono Variable',
+    'JetBrains Mono',
+    ui-monospace,
+    monospace !important;
+  font-size: 12px !important;
+}
+
+.cm-vim-panel input {
+  background: transparent !important;
+  color: var(--on-surface) !important;
+  outline: none !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+}

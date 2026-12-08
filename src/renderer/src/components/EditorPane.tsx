@@ -42,6 +42,7 @@ import { PopoverSelect, type PopoverSelectOption } from './ui/popover-select'
 import { ResizeHandle } from './ui/resize-handle'
 import { Tooltip } from './ui/tooltip'
 import { markdownFormattingExtensions } from '../editor/markdownKeymap'
+import { createVimExtension, type VimModeLabel } from '../editor/vimExtension'
 
 export type EditorViewMode = 'editor' | 'split' | 'preview'
 
@@ -283,6 +284,11 @@ export function EditorPane({
     const saved = Number(localStorage.getItem('quillmark:split-ratio'))
     return saved >= 25 && saved <= 75 ? saved : 50
   })
+  const [vimEnabled, setVimEnabled] = useState<boolean>(() => {
+    const saved = localStorage.getItem('quillmark:vim-mode')
+    return saved === null ? true : saved === 'true'
+  })
+  const [vimMode, setVimMode] = useState<VimModeLabel>('NORMAL')
   const [lockedWidths, setLockedWidths] = useState<{
     editor: number | null
     preview: number | null
@@ -292,6 +298,16 @@ export function EditorPane({
   useEffect(() => {
     localStorage.setItem('quillmark:split-ratio', String(splitRatio))
   }, [splitRatio])
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:vim-mode', String(vimEnabled))
+    if (vimEnabled) setVimMode('NORMAL')
+  }, [vimEnabled])
+
+  const editorExtensions = useMemo(() => {
+    const base = isDark ? darkExtensions : lightExtensions
+    return vimEnabled ? [createVimExtension(setVimMode), ...base] : base
+  }, [isDark, vimEnabled])
 
   // Lock Editor and Preview inner widths to their final target widths BEFORE frame 1
   // whenever Sidebar or Zen Mode toggles. Lines wrap ONCE instantaneously instead of
@@ -856,7 +872,7 @@ export function EditorPane({
                   height="100%"
                   className="h-full"
                   theme={isDark ? darkEditorTheme : lightEditorTheme}
-                  extensions={isDark ? darkExtensions : lightExtensions}
+                  extensions={editorExtensions}
                   basicSetup={{
                     lineNumbers: true,
                     highlightActiveLineGutter: true,
@@ -927,6 +943,24 @@ export function EditorPane({
           {/* Whisper-Quiet Bottom Status Bar (h-9 aligned horizontally with Sidebar footer) */}
           <footer className="flex h-9 shrink-0 items-center justify-between border-t border-[var(--border-hairline)] bg-[var(--surface)] px-4 text-[11px] tabular-nums text-[var(--on-surface-subtle)] select-none">
             <div className="flex items-center gap-3">
+              {vimEnabled && (
+                <span
+                  className={cn(
+                    'inline-flex items-center justify-center rounded px-1.5 pt-[2.5px] pb-[2px] font-mono text-[10px] leading-none font-semibold tracking-wider',
+                    vimMode === 'INSERT'
+                      ? 'bg-[var(--accent-green)]/15 text-[var(--accent-green)]'
+                      : vimMode === 'VISUAL' ||
+                          vimMode === 'V-LINE' ||
+                          vimMode === 'V-BLOCK'
+                        ? 'bg-[var(--accent-amber)]/15 text-[var(--accent-amber)]'
+                        : vimMode === 'REPLACE'
+                          ? 'bg-[var(--accent-red)]/15 text-[var(--accent-red)]'
+                          : 'bg-[var(--accent-blue)]/15 text-[var(--accent-blue)]'
+                  )}
+                >
+                  {vimMode}
+                </span>
+              )}
               <span>
                 {stats.words} {stats.words === 1 ? 'word' : 'words'}
               </span>
@@ -963,7 +997,29 @@ export function EditorPane({
               >
                 ·
               </span>
-              <span className="hidden font-mono text-[10.5px] @[520px]:inline">
+              <Tooltip
+                label={vimEnabled ? 'Disable Vim Mode' : 'Enable Vim Mode'}
+              >
+                <button
+                  type="button"
+                  onClick={() => setVimEnabled((v) => !v)}
+                  className={cn(
+                    'inline-flex h-5 cursor-pointer items-center justify-center rounded px-1.5 font-mono text-[10px] font-semibold tracking-wider transition-colors',
+                    vimEnabled
+                      ? 'bg-[var(--surface-elevated)] text-[var(--on-surface)] hover:bg-[var(--surface-hover)]'
+                      : 'text-[var(--on-surface-subtle)] opacity-60 hover:bg-[var(--surface-hover)] hover:text-[var(--on-surface)] hover:opacity-100'
+                  )}
+                >
+                  VIM
+                </button>
+              </Tooltip>
+              <span
+                aria-hidden="true"
+                className="hidden opacity-40 @[560px]:inline"
+              >
+                ·
+              </span>
+              <span className="hidden font-mono text-[10.5px] @[560px]:inline">
                 Markdown · UTF-8
               </span>
             </div>
