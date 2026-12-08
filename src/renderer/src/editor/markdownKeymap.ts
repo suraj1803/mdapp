@@ -2,7 +2,7 @@ import { indentLess, indentMore } from '@codemirror/commands'
 import { indentUnit } from '@codemirror/language'
 import { openSearchPanel, search, searchKeymap } from '@codemirror/search'
 import { EditorSelection, Prec, type Extension } from '@codemirror/state'
-import { keymap, type EditorView } from '@codemirror/view'
+import { EditorView, keymap } from '@codemirror/view'
 import { isVimNonInsertMode } from './vimExtension'
 
 /**
@@ -146,18 +146,54 @@ function handleMarkdownEnter(view: EditorView): boolean {
   return false
 }
 
+// Intercept QuillMark's Ctrl/Cmd formatting & search shortcuts BEFORE Vim's
+// Normal-mode handler swallows <C-f>, <C-h>, <C-b>, <C-i>, etc.
+const priorityEditorShortcuts = Prec.highest(
+  EditorView.domEventHandlers({
+    keydown(e, view) {
+      const mod = e.metaKey || e.ctrlKey
+      if (!mod || e.altKey) return false
+
+      const key = e.key.toLowerCase()
+
+      if ((key === 'f' || key === 'h') && !e.shiftKey) {
+        e.preventDefault()
+        openSearchPanel(view)
+        return true
+      }
+      if (key === 'b' && !e.shiftKey) {
+        e.preventDefault()
+        toggleWrap('**')(view)
+        return true
+      }
+      if (key === 'i' && !e.shiftKey) {
+        e.preventDefault()
+        toggleWrap('*')(view)
+        return true
+      }
+      if ((key === 'k' && e.shiftKey) || (e.key === '`' && !e.shiftKey)) {
+        e.preventDefault()
+        toggleWrap('`')(view)
+        return true
+      }
+      if (key === 'x' && e.shiftKey) {
+        e.preventDefault()
+        toggleWrap('~~')(view)
+        return true
+      }
+
+      return false
+    }
+  })
+)
+
 export const markdownFormattingExtensions: Extension[] = [
   indentUnit.of('  '),
   search({ top: true }),
+  priorityEditorShortcuts,
   keymap.of(searchKeymap),
   Prec.high(
     keymap.of([
-      { key: 'Mod-h', run: openSearchPanel },
-      { key: 'Mod-b', run: toggleWrap('**') },
-      { key: 'Mod-i', run: toggleWrap('*') },
-      { key: 'Mod-Shift-k', run: toggleWrap('`') },
-      { key: 'Mod-`', run: toggleWrap('`') },
-      { key: 'Mod-Shift-x', run: toggleWrap('~~') },
       {
         key: 'Tab',
         run: (view) => (isVimNonInsertMode(view) ? false : indentMore(view))

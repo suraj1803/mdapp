@@ -111,6 +111,7 @@ export default function App() {
 
       if (key === 'k' && !e.shiftKey) {
         e.preventDefault()
+        e.stopPropagation()
         setCommandOpen((prev) => !prev)
         return
       }
@@ -119,9 +120,11 @@ export default function App() {
 
       if (key === 'n' && !e.shiftKey) {
         e.preventDefault()
+        e.stopPropagation()
         void createNoteRef.current()
       } else if ((e.key === '\\' || e.code === 'Backslash') && !e.shiftKey) {
         e.preventDefault()
+        e.stopPropagation()
         if (zenMode) {
           setZenMode(false)
           setSidebarOpen(true)
@@ -130,18 +133,22 @@ export default function App() {
         }
       } else if (key === 'e' && !e.shiftKey) {
         e.preventDefault()
+        e.stopPropagation()
         setViewMode((mode) => (mode === 'editor' ? 'preview' : 'editor'))
       } else if (key === 'p' && !e.shiftKey) {
         e.preventDefault()
+        e.stopPropagation()
         setViewMode((mode) => (mode === 'split' ? 'editor' : 'split'))
       } else if (key === 'd' && e.shiftKey) {
         e.preventDefault()
+        e.stopPropagation()
         setZenMode((z) => !z)
       }
     }
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleKeyDown, { capture: true })
+    return () =>
+      window.removeEventListener('keydown', handleKeyDown, { capture: true })
   }, [commandOpen, zenMode])
 
   useEffect(() => {

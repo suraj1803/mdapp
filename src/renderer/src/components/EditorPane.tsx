@@ -409,11 +409,13 @@ export function EditorPane({
     function handleKeyDown(e: KeyboardEvent) {
       if (e.altKey && !e.ctrlKey && !e.metaKey && map[e.key]) {
         e.preventDefault()
+        e.stopPropagation()
         onChangeStatus(map[e.key])
       }
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleKeyDown, { capture: true })
+    return () =>
+      window.removeEventListener('keydown', handleKeyDown, { capture: true })
   }, [note, onChangeStatus])
 
   useEffect(() => {
