@@ -29,6 +29,25 @@ function ensureVimConfigured(): void {
   Vim.defineEx('write', 'w', () => {
     // Auto-save already persists changes; no-op avoids "Not an editor command: w"
   })
+
+  // Sync Vim yanks/deletes to the system clipboard (like `set clipboard=unnamedplus`),
+  // while respecting the black-hole register (`"_`).
+  const registerController = Vim.getRegisterController()
+  const originalPushText = registerController.pushText.bind(registerController)
+  registerController.pushText = (
+    registerName,
+    operator,
+    text,
+    linewise,
+    blockwise
+  ) => {
+    originalPushText(registerName, operator, text, linewise, blockwise)
+    if (registerName !== '_' && text) {
+      void navigator.clipboard.writeText(text).catch(() => {
+        // Ignore clipboard errors if window loses focus mid-operation
+      })
+    }
+  }
 }
 
 /**
