@@ -55,6 +55,7 @@ export default function App() {
   }, [noteListWidth])
   const [commandOpen, setCommandOpen] = useState(false)
   const [viewMode, setViewMode] = useState<EditorViewMode>('split')
+  const [focusEditorTick, setFocusEditorTick] = useState(0)
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark')
   const [isDark, setIsDark] = useState(true)
   const [sortOrder, setSortOrder] = useState<NoteSortOrder>(() => {
@@ -142,6 +143,7 @@ export default function App() {
         e.preventDefault()
         e.stopPropagation()
         setViewMode('editor')
+        setFocusEditorTick((t) => t + 1)
       } else if (key === 's' && e.shiftKey) {
         e.preventDefault()
         e.stopPropagation()
@@ -629,6 +631,7 @@ export default function App() {
         draftBody={draftBody}
         saveState={saveState}
         viewMode={viewMode}
+        focusEditorTick={focusEditorTick}
         zenMode={zenMode}
         isDark={isDark}
         layoutTransitionKey={layoutTransitionKey}

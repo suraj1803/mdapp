@@ -7,7 +7,7 @@ import {
   useState,
   type FormEvent
 } from 'react'
-import CodeMirror from '@uiw/react-codemirror'
+import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
 import {
   ArrowLeft,
   ArrowRight,
@@ -77,6 +77,7 @@ interface EditorPaneProps {
   draftBody: string
   saveState: 'idle' | 'saving' | 'saved' | 'error'
   viewMode: EditorViewMode
+  focusEditorTick?: number
   zenMode: boolean
   isDark: boolean
   layoutTransitionKey: string
@@ -109,6 +110,7 @@ export function EditorPane({
   draftBody,
   saveState,
   viewMode,
+  focusEditorTick = 0,
   zenMode,
   isDark,
   layoutTransitionKey,
@@ -137,6 +139,7 @@ export function EditorPane({
   const tagPopoverRef = useRef<HTMLDivElement>(null)
   const splitContainerRef = useRef<HTMLDivElement>(null)
   const editorWrapRef = useRef<HTMLDivElement>(null)
+  const codeMirrorRef = useRef<ReactCodeMirrorRef>(null)
   const previewScrollRef = useRef<HTMLDivElement>(null)
   const [splitRatio, setSplitRatio] = useState<number>(() => {
     const saved = Number(localStorage.getItem('quillmark:split-ratio'))
@@ -152,6 +155,28 @@ export function EditorPane({
     preview: number | null
   }>({ editor: null, preview: null })
   const prevLayoutKeyRef = useRef(layoutTransitionKey)
+  const prevViewModeRef = useRef(viewMode)
+  const prevFocusTickRef = useRef(focusEditorTick)
+
+  // Focus CodeMirror automatically when switching to Editor mode (Ctrl+E or tab)
+  // or returning from Preview to Split mode.
+  useEffect(() => {
+    const switchedToEditor =
+      prevViewModeRef.current !== viewMode &&
+      (viewMode === 'editor' ||
+        (prevViewModeRef.current === 'preview' && viewMode === 'split'))
+    const tickChanged = prevFocusTickRef.current !== focusEditorTick
+    prevViewModeRef.current = viewMode
+    prevFocusTickRef.current = focusEditorTick
+
+    if (!note || (!switchedToEditor && !tickChanged)) return
+    if (viewMode === 'preview') return
+
+    const rafId = requestAnimationFrame(() => {
+      codeMirrorRef.current?.view?.focus()
+    })
+    return () => cancelAnimationFrame(rafId)
+  }, [viewMode, focusEditorTick, note?.id])
 
   useEffect(() => {
     localStorage.setItem('quillmark:split-ratio', String(splitRatio))
@@ -737,6 +762,7 @@ export function EditorPane({
                 }
               >
                 <CodeMirror
+                  ref={codeMirrorRef}
                   value={draftBody}
                   height="100%"
                   className="h-full"
