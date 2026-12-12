@@ -1,0 +1,25 @@
+appId: com.quillmark.app
+productName: QuillMark
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**/*
+  - package.json
+asarUnpack:
+  - "**/*.node"
+linux:
+  target:
+    - AppImage
+  icon: build/icon.png
+  category: Office
+  syncDesktopName: true
+  synopsis: Minimal local-first Markdown note-taking workspace
+  desktop:
+    entry:
+      Name: QuillMark
+      Comment: Minimal local-first Markdown note-taking workspace
+      Categories: Office;Utility;TextEditor;
+      Keywords: markdown;notes;editor;quillmark;
+appImage:
+  artifactName: "${productName}-${version}.${ext}"

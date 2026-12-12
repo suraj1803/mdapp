@@ -59,5 +59,5 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
 ---
 
 ### Milestone 10: Packaging (Optional Ship Step)
-- [ ] **10.1 Package as Linux `.AppImage`**
+- [x] **10.1 Package as Linux `.AppImage`**
   - Configure `electron-builder` so QuillMark can be launched directly from the desktop app launcher.
