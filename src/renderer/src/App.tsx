@@ -22,6 +22,41 @@ const EMPTY_STATUS_COUNTS: Record<NoteStatus, number> = {
   dropped: 0
 }
 
+function loadSavedNav(): ActiveNav {
+  try {
+    const raw = localStorage.getItem('quillmark:active-nav')
+    if (!raw) return { type: 'all' }
+    const parsed = JSON.parse(raw) as Partial<ActiveNav>
+    if (
+      parsed.type === 'all' ||
+      parsed.type === 'pinned' ||
+      parsed.type === 'trash'
+    ) {
+      return { type: parsed.type }
+    }
+    if (
+      (parsed.type === 'notebook' || parsed.type === 'tag') &&
+      typeof parsed.id === 'string' &&
+      parsed.id.length > 0
+    ) {
+      return { type: parsed.type, id: parsed.id }
+    }
+    if (
+      parsed.type === 'status' &&
+      (parsed.status === 'none' ||
+        parsed.status === 'active' ||
+        parsed.status === 'on_hold' ||
+        parsed.status === 'completed' ||
+        parsed.status === 'dropped')
+    ) {
+      return { type: 'status', status: parsed.status }
+    }
+  } catch {
+    // Ignore corrupted storage
+  }
+  return { type: 'all' }
+}
+
 export default function App() {
   const [notebooks, setNotebooks] = useState<Notebook[]>([])
   const [tags, setTags] = useState<Tag[]>([])
@@ -33,8 +68,11 @@ export default function App() {
   const [statusCounts, setStatusCounts] =
     useState<Record<NoteStatus, number>>(EMPTY_STATUS_COUNTS)
 
-  const [activeNav, setActiveNav] = useState<ActiveNav>({ type: 'all' })
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [activeNav, setActiveNav] = useState<ActiveNav>(loadSavedNav)
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
+    const saved = localStorage.getItem('quillmark:sidebar-open')
+    return saved === null ? true : saved === 'true'
+  })
   const [isResizing, setIsResizing] = useState(false)
   const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
     const saved = Number(localStorage.getItem('quillmark:sidebar-width'))
@@ -44,7 +82,21 @@ export default function App() {
     const saved = Number(localStorage.getItem('quillmark:notelist-width'))
     return saved >= 220 && saved <= 480 ? saved : 288
   })
-  const [zenMode, setZenMode] = useState(false)
+  const [zenMode, setZenMode] = useState<boolean>(() => {
+    return localStorage.getItem('quillmark:zen-mode') === 'true'
+  })
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:active-nav', JSON.stringify(activeNav))
+  }, [activeNav])
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:sidebar-open', String(sidebarOpen))
+  }, [sidebarOpen])
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:zen-mode', String(zenMode))
+  }, [zenMode])
 
   useEffect(() => {
     localStorage.setItem('quillmark:sidebar-width', String(sidebarWidth))
@@ -54,7 +106,17 @@ export default function App() {
     localStorage.setItem('quillmark:notelist-width', String(noteListWidth))
   }, [noteListWidth])
   const [commandOpen, setCommandOpen] = useState(false)
-  const [viewMode, setViewMode] = useState<EditorViewMode>('split')
+  const [viewMode, setViewMode] = useState<EditorViewMode>(() => {
+    const saved = localStorage.getItem('quillmark:view-mode')
+    if (saved === 'editor' || saved === 'split' || saved === 'preview') {
+      return saved
+    }
+    return 'split'
+  })
+
+  useEffect(() => {
+    localStorage.setItem('quillmark:view-mode', viewMode)
+  }, [viewMode])
   const [focusEditorTick, setFocusEditorTick] = useState(0)
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark')
   const [isDark, setIsDark] = useState(true)
@@ -72,7 +134,17 @@ export default function App() {
   }, [sortOrder])
   const [debouncedSearch, setDebouncedSearch] = useState('')
 
-  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(() => {
+    return localStorage.getItem('quillmark:selected-note-id')
+  })
+
+  useEffect(() => {
+    if (selectedNoteId) {
+      localStorage.setItem('quillmark:selected-note-id', selectedNoteId)
+    } else {
+      localStorage.removeItem('quillmark:selected-note-id')
+    }
+  }, [selectedNoteId])
   const [history, setHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
 
@@ -206,6 +278,23 @@ export default function App() {
 
         setNotebooks(nbList)
         setTags(tagList)
+
+        // If a restored notebook or tag no longer exists, safely fall back to All Notes
+        if (
+          activeNav.type === 'notebook' &&
+          !nbList.some((nb) => nb.id === activeNav.id)
+        ) {
+          setActiveNav({ type: 'all' })
+          return
+        }
+        if (
+          activeNav.type === 'tag' &&
+          !tagList.some((t) => t.id === activeNav.id)
+        ) {
+          setActiveNav({ type: 'all' })
+          return
+        }
+
         setNotes(filteredNotes)
         setAllNotes(everyNote)
         setTotalNotesCount(counts.total)
@@ -224,7 +313,7 @@ export default function App() {
         console.error('Failed to refresh workspace data:', err)
       }
     },
-    [activeFilter]
+    [activeFilter, activeNav]
   )
 
   useEffect(() => {
