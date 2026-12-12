@@ -16,6 +16,7 @@ export const IPC_CHANNELS = {
   NOTES_RESTORE: 'notes:restore',
   NOTES_DELETE: 'notes:delete',
   NOTES_EMPTY_TRASH: 'notes:empty-trash',
+  NOTES_COUNTS: 'notes:counts',
 
   CONTEXT_MENU_NOTE: 'context-menu:note',
   CONTEXT_MENU_NOTEBOOK: 'context-menu:notebook',
@@ -31,7 +32,8 @@ export const IPC_CHANNELS = {
   THEME_SET: 'theme:set',
   THEME_UPDATED: 'theme:updated',
 
-  SYSTEM_OPEN_EXTERNAL: 'system:open-external'
+  SYSTEM_OPEN_EXTERNAL: 'system:open-external',
+  SYSTEM_CONFIRM: 'system:confirm'
 } as const
 
 export interface AppInfo {
@@ -114,6 +116,20 @@ export interface ExportResult {
   filePath?: string
 }
 
+export interface NoteCounts {
+  total: number
+  pinned: number
+  trashed: number
+  status: Record<NoteStatus, number>
+}
+
+export interface ConfirmDialogOptions {
+  title: string
+  message: string
+  detail?: string
+  confirmLabel?: string
+}
+
 export type NoteContextAction =
   | 'pin'
   | 'duplicate'
@@ -147,6 +163,7 @@ export interface ElectronAPI {
   restoreNote: (id: string) => Promise<Note>
   deleteNote: (id: string) => Promise<void>
   emptyTrash: () => Promise<void>
+  getCounts: () => Promise<NoteCounts>
 
   showNoteContextMenu: (noteId: string) => Promise<NoteContextAction>
   showNotebookContextMenu: (notebookId: string) => Promise<NotebookContextAction>
@@ -163,4 +180,5 @@ export interface ElectronAPI {
   onThemeUpdated: (callback: (state: ThemeState) => void) => () => void
 
   openExternal: (url: string) => Promise<void>
+  confirmDialog: (options: ConfirmDialogOptions) => Promise<boolean>
 }

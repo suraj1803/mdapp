@@ -13,6 +13,7 @@ import {
 import {
   IPC_CHANNELS,
   type AppInfo,
+  type ConfirmDialogOptions,
   type CreateNoteInput,
   type ExportResult,
   type Note,
@@ -109,6 +110,7 @@ export function registerIpcHandlers(db: NotesDatabase): void {
     db.deleteNote(id)
   )
   ipcMain.handle(IPC_CHANNELS.NOTES_EMPTY_TRASH, () => db.emptyTrash())
+  ipcMain.handle(IPC_CHANNELS.NOTES_COUNTS, () => db.getCounts())
 
   // Tags
   ipcMain.handle(IPC_CHANNELS.TAGS_LIST, () => db.listTags())
@@ -214,6 +216,27 @@ export function registerIpcHandlers(db: NotesDatabase): void {
       if (isSafeExternalUrl(rawUrl)) {
         await shell.openExternal(rawUrl)
       }
+    }
+  )
+
+  // Native OS Confirmation Dialog for destructive actions
+  ipcMain.handle(
+    IPC_CHANNELS.SYSTEM_CONFIRM,
+    async (event, options: ConfirmDialogOptions): Promise<boolean> => {
+      const win = BrowserWindow.fromWebContents(event.sender)
+      const dialogOptions = {
+        type: 'warning' as const,
+        buttons: ['Cancel', options.confirmLabel ?? 'Confirm'],
+        defaultId: 0,
+        cancelId: 0,
+        title: options.title,
+        message: options.message,
+        detail: options.detail
+      }
+      const result = win
+        ? await dialog.showMessageBox(win, dialogOptions)
+        : await dialog.showMessageBox(dialogOptions)
+      return result.response === 1
     }
   )
 

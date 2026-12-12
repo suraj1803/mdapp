@@ -4,6 +4,7 @@ import type {
   CreateNoteInput,
   Note,
   Notebook,
+  NoteCounts,
   NoteFilter,
   NoteStatus,
   Tag,
@@ -138,6 +139,14 @@ export class NotesDatabase {
     if (!cols.some((c) => c.name === 'deleted_at')) {
       this.db.exec(`ALTER TABLE notes ADD COLUMN deleted_at INTEGER DEFAULT NULL;`)
     }
+
+    // Indexes that depend on migrated columns
+    this.db.exec(`
+      CREATE INDEX IF NOT EXISTS idx_notes_active_sort
+        ON notes(deleted_at, is_pinned DESC, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_note_tags_tag_id
+        ON note_tags(tag_id);
+    `)
   }
 
   private seedIfEmpty(): void {
@@ -457,6 +466,55 @@ export class NotesDatabase {
   emptyTrash(): void {
     this.db.exec('DELETE FROM notes WHERE deleted_at IS NOT NULL')
     this.cleanupOrphanTags()
+  }
+
+  getCounts(): NoteCounts {
+    const totals = this.db
+      .prepare(
+        `
+        SELECT
+          SUM(CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END) AS total,
+          SUM(CASE WHEN deleted_at IS NULL AND is_pinned = 1 THEN 1 ELSE 0 END) AS pinned,
+          SUM(CASE WHEN deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS trashed
+        FROM notes
+        `
+      )
+      .get() as unknown as {
+      total: number | null
+      pinned: number | null
+      trashed: number | null
+    }
+
+    const statusRows = this.db
+      .prepare(
+        `
+        SELECT status, COUNT(*) AS count
+        FROM notes
+        WHERE deleted_at IS NULL
+        GROUP BY status
+        `
+      )
+      .all() as unknown as { status: NoteStatus; count: number }[]
+
+    const status: Record<NoteStatus, number> = {
+      none: 0,
+      active: 0,
+      on_hold: 0,
+      completed: 0,
+      dropped: 0
+    }
+    for (const row of statusRows) {
+      if (row.status in status) {
+        status[row.status] = row.count
+      }
+    }
+
+    return {
+      total: totals?.total ?? 0,
+      pinned: totals?.pinned ?? 0,
+      trashed: totals?.trashed ?? 0,
+      status
+    }
   }
 
   // ── Tags ───────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import {
   IPC_CHANNELS,
+  type ConfirmDialogOptions,
   type CreateNoteInput,
   type ElectronAPI,
   type NoteFilter,
@@ -37,6 +38,7 @@ const api: ElectronAPI = {
     ipcRenderer.invoke(IPC_CHANNELS.NOTES_RESTORE, id),
   deleteNote: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.NOTES_DELETE, id),
   emptyTrash: () => ipcRenderer.invoke(IPC_CHANNELS.NOTES_EMPTY_TRASH),
+  getCounts: () => ipcRenderer.invoke(IPC_CHANNELS.NOTES_COUNTS),
 
   showNoteContextMenu: (noteId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.CONTEXT_MENU_NOTE, noteId),
@@ -67,7 +69,9 @@ const api: ElectronAPI = {
   },
 
   openExternal: (url: string) =>
-    ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_OPEN_EXTERNAL, url)
+    ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_OPEN_EXTERNAL, url),
+  confirmDialog: (options: ConfirmDialogOptions) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SYSTEM_CONFIRM, options)
 }
 
 contextBridge.exposeInMainWorld('api', api)

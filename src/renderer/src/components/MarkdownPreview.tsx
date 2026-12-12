@@ -1,5 +1,6 @@
 import {
   isValidElement,
+  memo,
   useRef,
   useState,
   type ReactNode,
@@ -16,7 +17,7 @@ interface MarkdownPreviewProps {
   scrollRef?: RefObject<HTMLDivElement | null>
 }
 
-function toggleTaskByIndex(markdown: string, targetIndex: number): string {
+export function toggleTaskByIndex(markdown: string, targetIndex: number): string {
   const lines = markdown.split('\n')
   let inCodeFence = false
   let current = 0
@@ -99,7 +100,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   )
 }
 
-export function MarkdownPreview({
+export const MarkdownPreview = memo(function MarkdownPreview({
   content,
   onContentChange,
   scrollRef
@@ -170,4 +171,4 @@ export function MarkdownPreview({
       )}
     </div>
   )
-}
+})

@@ -7,7 +7,9 @@ import { loadWindowState, trackWindowState } from './windowState'
 
 // Avoid Wayland/Intel GPU driver crashes (GBM SCANOUT / ENOMEM) on Linux.
 // Must be called before app.whenReady().
-app.disableHardwareAcceleration()
+if (process.platform === 'linux') {
+  app.disableHardwareAcceleration()
+}
 
 let db: NotesDatabase | null = null
 

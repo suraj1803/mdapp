@@ -17,6 +17,8 @@
     "electron.vite.config.ts",
     "src/main/**/*",
     "src/preload/**/*",
-    "src/shared/**/*"
+    "src/shared/**/*",
+    "src/renderer/src/utils/format.ts",
+    "src/renderer/src/**/*.test.ts"
   ]
 }

@@ -141,4 +141,22 @@ describe('NotesDatabase (node:sqlite)', () => {
       ['important']
     )
   })
+
+  it('computes accurate sidebar counts via getCounts()', () => {
+    const n1 = db.createNote({ title: 'Active Note', status: 'active' })
+    const n2 = db.createNote({ title: 'Done Note', status: 'completed' })
+    const n3 = db.createNote({ title: 'Trashed Note', status: 'on_hold' })
+    db.updateNote(n1.id, { isPinned: true })
+    db.trashNote(n3.id)
+
+    const counts = db.getCounts()
+    assert.equal(counts.total, 2)
+    assert.equal(counts.pinned, 1)
+    assert.equal(counts.trashed, 1)
+    assert.equal(counts.status.active, 1)
+    assert.equal(counts.status.completed, 1)
+    assert.equal(counts.status.on_hold, 0)
+    assert.equal(counts.status.none, 0)
+    assert.equal(n2.status, 'completed')
+  })
 })

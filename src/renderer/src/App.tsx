@@ -77,9 +77,16 @@ export default function App() {
 
   const [draftTitle, setDraftTitle] = useState('')
   const [draftBody, setDraftBody] = useState('')
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [saveState, setSaveState] = useState<
+    'idle' | 'saving' | 'saved' | 'error'
+  >('idle')
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingSaveRef = useRef<{
+    noteId: string
+    title: string
+    body: string
+  } | null>(null)
   const createNoteRef = useRef<() => Promise<void>>(async () => {})
 
   // Sync Electron nativeTheme (initial fetch + Main -> Renderer push subscription)
@@ -185,42 +192,35 @@ export default function App() {
 
   const refreshData = useCallback(
     async (preferNoteId?: string | null) => {
-      const [nbList, tagList, filteredNotes, everyNote, trashedNotes] =
-        await Promise.all([
-          window.api.listNotebooks(),
-          window.api.listTags(),
-          window.api.listNotes(activeFilter),
-          window.api.listNotes(),
-          window.api.listNotes({ trashedOnly: true })
-        ])
+      try {
+        const [nbList, tagList, filteredNotes, everyNote, counts] =
+          await Promise.all([
+            window.api.listNotebooks(),
+            window.api.listTags(),
+            window.api.listNotes(activeFilter),
+            window.api.listNotes(),
+            window.api.getCounts()
+          ])
 
-      const counts: Record<NoteStatus, number> = {
-        none: 0,
-        active: 0,
-        on_hold: 0,
-        completed: 0,
-        dropped: 0
+        setNotebooks(nbList)
+        setTags(tagList)
+        setNotes(filteredNotes)
+        setAllNotes(everyNote)
+        setTotalNotesCount(counts.total)
+        setPinnedNotesCount(counts.pinned)
+        setTrashedNotesCount(counts.trashed)
+        setStatusCounts(counts.status)
+
+        setSelectedNoteId((currentId) => {
+          const target = preferNoteId !== undefined ? preferNoteId : currentId
+          if (target && filteredNotes.some((n) => n.id === target)) {
+            return target
+          }
+          return filteredNotes[0]?.id ?? null
+        })
+      } catch (err) {
+        console.error('Failed to refresh workspace data:', err)
       }
-      for (const n of everyNote) {
-        counts[n.status] = (counts[n.status] ?? 0) + 1
-      }
-
-      setNotebooks(nbList)
-      setTags(tagList)
-      setNotes(filteredNotes)
-      setAllNotes(everyNote)
-      setTotalNotesCount(everyNote.length)
-      setPinnedNotesCount(everyNote.filter((n) => n.isPinned).length)
-      setTrashedNotesCount(trashedNotes.length)
-      setStatusCounts(counts)
-
-      setSelectedNoteId((currentId) => {
-        const target = preferNoteId !== undefined ? preferNoteId : currentId
-        if (target && filteredNotes.some((n) => n.id === target)) {
-          return target
-        }
-        return filteredNotes[0]?.id ?? null
-      })
     },
     [activeFilter]
   )
@@ -245,11 +245,33 @@ export default function App() {
     [sortedNotes, selectedNoteId]
   )
 
-  useEffect(() => {
+  const flushPendingSave = useCallback(async () => {
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current)
       saveTimerRef.current = null
     }
+    const pending = pendingSaveRef.current
+    if (!pending) return
+    pendingSaveRef.current = null
+
+    try {
+      const updated = await window.api.updateNote(pending.noteId, {
+        title: pending.title,
+        body: pending.body
+      })
+      setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)))
+      setAllNotes((prev) =>
+        prev.map((n) => (n.id === updated.id ? updated : n))
+      )
+      setSaveState('saved')
+    } catch (err) {
+      console.error('Failed to save note:', err)
+      setSaveState('error')
+    }
+  }, [])
+
+  useEffect(() => {
+    void flushPendingSave()
     if (selectedNote) {
       setDraftTitle(selectedNote.title)
       setDraftBody(selectedNote.body)
@@ -259,30 +281,31 @@ export default function App() {
       setDraftBody('')
       setSaveState('idle')
     }
-  }, [selectedNote?.id])
+  }, [selectedNote?.id, flushPendingSave])
 
   const scheduleAutoSave = useCallback(
     (noteId: string, title: string, body: string) => {
+      pendingSaveRef.current = { noteId, title, body }
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
       setSaveState('saving')
 
-      saveTimerRef.current = setTimeout(async () => {
-        const updated = await window.api.updateNote(noteId, { title, body })
-        setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)))
-        setAllNotes((prev) =>
-          prev.map((n) => (n.id === updated.id ? updated : n))
-        )
-        setSaveState('saved')
+      saveTimerRef.current = setTimeout(() => {
+        void flushPendingSave()
       }, 400)
     },
-    []
+    [flushPendingSave]
   )
 
   useEffect(() => {
-    return () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
+    const handleBeforeUnload = () => {
+      void flushPendingSave()
     }
-  }, [])
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+      void flushPendingSave()
+    }
+  }, [flushPendingSave])
 
   const sectionTitle = useMemo(() => {
     if (activeNav.type === 'all') return 'All Notes'
@@ -326,6 +349,14 @@ export default function App() {
   }
 
   async function handleDeleteNotebook(id: string) {
+    const nb = notebooks.find((n) => n.id === id)
+    const confirmed = await window.api.confirmDialog({
+      title: 'Delete Notebook',
+      message: `Delete "${nb?.name ?? 'this notebook'}"?`,
+      detail: 'Notes inside this notebook will be kept in All Notes.',
+      confirmLabel: 'Delete Notebook'
+    })
+    if (!confirmed) return
     await window.api.deleteNotebook(id)
     if (activeNav.type === 'notebook' && activeNav.id === id) {
       setActiveNav({ type: 'all' })
@@ -371,11 +402,25 @@ export default function App() {
 
   async function handleDeleteNotePermanently() {
     if (!selectedNote) return
+    const confirmed = await window.api.confirmDialog({
+      title: 'Delete Forever',
+      message: `Permanently delete "${selectedNote.title.trim() || 'Untitled Note'}"?`,
+      detail: 'This action cannot be undone.',
+      confirmLabel: 'Delete Forever'
+    })
+    if (!confirmed) return
     await window.api.deleteNote(selectedNote.id)
     await refreshData(null)
   }
 
   async function handleEmptyTrash() {
+    const confirmed = await window.api.confirmDialog({
+      title: 'Empty Trash',
+      message: 'Permanently delete all notes in Trash?',
+      detail: 'This action cannot be undone.',
+      confirmLabel: 'Empty Trash'
+    })
+    if (!confirmed) return
     await window.api.emptyTrash()
     await refreshData(null)
   }
@@ -399,6 +444,13 @@ export default function App() {
       await window.api.restoreNote(note.id)
       await refreshData(selectedNoteId === note.id ? null : selectedNoteId)
     } else if (action === 'delete-permanent') {
+      const confirmed = await window.api.confirmDialog({
+        title: 'Delete Forever',
+        message: `Permanently delete "${note.title.trim() || 'Untitled Note'}"?`,
+        detail: 'This action cannot be undone.',
+        confirmLabel: 'Delete Forever'
+      })
+      if (!confirmed) return
       await window.api.deleteNote(note.id)
       await refreshData(selectedNoteId === note.id ? null : selectedNoteId)
     }
