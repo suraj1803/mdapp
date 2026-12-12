@@ -27,6 +27,7 @@ export const IPC_CHANNELS = {
 
   FILES_IMPORT_MARKDOWN: 'files:import-markdown',
   FILES_EXPORT_MARKDOWN: 'files:export-markdown',
+  ASSETS_SAVE_IMAGE: 'assets:save-image',
 
   THEME_GET: 'theme:get',
   THEME_SET: 'theme:set',
@@ -116,6 +117,17 @@ export interface ExportResult {
   filePath?: string
 }
 
+export interface SaveImageInput {
+  data: Uint8Array
+  mimeType: string
+  name?: string
+}
+
+export interface SavedImageResult {
+  url: string
+  filename: string
+}
+
 export interface NoteCounts {
   total: number
   pinned: number
@@ -174,6 +186,7 @@ export interface ElectronAPI {
 
   importMarkdown: (notebookId?: string | null) => Promise<Note[]>
   exportMarkdown: (noteId: string) => Promise<ExportResult>
+  saveImage: (input: SaveImageInput) => Promise<SavedImageResult>
 
   getTheme: () => Promise<ThemeState>
   setTheme: (mode: ThemeMode) => Promise<ThemeState>

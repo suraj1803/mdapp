@@ -1,5 +1,14 @@
-import { app, BrowserWindow, Menu, nativeTheme, shell } from 'electron'
-import { join } from 'path'
+import {
+  app,
+  BrowserWindow,
+  Menu,
+  nativeTheme,
+  net,
+  protocol,
+  shell
+} from 'electron'
+import { basename, join } from 'path'
+import { pathToFileURL } from 'node:url'
 import { IPC_CHANNELS, type ThemeMode, type ThemeState } from '../shared/types'
 import { NotesDatabase } from './db'
 import { isSafeExternalUrl, registerIpcHandlers } from './ipc'
@@ -10,6 +19,19 @@ import { loadWindowState, trackWindowState } from './windowState'
 if (process.platform === 'linux') {
   app.disableHardwareAcceleration()
 }
+
+// Register custom local asset protocol for pasted Markdown images (must run before app.whenReady).
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'quillmark-asset',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true
+    }
+  }
+])
 
 let db: NotesDatabase | null = null
 
@@ -59,6 +81,23 @@ function createMainWindow(): void {
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null)
   nativeTheme.themeSource = 'dark'
+
+  // Serve local images securely from userData/assets/ via quillmark-asset://local/<filename>
+  const assetsDir = join(app.getPath('userData'), 'assets')
+  protocol.handle('quillmark-asset', (request) => {
+    try {
+      const parsed = new URL(request.url)
+      const rawName = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''))
+      const safeName = basename(rawName)
+      if (!safeName || safeName !== rawName || !/^[a-zA-Z0-9._-]+$/.test(safeName)) {
+        return new Response('Invalid asset path', { status: 400 })
+      }
+      const filePath = join(assetsDir, safeName)
+      return net.fetch(pathToFileURL(filePath).toString())
+    } catch {
+      return new Response('Asset not found', { status: 404 })
+    }
+  })
 
   const dbPath = join(app.getPath('userData'), 'notes.db')
   db = new NotesDatabase(dbPath)

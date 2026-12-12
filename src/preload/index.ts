@@ -5,6 +5,7 @@ import {
   type CreateNoteInput,
   type ElectronAPI,
   type NoteFilter,
+  type SaveImageInput,
   type ThemeMode,
   type ThemeState,
   type UpdateNoteInput
@@ -55,6 +56,8 @@ const api: ElectronAPI = {
     ipcRenderer.invoke(IPC_CHANNELS.FILES_IMPORT_MARKDOWN, notebookId),
   exportMarkdown: (noteId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.FILES_EXPORT_MARKDOWN, noteId),
+  saveImage: (input: SaveImageInput) =>
+    ipcRenderer.invoke(IPC_CHANNELS.ASSETS_SAVE_IMAGE, input),
 
   getTheme: () => ipcRenderer.invoke(IPC_CHANNELS.THEME_GET),
   setTheme: (mode: ThemeMode) => ipcRenderer.invoke(IPC_CHANNELS.THEME_SET, mode),

@@ -4,6 +4,7 @@ import { languages } from '@codemirror/language-data'
 import { EditorView } from '@codemirror/view'
 import { tags as lezerTags } from '@lezer/highlight'
 import { markdownFormattingExtensions } from './markdownKeymap'
+import { imagePasteExtension } from './imagePaste'
 
 export const darkEditorTheme = EditorView.theme(
   {
@@ -190,6 +191,7 @@ export const darkExtensions = [
   markdownSupport,
   syntaxHighlighting(darkHighlightStyle),
   EditorView.lineWrapping,
+  imagePasteExtension,
   ...markdownFormattingExtensions
 ]
 
@@ -197,5 +199,6 @@ export const lightExtensions = [
   markdownSupport,
   syntaxHighlighting(lightHighlightStyle),
   EditorView.lineWrapping,
+  imagePasteExtension,
   ...markdownFormattingExtensions
 ]

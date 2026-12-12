@@ -1,5 +1,6 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { basename, extname } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { basename, extname, join } from 'node:path'
 import {
   app,
   BrowserWindow,
@@ -21,6 +22,8 @@ import {
   type NoteContextAction,
   type NoteFilter,
   type PingResult,
+  type SavedImageResult,
+  type SaveImageInput,
   type ThemeMode,
   type ThemeState,
   type UpdateNoteInput
@@ -191,6 +194,41 @@ export function registerIpcHandlers(db: NotesDatabase): void {
 
       await writeFile(result.filePath, note.body, 'utf8')
       return { canceled: false, filePath: result.filePath }
+    }
+  )
+
+  // Save pasted/dropped clipboard images to userData/assets/
+  const MIME_TO_EXT: Record<string, string> = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/gif': 'gif',
+    'image/webp': 'webp',
+    'image/svg+xml': 'svg',
+    'image/avif': 'avif'
+  }
+
+  ipcMain.handle(
+    IPC_CHANNELS.ASSETS_SAVE_IMAGE,
+    async (_event, input: SaveImageInput): Promise<SavedImageResult> => {
+      const ext = MIME_TO_EXT[input.mimeType.toLowerCase()]
+      if (!ext) {
+        throw new Error(`Unsupported image type: ${input.mimeType}`)
+      }
+      if (!input.data || input.data.byteLength === 0) {
+        throw new Error('Empty image buffer')
+      }
+
+      const assetsDir = join(app.getPath('userData'), 'assets')
+      await mkdir(assetsDir, { recursive: true })
+
+      const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`
+      const filePath = join(assetsDir, filename)
+      await writeFile(filePath, Buffer.from(input.data))
+
+      return {
+        url: `quillmark-asset://local/${filename}`,
+        filename
+      }
     }
   )
 

@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type RefObject
 } from 'react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import { Check, Copy } from 'lucide-react'
@@ -117,6 +117,11 @@ export const MarkdownPreview = memo(function MarkdownPreview({
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeHighlight]}
+          urlTransform={(url) =>
+            url.startsWith('quillmark-asset://')
+              ? url
+              : defaultUrlTransform(url)
+          }
           components={{
             a: ({ href, children, ...props }) => (
               <a

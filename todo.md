@@ -53,7 +53,7 @@ Incremental, commit-sized milestones. Each step leaves the app runnable and test
   - Pass `shortcut` props into `Tooltip` so keycaps display cleanly on hover.
 - [x] **9.2 Remember window size & position**
   - Save and restore `BrowserWindow` bounds (`width`, `height`, `x`, `y`, `isMaximized`) in `app.getPath('userData')/window-state.json`.
-- [ ] **9.3 Local image paste (`Ctrl+V`) + custom protocol**
+- [x] **9.3 Local image paste (`Ctrl+V`) + custom protocol**
   - Save pasted clipboard images to `userData/assets/` via Main IPC and serve them securely via `protocol.handle('quillmark-asset', ...)`, inserting `![image](quillmark-asset://...)` into the editor.
 
 ---
