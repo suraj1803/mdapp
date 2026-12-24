@@ -66,6 +66,7 @@ npm run dev
 | `npm run typecheck` | Run TypeScript checks across Node (`main`/`preload`) and Web (`renderer`) |
 | `npm test` | Run unit tests (`db.test.ts` and `format.test.ts`) using Node's test runner |
 | `npm run dist:linux` | Build and package a Linux `AppImage` into `dist/` |
+| `npm run dist:win` | Build and package Windows NSIS installer & portable `.exe` into `dist/` |
 
 ---
 

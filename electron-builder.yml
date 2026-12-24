@@ -23,3 +23,18 @@ linux:
       Keywords: markdown;notes;editor;quillmark;
 appImage:
   artifactName: "${productName}-${version}.${ext}"
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: "${productName}-${version}-setup.${ext}"
+portable:
+  artifactName: "${productName}-${version}-portable.${ext}"
