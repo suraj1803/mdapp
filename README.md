@@ -1,4 +1,4 @@
-# QuillMark (`mdapp`)
+# QuillMark
 
 A minimal, local-first Markdown note-taking desktop workspace inspired by [Inkdrop](https://www.inkdrop.app/), built with **Electron**, **React**, **TypeScript**, and **SQLite**.
 
@@ -127,7 +127,7 @@ npm run dev
 
 ## Data Storage & Security
 
-- **Local data** is stored in Electron's `userData` directory (e.g. `~/.config/mdapp` on Linux):
+- **Local data** is stored in Electron's `userData` directory:
   - `notes.db` — SQLite database for notebooks, notes, and tags
   - `assets/` — Local images pasted into notes
   - `window-state.json` — Saved window dimensions and position
