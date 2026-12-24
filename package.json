@@ -1,6 +1,6 @@
 {
   "name": "mdapp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "desktopName": "quillmark.desktop",
   "description": "Minimal local-first Markdown note-taking desktop workspace built with Electron, React, and SQLite",
   "main": "./out/main/index.js",
@@ -8,8 +8,8 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "dist:linux": "npm run build && electron-builder --linux",
-    "dist:win": "npm run build && electron-builder --win",
+    "dist:linux": "npm run build && electron-builder --linux --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "node --test src/main/db.test.ts src/renderer/src/utils/format.test.ts"
   },
