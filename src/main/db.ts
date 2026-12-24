@@ -45,12 +45,12 @@ interface NoteTagJoinRow {
 
 const WELCOME_NOTE_BODY = `# Welcome to mdapp
 
-An Inkdrop-inspired Markdown note-taking app built with **Electron**, **React**, **TypeScript**, and **SQLite**.
+A minimal, local-first Markdown note-taking app built with **Electron**, **React**, **TypeScript**, and **SQLite**.
 
 ## Features in v1
 - [x] Secure Electron architecture (Main + Preload + Renderer)
 - [x] Local SQLite storage via built-in \`node:sqlite\`
-- [ ] 3-pane Inkdrop layout with live search
+- [ ] 3-pane workspace layout with live search
 - [ ] CodeMirror 6 Markdown editor + GFM live preview
 - [ ] Native menus, keyboard shortcuts, and Import/Export \`.md\`
 

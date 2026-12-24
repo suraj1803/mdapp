@@ -2,7 +2,7 @@
   "name": "mdapp",
   "version": "0.1.0",
   "desktopName": "quillmark.desktop",
-  "description": "Inkdrop-inspired Markdown note-taking app built with Electron, React, and SQLite",
+  "description": "Minimal local-first Markdown note-taking desktop workspace built with Electron, React, and SQLite",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

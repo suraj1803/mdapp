@@ -1,6 +1,6 @@
 # QuillMark
 
-A minimal, local-first Markdown note-taking desktop workspace inspired by [Inkdrop](https://www.inkdrop.app/), built with **Electron**, **React**, **TypeScript**, and **SQLite**.
+A minimal, local-first Markdown note-taking desktop workspace built with **Electron**, **React**, **TypeScript**, and **SQLite**.
 
 ![QuillMark Demo](./mdapp-demo.gif)
 
